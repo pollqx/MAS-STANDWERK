@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_Service" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+  <bpmn:collaboration id="Collaboration_Service">
+    <bpmn:participant id="Participant_STANDWERK" name="STANDWERK – Servicemeldung bearbeiten" processRef="Process_Service" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Service" name="Servicemeldung bearbeiten" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:laneSet id="LaneSet_Service">
+      <bpmn:lane id="Lane_ServiceDesk" name="Service-Desk">
+        <bpmn:flowNodeRef>Task_MeldungPruefen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Meldungsart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>StartEvent_Meldung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AbschlussSenden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Zusammenfuehrung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Abgeschlossen</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Technik" name="Technikteam">
+        <bpmn:flowNodeRef>CallActivity_StoerungBeheben</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Kundenmanagement" name="Kundenmanagement">
+        <bpmn:flowNodeRef>Task_RueckfrageBeantworten</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AntwortSenden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReklamationBewerten</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Berechtigt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GutschriftErfassen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AblehnungBegruenden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ReklamationJoin</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:userTask id="Task_MeldungPruefen" name="Meldung prüfen und priorisieren" camunda:candidateGroups="servicedesk">
+      <bpmn:documentation>Prüfen Sie, ob die Meldung vollständig ist und zum genannten Auftrag passt. Legen Sie die Priorität fest: „hoch“, wenn die Messe läuft und der Standbetrieb eingeschränkt ist. Korrigieren Sie bei Bedarf die Art der Meldung.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="prioritaet" label="Priorität" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+            <camunda:value id="hoch" name="Hoch" />
+            <camunda:value id="mittel" name="Mittel" />
+            <camunda:value id="niedrig" name="Niedrig" />
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Meldungsart" name="Art der Meldung?">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_Stoerung</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Rueckfrage</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Reklamation</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_RueckfrageBeantworten" name="Rückfrage beantworten" camunda:candidateGroups="kundenmanagement">
+      <bpmn:documentation>Beantworten Sie die Rückfrage des Kunden anhand der Auftragsunterlagen. Ihre Antwort wird automatisch per E-Mail verschickt.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="antworttext" label="Antwort an den Kunden" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Rueckfrage</bpmn:incoming>
+      <bpmn:outgoing>Flow_R1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_AntwortSenden" name="Antwort per E-Mail senden" camunda:type="external" camunda:topic="email-antwort">
+      <bpmn:incoming>Flow_R1</bpmn:incoming>
+      <bpmn:outgoing>Flow_R2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_ReklamationBewerten" name="Reklamation bewerten" camunda:candidateGroups="kundenmanagement">
+      <bpmn:documentation>Prüfen Sie die Reklamation anhand von Auftrag und Leistungsprotokoll. Entscheiden Sie, ob sie berechtigt ist, und legen Sie gegebenenfalls die Höhe der Gutschrift fest.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="reklamationBerechtigt" label="Reklamation berechtigt" type="boolean" defaultValue="false" />
+          <camunda:formField id="gutschriftBetrag" label="Gutschrift (EUR)" type="long" defaultValue="0">
+            <camunda:validation>
+              <camunda:constraint name="min" config="0" />
+              <camunda:constraint name="max" config="10000" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Reklamation</bpmn:incoming>
+      <bpmn:outgoing>Flow_K1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Berechtigt" name="Reklamation berechtigt?">
+      <bpmn:incoming>Flow_K1</bpmn:incoming>
+      <bpmn:outgoing>Flow_KJa</bpmn:outgoing>
+      <bpmn:outgoing>Flow_KNein</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_GutschriftErfassen" name="Gutschrift in Buchhaltung erfassen" camunda:type="external" camunda:topic="rpa-gutschrift">
+      <bpmn:documentation>RPA-Bot: meldet sich im Buchhaltungsprogramm an, sucht die Rechnung zur Auftragsnummer und legt die Gutschrift an.</bpmn:documentation>
+      <bpmn:incoming>Flow_KJa</bpmn:incoming>
+      <bpmn:outgoing>Flow_K2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_AblehnungBegruenden" name="Ablehnung begründen" camunda:candidateGroups="kundenmanagement">
+      <bpmn:documentation>Begründen Sie, warum die Reklamation nicht berechtigt ist. Die Begründung wird in die Abschlussmeldung an den Kunden übernommen.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="ablehnungsgrund" label="Begründung" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_KNein</bpmn:incoming>
+      <bpmn:outgoing>Flow_K3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_Meldung" targetRef="Task_MeldungPruefen" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_MeldungPruefen" targetRef="Gateway_Meldungsart" />
+    <bpmn:sequenceFlow id="Flow_Stoerung" name="Technische Störung" sourceRef="Gateway_Meldungsart" targetRef="CallActivity_StoerungBeheben">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${meldungsart == 'stoerung'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Rueckfrage" name="Rückfrage" sourceRef="Gateway_Meldungsart" targetRef="Task_RueckfrageBeantworten">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${meldungsart == 'rueckfrage'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Reklamation" name="Reklamation" sourceRef="Gateway_Meldungsart" targetRef="Task_ReklamationBewerten">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${meldungsart == 'reklamation'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_R1" sourceRef="Task_RueckfrageBeantworten" targetRef="Task_AntwortSenden" />
+    <bpmn:sequenceFlow id="Flow_R2" sourceRef="Task_AntwortSenden" targetRef="Gateway_Zusammenfuehrung" />
+    <bpmn:sequenceFlow id="Flow_K1" sourceRef="Task_ReklamationBewerten" targetRef="Gateway_Berechtigt" />
+    <bpmn:sequenceFlow id="Flow_KJa" name="Ja" sourceRef="Gateway_Berechtigt" targetRef="Task_GutschriftErfassen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${reklamationBerechtigt}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_KNein" name="Nein" sourceRef="Gateway_Berechtigt" targetRef="Task_AblehnungBegruenden">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!reklamationBerechtigt}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_K2" sourceRef="Task_GutschriftErfassen" targetRef="Gateway_ReklamationJoin" />
+    <bpmn:sequenceFlow id="Flow_K3" sourceRef="Task_AblehnungBegruenden" targetRef="Gateway_ReklamationJoin" />
+    <bpmn:sequenceFlow id="Flow_K4" sourceRef="Gateway_ReklamationJoin" targetRef="Gateway_Zusammenfuehrung" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Gateway_Zusammenfuehrung" targetRef="Task_AbschlussSenden" />
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_AbschlussSenden" targetRef="EndEvent_Abgeschlossen" />
+    <bpmn:exclusiveGateway id="Gateway_ReklamationJoin">
+      <bpmn:incoming>Flow_K2</bpmn:incoming>
+      <bpmn:incoming>Flow_K3</bpmn:incoming>
+      <bpmn:outgoing>Flow_K4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:startEvent id="StartEvent_Meldung" name="Servicemeldung eingegangen">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="100" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="minlength" config="8" />
+              <camunda:constraint name="maxlength" config="8" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="messename" label="Messe" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="100" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="20" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="meldungsart" label="Art der Meldung" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+            <camunda:value id="stoerung" name="Technische Störung" />
+            <camunda:value id="reklamation" name="Reklamation" />
+            <camunda:value id="rueckfrage" name="Rückfrage" />
+          </camunda:formField>
+          <camunda:formField id="komponente" label="Betroffene Komponente" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+            <camunda:value id="signage" name="Bildschirm / Digital Signage" />
+            <camunda:value id="licht" name="Lichtsteuerung" />
+            <camunda:value id="audio" name="Audio" />
+            <camunda:value id="leadterminal" name="Lead-Terminal / Besuchererfassung" />
+            <camunda:value id="standbau" name="Standbau / Mobiliar" />
+            <camunda:value id="sonstiges" name="Sonstiges" />
+          </camunda:formField>
+          <camunda:formField id="beschreibung" label="Beschreibung des Anliegens" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="minlength" config="20" />
+              <camunda:constraint name="maxlength" config="1000" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="festgestelltAm" label="Festgestellt am" type="date">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="messeLaeuft" label="Messe läuft gerade" type="boolean" defaultValue="false" />
+          <camunda:formField id="standbetriebEingeschraenkt" label="Standbetrieb eingeschränkt" type="boolean" defaultValue="false" />
+          <camunda:formField id="anzahlGeraete" label="Anzahl betroffener Geräte" type="long" defaultValue="0">
+            <camunda:validation>
+              <camunda:constraint name="min" config="0" />
+              <camunda:constraint name="max" config="50" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechpartner" label="Ansprechpartner am Stand" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="100" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="telefon" label="Telefon (mobil)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="20" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="email" label="E-Mail" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="100" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0gk8g9k" sourceRef="CallActivity_StoerungBeheben" targetRef="Gateway_Zusammenfuehrung" />
+    <bpmn:callActivity id="CallActivity_StoerungBeheben" name="Störung beheben" calledElement="Process_StoerungBeheben">
+      <bpmn:documentation>Ruft den Subprozess „Störung beheben“ (Process_StoerungBeheben) auf und übergibt die Daten der Servicemeldung.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:in source="kundenname" target="kundenname" />
+        <camunda:in source="standnummer" target="standnummer" />
+        <camunda:in source="komponente" target="komponente" />
+        <camunda:in source="beschreibung" target="beschreibung" />
+        <camunda:in source="prioritaet" target="prioritaet" />
+        <camunda:in source="ansprechpartner" target="ansprechpartner" />
+        <camunda:in source="telefon" target="telefon" />
+        <camunda:out source="massnahme" target="massnahme" />
+        <camunda:out source="dauerMinuten" target="dauerMinuten" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Stoerung</bpmn:incoming>
+      <bpmn:outgoing>Flow_0gk8g9k</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:serviceTask id="Task_AbschlussSenden" name="Abschlussmeldung an Kunden senden" camunda:type="external" camunda:topic="email-abschluss">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Zusammenfuehrung">
+      <bpmn:incoming>Flow_R2</bpmn:incoming>
+      <bpmn:incoming>Flow_K4</bpmn:incoming>
+      <bpmn:incoming>Flow_0gk8g9k</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_Abgeschlossen" name="Servicefall abgeschlossen">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Service">
+    <bpmndi:BPMNPlane id="BPMNPlane_Service" bpmnElement="Collaboration_Service">
+      <bpmndi:BPMNShape id="Participant_STANDWERK_di" bpmnElement="Participant_STANDWERK" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1450" height="880" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Kundenmanagement_di" bpmnElement="Lane_Kundenmanagement" isHorizontal="true">
+        <dc:Bounds x="180" y="600" width="1420" height="360" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Technik_di" bpmnElement="Lane_Technik" isHorizontal="true">
+        <dc:Bounds x="180" y="280" width="1420" height="320" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ServiceDesk_di" bpmnElement="Lane_ServiceDesk" isHorizontal="true">
+        <dc:Bounds x="180" y="80" width="1420" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MeldungPruefen_di" bpmnElement="Task_MeldungPruefen">
+        <dc:Bounds x="310" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Meldungsart_di" bpmnElement="Gateway_Meldungsart" isMarkerVisible="true">
+        <dc:Bounds x="465" y="155" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="447" y="125" width="86" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RueckfrageBeantworten_di" bpmnElement="Task_RueckfrageBeantworten">
+        <dc:Bounds x="620" y="610" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AntwortSenden_di" bpmnElement="Task_AntwortSenden">
+        <dc:Bounds x="770" y="610" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReklamationBewerten_di" bpmnElement="Task_ReklamationBewerten">
+        <dc:Bounds x="620" y="740" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Berechtigt_di" bpmnElement="Gateway_Berechtigt" isMarkerVisible="true">
+        <dc:Bounds x="765" y="755" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="750" y="718" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GutschriftErfassen_di" bpmnElement="Task_GutschriftErfassen">
+        <dc:Bounds x="870" y="740" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AblehnungBegruenden_di" bpmnElement="Task_AblehnungBegruenden">
+        <dc:Bounds x="870" y="860" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ReklamationJoin_di" bpmnElement="Gateway_ReklamationJoin" isMarkerVisible="true">
+        <dc:Bounds x="1085" y="755" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0itwv29_di" bpmnElement="StartEvent_Meldung">
+        <dc:Bounds x="230" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="209" y="205" width="79" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ijii68_di" bpmnElement="CallActivity_StoerungBeheben">
+        <dc:Bounds x="720" y="390" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AbschlussSenden_di" bpmnElement="Task_AbschlussSenden">
+        <dc:Bounds x="1280" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Zusammenfuehrung_di" bpmnElement="Gateway_Zusammenfuehrung" isMarkerVisible="true">
+        <dc:Bounds x="1165" y="165" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Abgeschlossen_di" bpmnElement="EndEvent_Abgeschlossen">
+        <dc:Bounds x="1522" y="172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1503" y="215" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="266" y="180" />
+        <di:waypoint x="310" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="410" y="180" />
+        <di:waypoint x="465" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Stoerung_di" bpmnElement="Flow_Stoerung">
+        <di:waypoint x="490" y="205" />
+        <di:waypoint x="490" y="430" />
+        <di:waypoint x="720" y="430" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="561" y="436" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rueckfrage_di" bpmnElement="Flow_Rueckfrage">
+        <di:waypoint x="490" y="205" />
+        <di:waypoint x="490" y="650" />
+        <di:waypoint x="620" y="650" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="521" y="653" width="51" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reklamation_di" bpmnElement="Flow_Reklamation">
+        <di:waypoint x="490" y="205" />
+        <di:waypoint x="490" y="780" />
+        <di:waypoint x="620" y="780" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="516" y="783" width="62" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R1_di" bpmnElement="Flow_R1">
+        <di:waypoint x="720" y="650" />
+        <di:waypoint x="770" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_R2_di" bpmnElement="Flow_R2">
+        <di:waypoint x="870" y="650" />
+        <di:waypoint x="1190" y="650" />
+        <di:waypoint x="1190" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K1_di" bpmnElement="Flow_K1">
+        <di:waypoint x="720" y="780" />
+        <di:waypoint x="765" y="780" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_KJa_di" bpmnElement="Flow_KJa">
+        <di:waypoint x="815" y="780" />
+        <di:waypoint x="870" y="780" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="837" y="762" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_KNein_di" bpmnElement="Flow_KNein">
+        <di:waypoint x="790" y="805" />
+        <di:waypoint x="790" y="900" />
+        <di:waypoint x="870" y="900" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="805" y="882" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K2_di" bpmnElement="Flow_K2">
+        <di:waypoint x="970" y="780" />
+        <di:waypoint x="1085" y="780" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K3_di" bpmnElement="Flow_K3">
+        <di:waypoint x="970" y="900" />
+        <di:waypoint x="1110" y="900" />
+        <di:waypoint x="1110" y="805" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K4_di" bpmnElement="Flow_K4">
+        <di:waypoint x="1135" y="780" />
+        <di:waypoint x="1190" y="780" />
+        <di:waypoint x="1190" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="1215" y="190" />
+        <di:waypoint x="1280" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="1380" y="190" />
+        <di:waypoint x="1522" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0gk8g9k_di" bpmnElement="Flow_0gk8g9k">
+        <di:waypoint x="820" y="430" />
+        <di:waypoint x="1190" y="430" />
+        <di:waypoint x="1190" y="215" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

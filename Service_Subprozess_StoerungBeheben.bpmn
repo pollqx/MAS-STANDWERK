@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_StoerungBeheben" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+    <bpmn:process id="Process_StoerungBeheben" name="Störung beheben" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:documentation>Subprozess des Service-Prozesses. Wird über die Call Activity „Störung beheben“ aufgerufen. Eingang: kundenname, standnummer, komponente, beschreibung, prioritaet, ansprechpartner, telefon. Ausgang: massnahme, dauerMinuten.</bpmn:documentation>
+
+    <bpmn:serviceTask id="Task_SlackAlarm" name="Technikteam alarmieren" camunda:type="external" camunda:topic="slack-alarm">
+      <bpmn:documentation>REST-Anbindung: sendet Kunde, Stand, Komponente und Priorität an den Slack-Kanal des Technikteams (Incoming Webhook).</bpmn:documentation>
+      <bpmn:incoming>Flow_0noeyw3</bpmn:incoming>
+      <bpmn:outgoing>Flow_0j45p82</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_Ferndiagnose" name="Ferndiagnose durchführen" camunda:candidateGroups="technik">
+      <bpmn:documentation>Verbinden Sie sich per Fernwartung mit der Mediensteuerung des Stands und prüfen Sie die gemeldete Komponente. Entscheiden Sie, ob die Störung aus der Ferne behoben werden kann.</bpmn:documentation>
+      <bpmn:extensionElements>
+          <camunda:formData>
+            <camunda:formField id="diagnose" label="Ergebnis der Diagnose" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="fernbehebungMoeglich" label="Fernbehebung möglich" type="boolean" defaultValue="false" />
+          </camunda:formData>
+        </bpmn:extensionElements>
+      <bpmn:incoming>Flow_19njwr6</bpmn:incoming>
+      <bpmn:outgoing>Flow_1cou5jl</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Fernbehebung" name="Störung aus der Ferne beheben" camunda:candidateGroups="technik">
+      <bpmn:documentation>Beheben Sie die Störung per Fernzugriff (z. B. Player neu starten, Lichtszene neu laden) und prüfen Sie mit dem Ansprechpartner am Stand, ob alles wieder läuft.</bpmn:documentation>
+      <bpmn:incoming>Flow_0xkow7h</bpmn:incoming>
+      <bpmn:outgoing>Flow_1gtdzf8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_EinsatzPlanen" name="Techniker-Einsatz planen" camunda:candidateGroups="technik">
+      <bpmn:documentation>Wählen Sie einen verfügbaren Techniker aus, legen Sie Einsatzzeit und benötigtes Ersatzteil fest und informieren Sie den Ansprechpartner am Stand.</bpmn:documentation>
+      <bpmn:extensionElements>
+          <camunda:formData>
+            <camunda:formField id="techniker" label="Techniker" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="einsatzDatum" label="Einsatz am" type="date">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+          </camunda:formData>
+        </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1qc22r7</bpmn:incoming>
+      <bpmn:outgoing>Flow_16mhe7d</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_VorOrtBeheben" name="Störung vor Ort beheben" camunda:candidateGroups="technik">
+      <bpmn:documentation>Beheben Sie die Störung am Stand, tauschen Sie defekte Teile aus und lassen Sie die Behebung vom Ansprechpartner bestätigen.</bpmn:documentation>
+      <bpmn:incoming>Flow_16mhe7d</bpmn:incoming>
+      <bpmn:outgoing>Flow_1g7xg8j</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Dokumentieren" name="Behebung dokumentieren" camunda:candidateGroups="technik">
+      <bpmn:documentation>Dokumentieren Sie Ursache, Maßnahme und Dauer der Störung. Die Angaben gehen in die Abschlussmeldung an den Kunden ein.</bpmn:documentation>
+      <bpmn:extensionElements>
+          <camunda:formData>
+            <camunda:formField id="massnahme" label="Durchgeführte Maßnahme" type="string">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+              </camunda:validation>
+            </camunda:formField>
+            <camunda:formField id="dauerMinuten" label="Dauer der Störung (Minuten)" type="long">
+              <camunda:validation>
+                <camunda:constraint name="required" />
+                <camunda:constraint name="min" config="0" />
+              </camunda:validation>
+            </camunda:formField>
+          </camunda:formData>
+        </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1i61j56</bpmn:incoming>
+      <bpmn:outgoing>Flow_1nognw0</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Bestaetigen" name="Behebung mit Kunden bestätigen" camunda:candidateGroups="technik">
+      <bpmn:documentation>Rufen Sie den Ansprechpartner am Stand an und fragen Sie, ob die Störung vollständig behoben ist. Ist das Problem nicht gelöst, beginnt die Diagnose erneut.</bpmn:documentation>
+      <bpmn:extensionElements>
+          <camunda:formData>
+            <camunda:formField id="problemGeloest" label="Problem laut Kunde gelöst" type="boolean" defaultValue="false" />
+          </camunda:formData>
+        </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1nognw0</bpmn:incoming>
+      <bpmn:outgoing>Flow_0j5m7c3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Geloest" name="Problem gelöst?">
+      <bpmn:incoming>Flow_0j5m7c3</bpmn:incoming>
+      <bpmn:outgoing>Flow_11k4gut</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0uhshqz</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Sub_Ende" name="Störung behoben">
+      <bpmn:incoming>Flow_11k4gut</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="Sub_Start" name="Störung gemeldet">
+      <bpmn:outgoing>Flow_0noeyw3</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0noeyw3" sourceRef="Sub_Start" targetRef="Task_SlackAlarm" />
+    <bpmn:sequenceFlow id="Flow_0j45p82" sourceRef="Task_SlackAlarm" targetRef="Gateway_02y4hn3" />
+    <bpmn:exclusiveGateway id="Gateway_Fernbehebung" name="Fernbehebung möglich?">
+      <bpmn:incoming>Flow_1cou5jl</bpmn:incoming>
+      <bpmn:outgoing>Flow_0xkow7h</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1qc22r7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1cou5jl" sourceRef="Task_Ferndiagnose" targetRef="Gateway_Fernbehebung" />
+    <bpmn:sequenceFlow id="Flow_0xkow7h" name="Ja" sourceRef="Gateway_Fernbehebung" targetRef="Task_Fernbehebung">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fernbehebungMoeglich}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1qc22r7" name="Nein" sourceRef="Gateway_Fernbehebung" targetRef="Task_EinsatzPlanen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!fernbehebungMoeglich}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_16mhe7d" sourceRef="Task_EinsatzPlanen" targetRef="Task_VorOrtBeheben" />
+    <bpmn:exclusiveGateway id="Gateway_1extbmo">
+      <bpmn:incoming>Flow_1g7xg8j</bpmn:incoming>
+      <bpmn:incoming>Flow_1gtdzf8</bpmn:incoming>
+      <bpmn:outgoing>Flow_1i61j56</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1g7xg8j" sourceRef="Task_VorOrtBeheben" targetRef="Gateway_1extbmo" />
+    <bpmn:sequenceFlow id="Flow_1gtdzf8" sourceRef="Task_Fernbehebung" targetRef="Gateway_1extbmo" />
+    <bpmn:sequenceFlow id="Flow_1i61j56" sourceRef="Gateway_1extbmo" targetRef="Task_Dokumentieren" />
+    <bpmn:sequenceFlow id="Flow_1nognw0" sourceRef="Task_Dokumentieren" targetRef="Task_Bestaetigen" />
+    <bpmn:sequenceFlow id="Flow_0j5m7c3" sourceRef="Task_Bestaetigen" targetRef="Gateway_Geloest" />
+    <bpmn:sequenceFlow id="Flow_11k4gut" name="Ja" sourceRef="Gateway_Geloest" targetRef="Sub_Ende">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${problemGeloest}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:exclusiveGateway id="Gateway_02y4hn3">
+      <bpmn:incoming>Flow_0j45p82</bpmn:incoming>
+      <bpmn:incoming>Flow_0uhshqz</bpmn:incoming>
+      <bpmn:outgoing>Flow_19njwr6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_19njwr6" sourceRef="Gateway_02y4hn3" targetRef="Task_Ferndiagnose" />
+    <bpmn:sequenceFlow id="Flow_0uhshqz" name="Nein" sourceRef="Gateway_Geloest" targetRef="Gateway_02y4hn3">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!problemGeloest}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+        </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_StoerungBeheben">
+    <bpmndi:BPMNPlane id="BPMNPlane_StoerungBeheben" bpmnElement="Process_StoerungBeheben">
+      <bpmndi:BPMNShape id="Task_Ferndiagnose_di" bpmnElement="Task_Ferndiagnose">
+        <dc:Bounds x="450" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Geloest_di" bpmnElement="Gateway_Geloest" isMarkerVisible="true">
+        <dc:Bounds x="1325" y="155" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1310" y="125" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Ende_di" bpmnElement="Sub_Ende">
+        <dc:Bounds x="1432" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1408" y="205" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Fernbehebung_di" bpmnElement="Gateway_Fernbehebung" isMarkerVisible="true">
+        <dc:Bounds x="585" y="155" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="645" y="166" width="72" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EinsatzPlanen_di" bpmnElement="Task_EinsatzPlanen">
+        <dc:Bounds x="670" y="230" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Dokumentieren_di" bpmnElement="Task_Dokumentieren">
+        <dc:Bounds x="1010" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VorOrtBeheben_di" bpmnElement="Task_VorOrtBeheben">
+        <dc:Bounds x="830" y="230" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1extbmo_di" bpmnElement="Gateway_1extbmo" isMarkerVisible="true">
+        <dc:Bounds x="925" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Fernbehebung_di" bpmnElement="Task_Fernbehebung">
+        <dc:Bounds x="800" y="60" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Bestaetigen_di" bpmnElement="Task_Bestaetigen">
+        <dc:Bounds x="1170" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_02y4hn3_di" bpmnElement="Gateway_02y4hn3" isMarkerVisible="true">
+        <dc:Bounds x="375" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Start_di" bpmnElement="Sub_Start">
+        <dc:Bounds x="162" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="137" y="205" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SlackAlarm_di" bpmnElement="Task_SlackAlarm">
+        <dc:Bounds x="240" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0noeyw3_di" bpmnElement="Flow_0noeyw3">
+        <di:waypoint x="198" y="180" />
+        <di:waypoint x="240" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0j45p82_di" bpmnElement="Flow_0j45p82">
+        <di:waypoint x="340" y="180" />
+        <di:waypoint x="375" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1cou5jl_di" bpmnElement="Flow_1cou5jl">
+        <di:waypoint x="550" y="180" />
+        <di:waypoint x="585" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0xkow7h_di" bpmnElement="Flow_0xkow7h">
+        <di:waypoint x="610" y="155" />
+        <di:waypoint x="610" y="100" />
+        <di:waypoint x="800" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="619" y="124.5" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1qc22r7_di" bpmnElement="Flow_1qc22r7">
+        <di:waypoint x="610" y="205" />
+        <di:waypoint x="610" y="270" />
+        <di:waypoint x="670" y="270" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="614" y="234.5" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16mhe7d_di" bpmnElement="Flow_16mhe7d">
+        <di:waypoint x="770" y="270" />
+        <di:waypoint x="830" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1g7xg8j_di" bpmnElement="Flow_1g7xg8j">
+        <di:waypoint x="930" y="270" />
+        <di:waypoint x="950" y="270" />
+        <di:waypoint x="950" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1gtdzf8_di" bpmnElement="Flow_1gtdzf8">
+        <di:waypoint x="900" y="100" />
+        <di:waypoint x="950" y="100" />
+        <di:waypoint x="950" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1i61j56_di" bpmnElement="Flow_1i61j56">
+        <di:waypoint x="975" y="180" />
+        <di:waypoint x="1010" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1nognw0_di" bpmnElement="Flow_1nognw0">
+        <di:waypoint x="1110" y="180" />
+        <di:waypoint x="1170" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0j5m7c3_di" bpmnElement="Flow_0j5m7c3">
+        <di:waypoint x="1270" y="180" />
+        <di:waypoint x="1325" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11k4gut_di" bpmnElement="Flow_11k4gut">
+        <di:waypoint x="1375" y="180" />
+        <di:waypoint x="1432" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1398" y="162" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19njwr6_di" bpmnElement="Flow_19njwr6">
+        <di:waypoint x="425" y="180" />
+        <di:waypoint x="450" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0uhshqz_di" bpmnElement="Flow_0uhshqz">
+        <di:waypoint x="1350" y="205" />
+        <di:waypoint x="1350" y="400" />
+        <di:waypoint x="400" y="400" />
+        <di:waypoint x="400" y="205" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1318" y="253" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
