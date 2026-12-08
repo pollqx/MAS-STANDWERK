@@ -1,88 +1,500 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_StoerungBeheben" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
-    <bpmn:process id="Process_StoerungBeheben" name="Störung beheben" isExecutable="true" camunda:historyTimeToLive="180">
-    <bpmn:documentation>Subprozess des Service-Prozesses. Wird über die Call Activity „Störung beheben“ aufgerufen. Eingang: kundenname, standnummer, komponente, beschreibung, prioritaet, ansprechpartner, telefon. Ausgang: massnahme, dauerMinuten.</bpmn:documentation>
+    <bpmn:process id="Process_StoerungBeheben" name="Störung beheben" isExecutable="true" camunda:versionTag="1.1" camunda:historyTimeToLive="180">
+    <bpmn:documentation>Subprozess des Service-Prozesses. Wird über die Call Activity „Störung beheben“ aufgerufen. Eingang: kundenname, auftragsnummer, messename, standnummer, komponente, beschreibung, prioritaet, ansprechpartner, telefon. Ausgang: massnahme, dauerMinuten, ursache, diagnose.</bpmn:documentation>
 
-    <bpmn:serviceTask id="Task_SlackAlarm" name="Technikteam alarmieren" camunda:type="external" camunda:topic="slack-alarm">
-      <bpmn:documentation>REST-Anbindung: sendet Kunde, Stand, Komponente und Priorität an den Slack-Kanal des Technikteams (Incoming Webhook).</bpmn:documentation>
+    <bpmn:scriptTask id="Task_SlackAlarm" name="Technikteam alarmieren" scriptFormat="javascript" camunda:asyncBefore="true">
+      <bpmn:documentation>REST-Anbindung (JavaScript-Task): sendet Kunde, Auftrag, Messe, Stand, Komponente, Priorität, Beschreibung und Kontakt als Block-Kit-Nachricht per HTTP POST an den Slack-Kanal des Technikteams (Incoming Webhook). Webhook-URL aus der Umgebungsvariable STANDWERK_SLACK_WEBHOOK. Ergebnis in der Variable slackStatus; ein Fehler beim Versand hält den Prozess nicht an.</bpmn:documentation>
       <bpmn:incoming>Flow_0noeyw3</bpmn:incoming>
       <bpmn:outgoing>Flow_0j45p82</bpmn:outgoing>
-    </bpmn:serviceTask>
+      <bpmn:script><![CDATA[
+// ---- Hilfsfunktionen ----
+var Logger = Java.type('org.slf4j.LoggerFactory').getLogger('STANDWERK.Service');
+function v(name) {
+  var x = execution.getVariable(name);
+  return (x === null || x === undefined) ? '' : String(x);
+}
+var KOMPONENTEN = { signage: 'Bildschirm / Digital Signage', licht: 'Lichtsteuerung', audio: 'Audio',
+  leadterminal: 'Lead-Terminal / Besuchererfassung', standbau: 'Standbau / Mobiliar', sonstiges: 'Sonstiges' };
+function komponente() { return KOMPONENTEN[v('komponente')] || v('komponente'); }
+
+// ---- REST-Anbindung: Slack Incoming Webhook ----
+// Die Webhook-URL steht NICHT im Modell (sonst sperrt Slack sie, sobald sie auf GitHub landet),
+// sondern in der Umgebungsvariable STANDWERK_SLACK_WEBHOOK des Rechners, auf dem Camunda Run läuft.
+var HttpClient     = Java.type('java.net.http.HttpClient');
+var HttpRequest    = Java.type('java.net.http.HttpRequest');
+var BodyPublishers = Java.type('java.net.http.HttpRequest$BodyPublishers');
+var BodyHandlers   = Java.type('java.net.http.HttpResponse$BodyHandlers');
+var URI            = Java.type('java.net.URI');
+var Duration       = Java.type('java.time.Duration');
+var JSystem        = Java.type('java.lang.System');
+
+var prio = v('prioritaet');
+var symbol = prio === 'hoch' ? ':rotating_light:' : (prio === 'mittel' ? ':warning:' : ':information_source:');
+
+// Nachricht im Slack-Block-Kit-Format
+var nachricht = {
+  text: symbol + ' Störung bei ' + v('kundenname') + ' (Priorität ' + prio + ')',
+  blocks: [
+    { type: 'header', text: { type: 'plain_text', text: 'Neue Störung – Priorität ' + prio.toUpperCase() } },
+    { type: 'section', fields: [
+      { type: 'mrkdwn', text: '*Kunde:*\n' + v('kundenname') },
+      { type: 'mrkdwn', text: '*Auftrag:*\n' + v('auftragsnummer') },
+      { type: 'mrkdwn', text: '*Messe / Stand:*\n' + v('messename') + ', ' + v('standnummer') },
+      { type: 'mrkdwn', text: '*Komponente:*\n' + komponente() }
+    ] },
+    { type: 'section', text: { type: 'mrkdwn', text: '*Beschreibung:*\n' + v('beschreibung') } },
+    { type: 'context', elements: [
+      { type: 'mrkdwn', text: 'Kontakt am Stand: ' + v('ansprechpartner') + ', ' + v('telefon') }
+    ] }
+  ]
+};
+var payload = JSON.stringify(nachricht);
+
+var status;
+var webhook = JSystem.getenv('STANDWERK_SLACK_WEBHOOK');
+if (webhook === null || String(webhook).trim() === '') {
+  status = 'nicht gesendet: Umgebungsvariable STANDWERK_SLACK_WEBHOOK fehlt';
+  Logger.warn('Slack: ' + status + '. Nachricht wäre gewesen: ' + payload);
+} else {
+  try {
+    var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    var request = HttpRequest.newBuilder()
+        .uri(URI.create(String(webhook).trim()))
+        .timeout(Duration.ofSeconds(10))
+        .header('Content-Type', 'application/json; charset=utf-8')
+        .POST(BodyPublishers.ofString(payload))
+        .build();
+    var response = client.send(request, BodyHandlers.ofString());
+    var code = response.statusCode();
+    status = (code === 200) ? 'gesendet (HTTP 200)' : 'Fehler HTTP ' + code + ': ' + response.body();
+  } catch (e) {
+    status = 'Fehler: ' + e;
+  }
+  Logger.info('Slack: ' + status);
+}
+// Der Alarm darf die Störungsbehebung nie blockieren: Ergebnis nur festhalten.
+execution.setVariable('slackStatus', status);
+]]></bpmn:script>
+    </bpmn:scriptTask>
     <bpmn:userTask id="Task_Ferndiagnose" name="Ferndiagnose durchführen" camunda:candidateGroups="technik">
-      <bpmn:documentation>Verbinden Sie sich per Fernwartung mit der Mediensteuerung des Stands und prüfen Sie die gemeldete Komponente. Entscheiden Sie, ob die Störung aus der Ferne behoben werden kann.</bpmn:documentation>
+      <bpmn:documentation>Verbinden Sie sich per Fernwartung mit der Mediensteuerung des Stands und prüfen Sie die gemeldete Komponente. Halten Sie das Ergebnis der Diagnose fest und entscheiden Sie, ob die Störung aus der Ferne behoben werden kann. Wurde die Störung nach einem ersten Versuch nicht behoben, sehen Sie hier Ihre vorherige Diagnose.</bpmn:documentation>
       <bpmn:extensionElements>
-          <camunda:formData>
-            <camunda:formField id="diagnose" label="Ergebnis der Diagnose" type="string">
-              <camunda:validation>
-                <camunda:constraint name="required" />
-              </camunda:validation>
-            </camunda:formField>
-            <camunda:formField id="fernbehebungMoeglich" label="Fernbehebung möglich" type="boolean" defaultValue="false" />
-          </camunda:formData>
-        </bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="messename" label="Messe" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="komponente" label="Betroffene Komponente" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="signage" name="Bildschirm / Digital Signage" />
+            <camunda:value id="licht" name="Lichtsteuerung" />
+            <camunda:value id="audio" name="Audio" />
+            <camunda:value id="leadterminal" name="Lead-Terminal / Besuchererfassung" />
+            <camunda:value id="standbau" name="Standbau / Mobiliar" />
+            <camunda:value id="sonstiges" name="Sonstiges" />
+          </camunda:formField>
+          <camunda:formField id="prioritaet" label="Priorität" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="hoch" name="Hoch" />
+            <camunda:value id="mittel" name="Mittel" />
+            <camunda:value id="niedrig" name="Niedrig" />
+          </camunda:formField>
+          <camunda:formField id="beschreibung" label="Beschreibung der Störung" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechpartner" label="Ansprechpartner am Stand" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="telefon" label="Telefon (mobil)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="slackStatus" label="Slack-Alarm" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="diagnose" label="Ergebnis der Diagnose" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="minlength" config="10" />
+              <camunda:constraint name="maxlength" config="1000" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="fernbehebungMoeglich" label="Fernbehebung möglich" type="boolean" defaultValue="false">
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_19njwr6</bpmn:incoming>
       <bpmn:outgoing>Flow_1cou5jl</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Task_Fernbehebung" name="Störung aus der Ferne beheben" camunda:candidateGroups="technik">
-      <bpmn:documentation>Beheben Sie die Störung per Fernzugriff (z. B. Player neu starten, Lichtszene neu laden) und prüfen Sie mit dem Ansprechpartner am Stand, ob alles wieder läuft.</bpmn:documentation>
+      <bpmn:documentation>Beheben Sie die Störung per Fernzugriff (z. B. Player neu starten, Lichtszene neu laden) und prüfen Sie telefonisch mit dem Ansprechpartner am Stand, ob alles wieder läuft. Schließen Sie die Aufgabe danach ab, die Dokumentation folgt im nächsten Schritt.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="messename" label="Messe" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="komponente" label="Betroffene Komponente" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="signage" name="Bildschirm / Digital Signage" />
+            <camunda:value id="licht" name="Lichtsteuerung" />
+            <camunda:value id="audio" name="Audio" />
+            <camunda:value id="leadterminal" name="Lead-Terminal / Besuchererfassung" />
+            <camunda:value id="standbau" name="Standbau / Mobiliar" />
+            <camunda:value id="sonstiges" name="Sonstiges" />
+          </camunda:formField>
+          <camunda:formField id="prioritaet" label="Priorität" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="hoch" name="Hoch" />
+            <camunda:value id="mittel" name="Mittel" />
+            <camunda:value id="niedrig" name="Niedrig" />
+          </camunda:formField>
+          <camunda:formField id="diagnose" label="Ergebnis der Diagnose" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechpartner" label="Ansprechpartner am Stand" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="telefon" label="Telefon (mobil)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_0xkow7h</bpmn:incoming>
       <bpmn:outgoing>Flow_1gtdzf8</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Task_EinsatzPlanen" name="Techniker-Einsatz planen" camunda:candidateGroups="technik">
-      <bpmn:documentation>Wählen Sie einen verfügbaren Techniker aus, legen Sie Einsatzzeit und benötigtes Ersatzteil fest und informieren Sie den Ansprechpartner am Stand.</bpmn:documentation>
+      <bpmn:documentation>Die Störung kann nicht aus der Ferne behoben werden. Wählen Sie einen verfügbaren Techniker aus, legen Sie den Einsatztag und gegebenenfalls das benötigte Ersatzteil fest und informieren Sie den Ansprechpartner am Stand über den Einsatz.</bpmn:documentation>
       <bpmn:extensionElements>
-          <camunda:formData>
-            <camunda:formField id="techniker" label="Techniker" type="string">
-              <camunda:validation>
-                <camunda:constraint name="required" />
-              </camunda:validation>
-            </camunda:formField>
-            <camunda:formField id="einsatzDatum" label="Einsatz am" type="date">
-              <camunda:validation>
-                <camunda:constraint name="required" />
-              </camunda:validation>
-            </camunda:formField>
-          </camunda:formData>
-        </bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="messename" label="Messe" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="komponente" label="Betroffene Komponente" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="signage" name="Bildschirm / Digital Signage" />
+            <camunda:value id="licht" name="Lichtsteuerung" />
+            <camunda:value id="audio" name="Audio" />
+            <camunda:value id="leadterminal" name="Lead-Terminal / Besuchererfassung" />
+            <camunda:value id="standbau" name="Standbau / Mobiliar" />
+            <camunda:value id="sonstiges" name="Sonstiges" />
+          </camunda:formField>
+          <camunda:formField id="prioritaet" label="Priorität" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="hoch" name="Hoch" />
+            <camunda:value id="mittel" name="Mittel" />
+            <camunda:value id="niedrig" name="Niedrig" />
+          </camunda:formField>
+          <camunda:formField id="diagnose" label="Ergebnis der Diagnose" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechpartner" label="Ansprechpartner am Stand" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="telefon" label="Telefon (mobil)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="techniker" label="Techniker" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="100" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="einsatzDatum" label="Einsatz am" type="date">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ersatzteil" label="Benötigtes Ersatzteil (optional)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="maxlength" config="200" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1qc22r7</bpmn:incoming>
       <bpmn:outgoing>Flow_16mhe7d</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Task_VorOrtBeheben" name="Störung vor Ort beheben" camunda:candidateGroups="technik">
-      <bpmn:documentation>Beheben Sie die Störung am Stand, tauschen Sie defekte Teile aus und lassen Sie die Behebung vom Ansprechpartner bestätigen.</bpmn:documentation>
+      <bpmn:documentation>Beheben Sie die Störung am Stand, tauschen Sie defekte Teile aus und führen Sie einen Funktionstest durch. Haken Sie die Checkliste ab und lassen Sie die Behebung vom Ansprechpartner am Stand bestätigen.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="messename" label="Messe" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="komponente" label="Betroffene Komponente" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="signage" name="Bildschirm / Digital Signage" />
+            <camunda:value id="licht" name="Lichtsteuerung" />
+            <camunda:value id="audio" name="Audio" />
+            <camunda:value id="leadterminal" name="Lead-Terminal / Besuchererfassung" />
+            <camunda:value id="standbau" name="Standbau / Mobiliar" />
+            <camunda:value id="sonstiges" name="Sonstiges" />
+          </camunda:formField>
+          <camunda:formField id="prioritaet" label="Priorität" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="hoch" name="Hoch" />
+            <camunda:value id="mittel" name="Mittel" />
+            <camunda:value id="niedrig" name="Niedrig" />
+          </camunda:formField>
+          <camunda:formField id="diagnose" label="Ergebnis der Diagnose (aus Ferndiagnose)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="techniker" label="Techniker" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="einsatzDatum" label="Einsatz am" type="date">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ersatzteil" label="Ersatzteil" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechpartner" label="Ansprechpartner am Stand" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="telefon" label="Telefon (mobil)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="amStandEingetroffen" label="Am Stand eingetroffen" type="boolean" defaultValue="false">
+          </camunda:formField>
+          <camunda:formField id="teilGetauscht" label="Defektes Teil getauscht" type="boolean" defaultValue="false">
+          </camunda:formField>
+          <camunda:formField id="funktionstestDurchgefuehrt" label="Funktionstest durchgeführt" type="boolean" defaultValue="false">
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_16mhe7d</bpmn:incoming>
       <bpmn:outgoing>Flow_1g7xg8j</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Task_Dokumentieren" name="Behebung dokumentieren" camunda:candidateGroups="technik">
-      <bpmn:documentation>Dokumentieren Sie Ursache, Maßnahme und Dauer der Störung. Die Angaben gehen in die Abschlussmeldung an den Kunden ein.</bpmn:documentation>
+      <bpmn:documentation>Dokumentieren Sie Ursache, durchgeführte Maßnahme und Dauer der Störung in Minuten (von der Meldung bis zur Behebung). Die Angaben gehen wörtlich in die Abschlussmeldung an den Kunden ein, formulieren Sie sie daher verständlich.</bpmn:documentation>
       <bpmn:extensionElements>
-          <camunda:formData>
-            <camunda:formField id="massnahme" label="Durchgeführte Maßnahme" type="string">
-              <camunda:validation>
-                <camunda:constraint name="required" />
-              </camunda:validation>
-            </camunda:formField>
-            <camunda:formField id="dauerMinuten" label="Dauer der Störung (Minuten)" type="long">
-              <camunda:validation>
-                <camunda:constraint name="required" />
-                <camunda:constraint name="min" config="0" />
-              </camunda:validation>
-            </camunda:formField>
-          </camunda:formData>
-        </bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="messename" label="Messe" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="komponente" label="Betroffene Komponente" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="signage" name="Bildschirm / Digital Signage" />
+            <camunda:value id="licht" name="Lichtsteuerung" />
+            <camunda:value id="audio" name="Audio" />
+            <camunda:value id="leadterminal" name="Lead-Terminal / Besuchererfassung" />
+            <camunda:value id="standbau" name="Standbau / Mobiliar" />
+            <camunda:value id="sonstiges" name="Sonstiges" />
+          </camunda:formField>
+          <camunda:formField id="prioritaet" label="Priorität" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+            <camunda:value id="hoch" name="Hoch" />
+            <camunda:value id="mittel" name="Mittel" />
+            <camunda:value id="niedrig" name="Niedrig" />
+          </camunda:formField>
+          <camunda:formField id="diagnose" label="Ergebnis der Diagnose" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="fernbehebungMoeglich" label="Aus der Ferne behoben" type="boolean">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="techniker" label="Techniker (bei Vor-Ort-Einsatz)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ursache" label="Ursache der Störung" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="500" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="massnahme" label="Durchgeführte Maßnahme" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="1000" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="dauerMinuten" label="Dauer der Störung (Minuten)" type="long">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="min" config="0" />
+              <camunda:constraint name="max" config="10080" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1i61j56</bpmn:incoming>
       <bpmn:outgoing>Flow_1nognw0</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Task_Bestaetigen" name="Behebung mit Kunden bestätigen" camunda:candidateGroups="technik">
-      <bpmn:documentation>Rufen Sie den Ansprechpartner am Stand an und fragen Sie, ob die Störung vollständig behoben ist. Ist das Problem nicht gelöst, beginnt die Diagnose erneut.</bpmn:documentation>
+      <bpmn:documentation>Rufen Sie den Ansprechpartner am Stand an und fragen Sie, ob die Störung vollständig behoben ist. Setzen Sie den Haken nur, wenn der Kunde das bestätigt. Ist das Problem nicht gelöst, beginnt die Diagnose erneut.</bpmn:documentation>
       <bpmn:extensionElements>
-          <camunda:formData>
-            <camunda:formField id="problemGeloest" label="Problem laut Kunde gelöst" type="boolean" defaultValue="false" />
-          </camunda:formData>
-        </bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechpartner" label="Ansprechpartner am Stand" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="telefon" label="Telefon (mobil)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="massnahme" label="Durchgeführte Maßnahme" type="string">
+            <camunda:validation>
+              <camunda:constraint name="readonly" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="problemGeloest" label="Problem laut Kunde gelöst" type="boolean" defaultValue="false">
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1nognw0</bpmn:incoming>
       <bpmn:outgoing>Flow_0j5m7c3</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:exclusiveGateway id="Gateway_Geloest" name="Problem gelöst?">
+      <bpmn:documentation>Verzweigt nach problemGeloest. Nein führt zurück zur Ferndiagnose.</bpmn:documentation>
       <bpmn:incoming>Flow_0j5m7c3</bpmn:incoming>
       <bpmn:outgoing>Flow_11k4gut</bpmn:outgoing>
       <bpmn:outgoing>Flow_0uhshqz</bpmn:outgoing>
@@ -96,6 +508,7 @@
     <bpmn:sequenceFlow id="Flow_0noeyw3" sourceRef="Sub_Start" targetRef="Task_SlackAlarm" />
     <bpmn:sequenceFlow id="Flow_0j45p82" sourceRef="Task_SlackAlarm" targetRef="Gateway_02y4hn3" />
     <bpmn:exclusiveGateway id="Gateway_Fernbehebung" name="Fernbehebung möglich?">
+      <bpmn:documentation>Verzweigt nach fernbehebungMoeglich aus „Ferndiagnose durchführen“.</bpmn:documentation>
       <bpmn:incoming>Flow_1cou5jl</bpmn:incoming>
       <bpmn:outgoing>Flow_0xkow7h</bpmn:outgoing>
       <bpmn:outgoing>Flow_1qc22r7</bpmn:outgoing>
