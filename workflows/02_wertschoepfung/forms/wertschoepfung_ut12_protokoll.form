@@ -1,0 +1,100 @@
+{
+  "components": [
+    {
+      "text": "# Leistungs- und Übergabeprotokoll erstellen\nErstellen Sie nach erfolgreicher Abnahme das verbindliche Leistungs- und Übergabeprotokoll mit Abnahmedatum und finalem Standstatus.",
+      "type": "text",
+      "id": "Field_UT12_Header"
+    },
+    {
+      "text": "### Abgenommene Stand- und Prüfdaten",
+      "type": "text",
+      "id": "Field_UT12_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT12_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Field_UT12_ro_kundenname",
+      "key": "kundenname",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "id": "Field_UT12_ro_messename",
+      "key": "messename",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Field_UT12_ro_standnummer",
+      "key": "standnummer",
+      "readonly": true
+    },
+    {
+      "label": "Ansprechpartner beim Kunden",
+      "type": "textfield",
+      "id": "Field_UT12_ro_ansprechpartner",
+      "key": "ansprechpartner",
+      "readonly": true
+    },
+    {
+      "label": "E-Mail",
+      "type": "textfield",
+      "id": "Field_UT12_ro_email",
+      "key": "email",
+      "readonly": true
+    },
+    {
+      "label": "Prüfprotokoll-ID",
+      "type": "textfield",
+      "id": "Field_UT12_ro_pruefprotokollId",
+      "key": "pruefprotokollId",
+      "readonly": true
+    },
+    {
+      "label": "Seriennummern der verbauten Komponenten",
+      "type": "textarea",
+      "id": "Field_UT12_ro_seriennummernListe",
+      "key": "seriennummernListe",
+      "readonly": true
+    },
+    {
+      "text": "### Protokolldaten",
+      "type": "text",
+      "id": "Field_UT12_Sec_Eingabe"
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Abnahme- und Übergabedatum",
+      "type": "datetime",
+      "id": "Field_UT12_uebergabeDatum",
+      "key": "uebergabeDatum",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Bemerkungen im Übergabeprotokoll",
+      "type": "textarea",
+      "id": "Field_UT12_protokollBemerkung",
+      "key": "protokollBemerkung"
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut12_protokoll",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

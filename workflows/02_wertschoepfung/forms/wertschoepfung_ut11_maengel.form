@@ -1,0 +1,58 @@
+{
+  "components": [
+    {
+      "text": "# Mängel vor Ort beheben\nBeheben Sie die bei der Abnahme festgestellten Mängel unmittelbar am Messestand und bereiten Sie die erneute Abnahme mit dem Kunden vor.",
+      "type": "text",
+      "id": "Field_UT11_Header"
+    },
+    {
+      "text": "### Stand & Mängelliste",
+      "type": "text",
+      "id": "Field_UT11_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT11_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Field_UT11_ro_standnummer",
+      "key": "standnummer",
+      "readonly": true
+    },
+    {
+      "label": "Festgestellte Mängel",
+      "type": "textarea",
+      "id": "Field_UT11_ro_maengelbeschreibung",
+      "key": "maengelbeschreibung",
+      "readonly": true
+    },
+    {
+      "text": "### Dokumentation der Nachbesserung",
+      "type": "text",
+      "id": "Field_UT11_Sec_Eingabe"
+    },
+    {
+      "label": "Durchgeführte Nachbesserung",
+      "type": "textarea",
+      "id": "Field_UT11_nachbesserungMassnahme",
+      "key": "nachbesserungMassnahme",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut11_maengel",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

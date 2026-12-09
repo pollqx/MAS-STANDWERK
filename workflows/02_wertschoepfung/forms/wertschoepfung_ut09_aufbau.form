@@ -1,0 +1,97 @@
+{
+  "components": [
+    {
+      "text": "# Messestand aufbauen und vor Ort in Betrieb nehmen\nTransportieren Sie den Stand zum Messegelände, errichten Sie die Standkonstruktion, installieren Sie die vorkonfigurierte Medientechnik und nehmen Sie das Gesamtsystem vor Ort in Betrieb.",
+      "type": "text",
+      "id": "Field_UT09_Header"
+    },
+    {
+      "text": "### Einsatz- und Technikdaten",
+      "type": "text",
+      "id": "Field_UT09_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT09_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "id": "Field_UT09_ro_messename",
+      "key": "messename",
+      "readonly": true
+    },
+    {
+      "label": "Veranstaltungsort (Adresse/Stadt)",
+      "type": "textfield",
+      "id": "Field_UT09_ro_messeort",
+      "key": "messeort",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Field_UT09_ro_standnummer",
+      "key": "standnummer",
+      "readonly": true
+    },
+    {
+      "label": "Leitung Montageteam",
+      "type": "textfield",
+      "id": "Field_UT09_ro_montageteamLeitung",
+      "key": "montageteamLeitung",
+      "readonly": true
+    },
+    {
+      "label": "Fahrzeug / Spedition",
+      "type": "textfield",
+      "id": "Field_UT09_ro_transportKennzeichen",
+      "key": "transportKennzeichen",
+      "readonly": true
+    },
+    {
+      "label": "Seriennummern der verbauten Komponenten",
+      "type": "textarea",
+      "id": "Field_UT09_ro_seriennummernListe",
+      "key": "seriennummernListe",
+      "readonly": true
+    },
+    {
+      "label": "Sonderanforderungen / Kundenhinweise",
+      "type": "textarea",
+      "id": "Field_UT09_ro_sonderanforderungen",
+      "key": "sonderanforderungen",
+      "readonly": true
+    },
+    {
+      "text": "### Inbetriebnahme vor Ort",
+      "type": "text",
+      "id": "Field_UT09_Sec_Eingabe"
+    },
+    {
+      "label": "Aufbau und Inbetriebnahme abgeschlossen",
+      "type": "checkbox",
+      "id": "Field_UT09_inbetriebnahmeAbgeschlossen",
+      "key": "inbetriebnahmeAbgeschlossen",
+      "defaultValue": true
+    },
+    {
+      "label": "Hinweise vom Aufbau vor Ort",
+      "type": "textarea",
+      "id": "Field_UT09_aufbauNotizen",
+      "key": "aufbauNotizen"
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut09_aufbau",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

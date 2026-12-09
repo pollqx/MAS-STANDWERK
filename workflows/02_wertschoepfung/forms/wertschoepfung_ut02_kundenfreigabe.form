@@ -1,0 +1,113 @@
+{
+  "components": [
+    {
+      "text": "# Medieninhalte prüfen und Kundenfreigabe einholen\nStimmen Sie das Ausführungs- und Medienkonzept mit dem Kundenansprechpartner ab. Prüfen Sie, ob alle digitalen Medieninhalte (Grafiken, Videos, Lead-Terminal-Felder) vollständig vorliegen, und dokumentieren Sie die Freigabe des Kunden.",
+      "type": "text",
+      "id": "Field_UT02_Header"
+    },
+    {
+      "text": "### Auftrags-, Kontakt- und Planungsdaten",
+      "type": "text",
+      "id": "Field_UT02_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT02_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Field_UT02_ro_kundenname",
+      "key": "kundenname",
+      "readonly": true
+    },
+    {
+      "label": "Ansprechpartner beim Kunden",
+      "type": "textfield",
+      "id": "Field_UT02_ro_ansprechpartner",
+      "key": "ansprechpartner",
+      "readonly": true
+    },
+    {
+      "label": "E-Mail",
+      "type": "textfield",
+      "id": "Field_UT02_ro_email",
+      "key": "email",
+      "readonly": true
+    },
+    {
+      "label": "Telefon (mobil)",
+      "type": "textfield",
+      "id": "Field_UT02_ro_telefon",
+      "key": "telefon",
+      "readonly": true
+    },
+    {
+      "label": "Medieninhalte bereits beim Start geliefert",
+      "type": "checkbox",
+      "id": "Field_UT02_ro_kundeninhalteBereitgestellt",
+      "key": "kundeninhalteBereitgestellt",
+      "disabled": true
+    },
+    {
+      "label": "Stücklisten-Referenz / Plan-ID",
+      "type": "textfield",
+      "id": "Field_UT02_ro_stuecklisteReferenz",
+      "key": "stuecklisteReferenz",
+      "readonly": true
+    },
+    {
+      "label": "Hinweise zum Medien- und Stromkonzept",
+      "type": "textarea",
+      "id": "Field_UT02_ro_detailkonzeptNotizen",
+      "key": "detailkonzeptNotizen",
+      "readonly": true
+    },
+    {
+      "label": "Letzte durchgeführte Anpassungen (bei Wiedervorlage)",
+      "type": "textarea",
+      "id": "Field_UT02_ro_anpassungKommentar",
+      "key": "anpassungKommentar",
+      "readonly": true
+    },
+    {
+      "text": "### Prüfung & Freigabeentscheidung",
+      "type": "text",
+      "id": "Field_UT02_Sec_Eingabe"
+    },
+    {
+      "label": "Medieninhalte des Kunden vollständig",
+      "type": "checkbox",
+      "id": "Field_UT02_medieninhalteVollstaendig",
+      "key": "medieninhalteVollstaendig",
+      "defaultValue": false
+    },
+    {
+      "label": "Kundenfreigabe erteilt",
+      "type": "checkbox",
+      "id": "Field_UT02_kundenfreigabeErteilt",
+      "key": "kundenfreigabeErteilt",
+      "description": "Ohne Haken wechselt der Prozess zurück in die Konzeptanpassung.",
+      "defaultValue": false
+    },
+    {
+      "label": "Änderungswünsche des Kunden",
+      "type": "textarea",
+      "id": "Field_UT02_aenderungswuensche",
+      "key": "aenderungswuensche",
+      "description": "Bei fehlender Freigabe bitte gewünschte Änderungen bzw. fehlende Medieninhalte dokumentieren."
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut02_kundenfreigabe",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

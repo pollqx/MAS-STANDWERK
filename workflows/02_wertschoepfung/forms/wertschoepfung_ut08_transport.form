@@ -1,0 +1,110 @@
+{
+  "components": [
+    {
+      "text": "# Transport und Personaleinsatz disponieren\nPlanen Sie Transportfahrzeug, Ladezeitpunkt und das Montageteam anhand von Veranstaltungsort, Standfläche und bestätigtem Aufbaubeginn.",
+      "type": "text",
+      "id": "Field_UT08_Header"
+    },
+    {
+      "text": "### Stand-, Termin- und Prüfdaten",
+      "type": "text",
+      "id": "Field_UT08_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT08_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Field_UT08_ro_kundenname",
+      "key": "kundenname",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "id": "Field_UT08_ro_messename",
+      "key": "messename",
+      "readonly": true
+    },
+    {
+      "label": "Veranstaltungsort (Adresse/Stadt)",
+      "type": "textfield",
+      "id": "Field_UT08_ro_messeort",
+      "key": "messeort",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Field_UT08_ro_standnummer",
+      "key": "standnummer",
+      "readonly": true
+    },
+    {
+      "label": "Standfläche (m²)",
+      "type": "number",
+      "id": "Field_UT08_ro_standflaecheQm",
+      "key": "standflaecheQm",
+      "readonly": true
+    },
+    {
+      "label": "Bestätigter Aufbaubeginn",
+      "type": "textfield",
+      "id": "Field_UT08_ro_aufbaubeginn",
+      "key": "aufbaubeginn",
+      "readonly": true
+    },
+    {
+      "label": "Versandbereit am (aus Subprozess)",
+      "type": "textfield",
+      "id": "Field_UT08_ro_versandbereitAm",
+      "key": "versandbereitAm",
+      "readonly": true
+    },
+    {
+      "label": "Prüfprotokoll-ID (aus Subprozess)",
+      "type": "textfield",
+      "id": "Field_UT08_ro_pruefprotokollId",
+      "key": "pruefprotokollId",
+      "readonly": true
+    },
+    {
+      "text": "### Disposition",
+      "type": "text",
+      "id": "Field_UT08_Sec_Eingabe"
+    },
+    {
+      "label": "Leitung Montageteam",
+      "type": "textfield",
+      "id": "Field_UT08_montageteamLeitung",
+      "key": "montageteamLeitung",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Fahrzeug / Spedition",
+      "type": "textfield",
+      "id": "Field_UT08_transportKennzeichen",
+      "key": "transportKennzeichen",
+      "description": "z. B. B-SW 4020 (7,5t LKW)",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut08_transport",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

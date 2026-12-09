@@ -58,119 +58,12 @@
       </bpmn:lane>
     </bpmn:laneSet>
 
-    <bpmn:startEvent id="StartEvent_AuftragBestaetigt" name="Auftrag bestätigt / Wertschöpfung gestartet">
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="minlength" config="13" />
-              <camunda:constraint name="maxlength" config="13" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="100" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="messename" label="Messe" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="100" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="messeort" label="Veranstaltungsort (Adresse/Stadt)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="minlength" config="3" />
-              <camunda:constraint name="maxlength" config="150" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="20" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="standflaecheQm" label="Standfläche (m²)" type="long">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="min" config="4" />
-              <camunda:constraint name="max" config="2000" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="aufbaubeginn" label="Bestätigter Aufbaubeginn" type="date">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="messebeginn" label="Messebeginn" type="date">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="projektleitung" label="Verantwortliche Projektleitung" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="100" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="hauptkomponente" label="Schwerpunkt Medientechnik" type="enum">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-            <camunda:value id="digital_signage" name="Digital Signage" />
-            <camunda:value id="licht" name="Licht" />
-            <camunda:value id="audio" name="Audio" />
-            <camunda:value id="lead_terminal" name="Lead-Terminal" />
-            <camunda:value id="komplettpaket" name="Komplettpaket" />
-          </camunda:formField>
-          <camunda:formField id="digitalSignage" label="Digital Signage enthalten" type="boolean" defaultValue="false" />
-          <camunda:formField id="lichtsteuerung" label="Vernetzte Lichtsteuerung enthalten" type="boolean" defaultValue="false" />
-          <camunda:formField id="audioSystem" label="Audiosystem enthalten" type="boolean" defaultValue="false" />
-          <camunda:formField id="leadTerminal" label="Lead-Terminal enthalten" type="boolean" defaultValue="false" />
-          <camunda:formField id="kundeninhalteBereitgestellt" label="Medieninhalte vom Kunden bereits geliefert" type="boolean" defaultValue="false" />
-          <camunda:formField id="sonderanforderungen" label="Sonderanforderungen / Kundenhinweise" type="string">
-            <camunda:validation>
-              <camunda:constraint name="maxlength" config="1000" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="ansprechpartner" label="Ansprechpartner beim Kunden" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="100" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="telefon" label="Telefon (mobil)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="20" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="email" label="E-Mail" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="100" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
+    <bpmn:startEvent id="StartEvent_AuftragBestaetigt" name="Auftrag bestätigt / Wertschöpfung gestartet" camunda:formRef="wertschoepfung_start" camunda:formRefBinding="deployment">
       <bpmn:outgoing>Flow_01</bpmn:outgoing>
     </bpmn:startEvent>
 
-    <bpmn:userTask id="Task_Detailplanung" name="Ausführungs- und Detailplanung erstellen" camunda:candidateGroups="technische_planung">
+    <bpmn:userTask id="Task_Detailplanung" name="Ausführungs- und Detailplanung erstellen" camunda:formRef="wertschoepfung_ut01_detailplanung" camunda:formRefBinding="deployment" camunda:candidateGroups="technische_planung">
       <bpmn:documentation>Erstellen Sie auf Basis der Auftragsdaten die verbindliche Ausführungs- und Detailplanung inkl. Standlayout, Netzwerk-, Strom- und Medienkonzept sowie einer detaillierten Stückliste.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="stuecklisteReferenz" label="Stücklisten-Referenz / Plan-ID" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="detailkonzeptNotizen" label="Hinweise zum Medien- und Stromkonzept" type="string" />
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_01</bpmn:incoming>
       <bpmn:outgoing>Flow_02</bpmn:outgoing>
     </bpmn:userTask>
@@ -181,15 +74,8 @@
       <bpmn:outgoing>Flow_03</bpmn:outgoing>
     </bpmn:exclusiveGateway>
 
-    <bpmn:userTask id="Task_Kundenfreigabe" name="Medieninhalte prüfen und Kundenfreigabe einholen" camunda:candidateGroups="technische_planung">
+    <bpmn:userTask id="Task_Kundenfreigabe" name="Medieninhalte prüfen und Kundenfreigabe einholen" camunda:formRef="wertschoepfung_ut02_kundenfreigabe" camunda:formRefBinding="deployment" camunda:candidateGroups="technische_planung">
       <bpmn:documentation>Stimmen Sie das Ausführungs- und Medienkonzept mit dem Kundenansprechpartner ab. Prüfen Sie, ob alle digitalen Medieninhalte (Grafiken, Videos, Lead-Terminal-Felder) vollständig vorliegen, und dokumentieren Sie die Freigabe des Kunden.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="medieninhalteVollstaendig" label="Medieninhalte des Kunden vollständig" type="boolean" defaultValue="false" />
-          <camunda:formField id="kundenfreigabeErteilt" label="Kundenfreigabe erteilt" type="boolean" defaultValue="false" />
-          <camunda:formField id="aenderungswuensche" label="Änderungswünsche des Kunden" type="string" />
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_03</bpmn:incoming>
       <bpmn:outgoing>Flow_04</bpmn:outgoing>
     </bpmn:userTask>
@@ -200,29 +86,14 @@
       <bpmn:outgoing>Flow_FreigabeNein</bpmn:outgoing>
     </bpmn:exclusiveGateway>
 
-    <bpmn:userTask id="Task_KonzeptAnpassen" name="Ausführungs- und Medienkonzept anpassen" camunda:candidateGroups="technische_planung">
+    <bpmn:userTask id="Task_KonzeptAnpassen" name="Ausführungs- und Medienkonzept anpassen" camunda:formRef="wertschoepfung_ut03_konzept_anpassen" camunda:formRefBinding="deployment" camunda:candidateGroups="technische_planung">
       <bpmn:documentation>Arbeiten Sie die Änderungswünsche des Kunden in das Ausführungs- und Medienkonzept ein und fordern Sie gegebenenfalls fehlende Medieninhalte nach.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="anpassungKommentar" label="Durchgeführte Anpassungen" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_FreigabeNein</bpmn:incoming>
       <bpmn:outgoing>Flow_KonzeptZurueck</bpmn:outgoing>
     </bpmn:userTask>
 
-    <bpmn:userTask id="Task_LagerbestandPruefen" name="Lagerbestand prüfen" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_LagerbestandPruefen" name="Lagerbestand prüfen" camunda:formRef="wertschoepfung_ut04_lagerbestand" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Prüfen Sie anhand der verbindlichen Stückliste, ob alle benötigten Standbauelemente und Medientechnik-Komponenten im eigenen Lager verfügbar sind.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="materialVollstaendig" label="Alle Komponenten auf Lager" type="boolean" defaultValue="true" />
-          <camunda:formField id="fehlendeKomponenten" label="Fehlende Komponenten (falls nicht vollständig)" type="string" />
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_FreigabeJa</bpmn:incoming>
       <bpmn:outgoing>Flow_05</bpmn:outgoing>
     </bpmn:userTask>
@@ -233,33 +104,14 @@
       <bpmn:outgoing>Flow_LagerNein</bpmn:outgoing>
     </bpmn:exclusiveGateway>
 
-    <bpmn:userTask id="Task_KomponentenBeschaffen" name="Fehlende Komponenten extern beschaffen" camunda:candidateGroups="technische_planung">
+    <bpmn:userTask id="Task_KomponentenBeschaffen" name="Fehlende Komponenten extern beschaffen" camunda:formRef="wertschoepfung_ut05_beschaffen" camunda:formRefBinding="deployment" camunda:candidateGroups="technische_planung">
       <bpmn:documentation>Bestellen oder mieten Sie die fehlenden Hardwarekomponenten bzw. Standbauelemente bei externen Partnern zu und dokumentieren Sie Lieferant und Liefertermin.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="lieferant" label="Externer Partner / Lieferant" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="lieferdatumGeplant" label="Geplantes Lieferdatum" type="date">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_LagerNein</bpmn:incoming>
       <bpmn:outgoing>Flow_Beschafft</bpmn:outgoing>
     </bpmn:userTask>
 
-    <bpmn:userTask id="Task_WareneingangPruefen" name="Wareneingang prüfen" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_WareneingangPruefen" name="Wareneingang prüfen" camunda:formRef="wertschoepfung_ut06_wareneingang" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Prüfen Sie die angelieferten externen Komponenten auf Vollständigkeit und Unversehrtheit und buchen Sie diese für das Projekt ein.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="wareneingangOk" label="Wareneingang vollständig und mängelfrei" type="boolean" defaultValue="true" />
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_Beschafft</bpmn:incoming>
       <bpmn:outgoing>Flow_Wareneingang</bpmn:outgoing>
     </bpmn:userTask>
@@ -270,17 +122,8 @@
       <bpmn:outgoing>Flow_06</bpmn:outgoing>
     </bpmn:exclusiveGateway>
 
-    <bpmn:userTask id="Task_MaterialReservieren" name="Material für Projekt reservieren" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_MaterialReservieren" name="Material für Projekt reservieren" camunda:formRef="wertschoepfung_ut07_reservieren" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Reservieren Sie alle Standbauelemente und Hardwarekomponenten verbindlich im Lagerbestand für die Auftragsnummer und geben Sie das Material für die Vorinstallation frei.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="lagerplatzProjekt" label="Bereitstellungs- / Lagerplatz" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_06</bpmn:incoming>
       <bpmn:outgoing>Flow_07</bpmn:outgoing>
     </bpmn:userTask>
@@ -318,22 +161,8 @@
       <bpmn:outgoing>Flow_ParInfoJoin</bpmn:outgoing>
     </bpmn:serviceTask>
 
-    <bpmn:userTask id="Task_TransportDisponieren" name="Transport und Personaleinsatz disponieren" camunda:candidateGroups="technische_planung">
+    <bpmn:userTask id="Task_TransportDisponieren" name="Transport und Personaleinsatz disponieren" camunda:formRef="wertschoepfung_ut08_transport" camunda:formRefBinding="deployment" camunda:candidateGroups="technische_planung">
       <bpmn:documentation>Planen Sie Transportfahrzeug, Ladezeitpunkt und das Montageteam anhand von Veranstaltungsort, Standfläche und bestätigtem Aufbaubeginn.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="montageteamLeitung" label="Leitung Montageteam" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="transportKennzeichen" label="Fahrzeug / Spedition" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_ParTransport</bpmn:incoming>
       <bpmn:outgoing>Flow_ParTransportJoin</bpmn:outgoing>
     </bpmn:userTask>
@@ -344,14 +173,8 @@
       <bpmn:outgoing>Flow_09</bpmn:outgoing>
     </bpmn:parallelGateway>
 
-    <bpmn:userTask id="Task_StandAufbauen" name="Messestand aufbauen und vor Ort in Betrieb nehmen" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_StandAufbauen" name="Messestand aufbauen und vor Ort in Betrieb nehmen" camunda:formRef="wertschoepfung_ut09_aufbau" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Transportieren Sie den Stand zum Messegelände, errichten Sie die Standkonstruktion, installieren Sie die vorkonfigurierte Medientechnik und nehmen Sie das Gesamtsystem vor Ort in Betrieb.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="inbetriebnahmeAbgeschlossen" label="Aufbau und Inbetriebnahme abgeschlossen" type="boolean" defaultValue="true" />
-          <camunda:formField id="aufbauNotizen" label="Hinweise vom Aufbau vor Ort" type="string" />
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_09</bpmn:incoming>
       <bpmn:outgoing>Flow_10</bpmn:outgoing>
     </bpmn:userTask>
@@ -362,14 +185,8 @@
       <bpmn:outgoing>Flow_11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
 
-    <bpmn:userTask id="Task_TechnischeAbnahme" name="Gemeinsame technische Abnahme mit Kunden durchführen" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_TechnischeAbnahme" name="Gemeinsame technische Abnahme mit Kunden durchführen" camunda:formRef="wertschoepfung_ut10_abnahme" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Führen Sie gemeinsam mit dem Kundenansprechpartner am Stand die technische Abnahme anhand der Funktionscheckliste durch und dokumentieren Sie das Ergebnis sowie eventuelle Mängel.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="abnahmeMaengelfrei" label="Messestand mängelfrei abgenommen" type="boolean" defaultValue="false" />
-          <camunda:formField id="maengelbeschreibung" label="Festgestellte Mängel (falls nicht mängelfrei)" type="string" />
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_11</bpmn:incoming>
       <bpmn:outgoing>Flow_12</bpmn:outgoing>
     </bpmn:userTask>
@@ -380,33 +197,14 @@
       <bpmn:outgoing>Flow_AbnahmeNein</bpmn:outgoing>
     </bpmn:exclusiveGateway>
 
-    <bpmn:userTask id="Task_MaengelBeheben" name="Mängel vor Ort beheben" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_MaengelBeheben" name="Mängel vor Ort beheben" camunda:formRef="wertschoepfung_ut11_maengel" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Beheben Sie die bei der Abnahme festgestellten Mängel unmittelbar am Messestand und bereiten Sie die erneute Abnahme mit dem Kunden vor.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="nachbesserungMassnahme" label="Durchgeführte Nachbesserung" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_AbnahmeNein</bpmn:incoming>
       <bpmn:outgoing>Flow_MaengelBehoben</bpmn:outgoing>
     </bpmn:userTask>
 
-    <bpmn:userTask id="Task_Uebergabeprotokoll" name="Leistungs- und Übergabeprotokoll erstellen" camunda:candidateGroups="technische_planung">
+    <bpmn:userTask id="Task_Uebergabeprotokoll" name="Leistungs- und Übergabeprotokoll erstellen" camunda:formRef="wertschoepfung_ut12_protokoll" camunda:formRefBinding="deployment" camunda:candidateGroups="technische_planung">
       <bpmn:documentation>Erstellen Sie nach erfolgreicher Abnahme das verbindliche Leistungs- und Übergabeprotokoll mit Abnahmedatum und finalem Standstatus.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="uebergabeDatum" label="Abnahme- und Übergabedatum" type="date">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="protokollBemerkung" label="Bemerkungen im Übergabeprotokoll" type="string" />
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_AbnahmeJa</bpmn:incoming>
       <bpmn:outgoing>Flow_13</bpmn:outgoing>
     </bpmn:userTask>

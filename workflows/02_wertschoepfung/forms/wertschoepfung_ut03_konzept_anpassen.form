@@ -1,0 +1,65 @@
+{
+  "components": [
+    {
+      "text": "# Ausführungs- und Medienkonzept anpassen\nArbeiten Sie die Änderungswünsche des Kunden in das Ausführungs- und Medienkonzept ein und fordern Sie gegebenenfalls fehlende Medieninhalte nach.",
+      "type": "text",
+      "id": "Field_UT03_Header"
+    },
+    {
+      "text": "### Auftrag & Änderungswünsche",
+      "type": "text",
+      "id": "Field_UT03_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT03_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Field_UT03_ro_kundenname",
+      "key": "kundenname",
+      "readonly": true
+    },
+    {
+      "label": "Stücklisten-Referenz / Plan-ID",
+      "type": "textfield",
+      "id": "Field_UT03_ro_stuecklisteReferenz",
+      "key": "stuecklisteReferenz",
+      "readonly": true
+    },
+    {
+      "label": "Änderungswünsche des Kunden",
+      "type": "textarea",
+      "id": "Field_UT03_ro_aenderungswuensche",
+      "key": "aenderungswuensche",
+      "readonly": true
+    },
+    {
+      "text": "### Dokumentation der Überarbeitung",
+      "type": "text",
+      "id": "Field_UT03_Sec_Eingabe"
+    },
+    {
+      "label": "Durchgeführte Anpassungen",
+      "type": "textarea",
+      "id": "Field_UT03_anpassungKommentar",
+      "key": "anpassungKommentar",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut03_konzept_anpassen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}
