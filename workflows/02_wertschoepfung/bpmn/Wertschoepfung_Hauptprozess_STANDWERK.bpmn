@@ -1,0 +1,801 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  id="Definitions_Wertschoepfung"
+                  targetNamespace="http://bpmn.io/schema/bpmn"
+                  exporter="Camunda Modeler"
+                  exporterVersion="5.52.0"
+                  modeler:executionPlatform="Camunda Platform"
+                  modeler:executionPlatformVersion="7.23.0">
+  <bpmn:collaboration id="Collaboration_Wertschoepfung">
+    <bpmn:participant id="Participant_Kunde" name="Kunde (Aussteller)" />
+    <bpmn:participant id="Participant_STANDWERK" name="STANDWERK – Messestand umsetzen" processRef="Process_Wertschoepfung" />
+    <bpmn:messageFlow id="MsgFlow_KonzeptAnKunde" name="Detailkonzept zur Freigabe" sourceRef="Task_Kundenfreigabe" targetRef="Participant_Kunde" />
+    <bpmn:messageFlow id="MsgFlow_FreigabeVonKunde" name="Medieninhalte &amp; Freigabe" sourceRef="Participant_Kunde" targetRef="Task_Kundenfreigabe" />
+    <bpmn:messageFlow id="MsgFlow_AufbaufensterAnKunde" name="Vorabinfo Versand &amp; Aufbaufenster" sourceRef="Task_KundeAufbaufensterInfo" targetRef="Participant_Kunde" />
+    <bpmn:messageFlow id="MsgFlow_AbnahmeAnKunde" name="Gemeinsame Abnahmeprüfung" sourceRef="Task_TechnischeAbnahme" targetRef="Participant_Kunde" />
+    <bpmn:messageFlow id="MsgFlow_AbnahmeVonKunde" name="Abnahmebestätigung / Mängel" sourceRef="Participant_Kunde" targetRef="Task_TechnischeAbnahme" />
+    <bpmn:messageFlow id="MsgFlow_ProtokollAnKunde" name="Leistungs- &amp; Übergabeprotokoll" sourceRef="Task_ProtokollSenden" targetRef="Participant_Kunde" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Wertschoepfung" name="Messestand umsetzen" isExecutable="true" camunda:versionTag="1.0.0" camunda:historyTimeToLive="180">
+    <bpmn:documentation>Hauptprozess Wertschöpfung (STANDWERK). Setzt einen bestätigten Messestand-Auftrag inkl. vernetzter Medientechnik von der Detailplanung bis zur Übergabe um.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_Wertschoepfung">
+      <bpmn:lane id="Lane_TechnischePlanung" name="Technische Planung">
+        <bpmn:flowNodeRef>StartEvent_AuftragBestaetigt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Detailplanung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_FreigabeMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Kundenfreigabe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_FreigabeSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_KonzeptAnpassen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_KomponentenBeschaffen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParallelSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_KundeAufbaufensterInfo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TransportDisponieren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParallelJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Uebergabeprotokoll</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RPAStanddaten</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ProtokollSenden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Uebergeben</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Technikteam" name="Technikteam">
+        <bpmn:flowNodeRef>Task_LagerbestandPruefen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_LagerSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_WareneingangPruefen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_LagerMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MaterialReservieren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CallActivity_MedientechnikVorbereiten</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_StandAufbauen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AbnahmeMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TechnischeAbnahme</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AbnahmeSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MaengelBeheben</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_AuftragBestaetigt" name="Auftrag bestätigt / Wertschöpfung gestartet">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="minlength" config="13" />
+              <camunda:constraint name="maxlength" config="13" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="100" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="messename" label="Messe" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="100" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="messeort" label="Veranstaltungsort (Adresse/Stadt)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="minlength" config="3" />
+              <camunda:constraint name="maxlength" config="150" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="20" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="standflaecheQm" label="Standfläche (m²)" type="long">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="min" config="4" />
+              <camunda:constraint name="max" config="2000" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="aufbaubeginn" label="Bestätigter Aufbaubeginn" type="date">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="messebeginn" label="Messebeginn" type="date">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="projektleitung" label="Verantwortliche Projektleitung" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="100" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="hauptkomponente" label="Schwerpunkt Medientechnik" type="enum">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+            <camunda:value id="digital_signage" name="Digital Signage" />
+            <camunda:value id="licht" name="Licht" />
+            <camunda:value id="audio" name="Audio" />
+            <camunda:value id="lead_terminal" name="Lead-Terminal" />
+            <camunda:value id="komplettpaket" name="Komplettpaket" />
+          </camunda:formField>
+          <camunda:formField id="digitalSignage" label="Digital Signage enthalten" type="boolean" defaultValue="false" />
+          <camunda:formField id="lichtsteuerung" label="Vernetzte Lichtsteuerung enthalten" type="boolean" defaultValue="false" />
+          <camunda:formField id="audioSystem" label="Audiosystem enthalten" type="boolean" defaultValue="false" />
+          <camunda:formField id="leadTerminal" label="Lead-Terminal enthalten" type="boolean" defaultValue="false" />
+          <camunda:formField id="kundeninhalteBereitgestellt" label="Medieninhalte vom Kunden bereits geliefert" type="boolean" defaultValue="false" />
+          <camunda:formField id="sonderanforderungen" label="Sonderanforderungen / Kundenhinweise" type="string">
+            <camunda:validation>
+              <camunda:constraint name="maxlength" config="1000" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="ansprechpartner" label="Ansprechpartner beim Kunden" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="100" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="telefon" label="Telefon (mobil)" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="20" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="email" label="E-Mail" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="100" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:userTask id="Task_Detailplanung" name="Ausführungs- und Detailplanung erstellen" camunda:candidateGroups="technische_planung">
+      <bpmn:documentation>Erstellen Sie auf Basis der Auftragsdaten die verbindliche Ausführungs- und Detailplanung inkl. Standlayout, Netzwerk-, Strom- und Medienkonzept sowie einer detaillierten Stückliste.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="stuecklisteReferenz" label="Stücklisten-Referenz / Plan-ID" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="detailkonzeptNotizen" label="Hinweise zum Medien- und Stromkonzept" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_FreigabeMerge">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:incoming>Flow_KonzeptZurueck</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_Kundenfreigabe" name="Medieninhalte prüfen und Kundenfreigabe einholen" camunda:candidateGroups="technische_planung">
+      <bpmn:documentation>Stimmen Sie das Ausführungs- und Medienkonzept mit dem Kundenansprechpartner ab. Prüfen Sie, ob alle digitalen Medieninhalte (Grafiken, Videos, Lead-Terminal-Felder) vollständig vorliegen, und dokumentieren Sie die Freigabe des Kunden.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="medieninhalteVollstaendig" label="Medieninhalte des Kunden vollständig" type="boolean" defaultValue="false" />
+          <camunda:formField id="kundenfreigabeErteilt" label="Kundenfreigabe erteilt" type="boolean" defaultValue="false" />
+          <camunda:formField id="aenderungswuensche" label="Änderungswünsche des Kunden" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_FreigabeSplit" name="Kundenfreigabe erteilt?" default="Flow_FreigabeNein">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_FreigabeJa</bpmn:outgoing>
+      <bpmn:outgoing>Flow_FreigabeNein</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_KonzeptAnpassen" name="Ausführungs- und Medienkonzept anpassen" camunda:candidateGroups="technische_planung">
+      <bpmn:documentation>Arbeiten Sie die Änderungswünsche des Kunden in das Ausführungs- und Medienkonzept ein und fordern Sie gegebenenfalls fehlende Medieninhalte nach.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="anpassungKommentar" label="Durchgeführte Anpassungen" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_FreigabeNein</bpmn:incoming>
+      <bpmn:outgoing>Flow_KonzeptZurueck</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:userTask id="Task_LagerbestandPruefen" name="Lagerbestand prüfen" camunda:candidateGroups="technik">
+      <bpmn:documentation>Prüfen Sie anhand der verbindlichen Stückliste, ob alle benötigten Standbauelemente und Medientechnik-Komponenten im eigenen Lager verfügbar sind.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="materialVollstaendig" label="Alle Komponenten auf Lager" type="boolean" defaultValue="true" />
+          <camunda:formField id="fehlendeKomponenten" label="Fehlende Komponenten (falls nicht vollständig)" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_FreigabeJa</bpmn:incoming>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_LagerSplit" name="Alle Komponenten auf Lager?" default="Flow_LagerNein">
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_LagerJa</bpmn:outgoing>
+      <bpmn:outgoing>Flow_LagerNein</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_KomponentenBeschaffen" name="Fehlende Komponenten extern beschaffen" camunda:candidateGroups="technische_planung">
+      <bpmn:documentation>Bestellen oder mieten Sie die fehlenden Hardwarekomponenten bzw. Standbauelemente bei externen Partnern zu und dokumentieren Sie Lieferant und Liefertermin.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="lieferant" label="Externer Partner / Lieferant" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="lieferdatumGeplant" label="Geplantes Lieferdatum" type="date">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_LagerNein</bpmn:incoming>
+      <bpmn:outgoing>Flow_Beschafft</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:userTask id="Task_WareneingangPruefen" name="Wareneingang prüfen" camunda:candidateGroups="technik">
+      <bpmn:documentation>Prüfen Sie die angelieferten externen Komponenten auf Vollständigkeit und Unversehrtheit und buchen Sie diese für das Projekt ein.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="wareneingangOk" label="Wareneingang vollständig und mängelfrei" type="boolean" defaultValue="true" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Beschafft</bpmn:incoming>
+      <bpmn:outgoing>Flow_Wareneingang</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_LagerMerge">
+      <bpmn:incoming>Flow_LagerJa</bpmn:incoming>
+      <bpmn:incoming>Flow_Wareneingang</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_MaterialReservieren" name="Material für Projekt reservieren" camunda:candidateGroups="technik">
+      <bpmn:documentation>Reservieren Sie alle Standbauelemente und Hardwarekomponenten verbindlich im Lagerbestand für die Auftragsnummer und geben Sie das Material für die Vorinstallation frei.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="lagerplatzProjekt" label="Bereitstellungs- / Lagerplatz" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:callActivity id="CallActivity_MedientechnikVorbereiten" name="Medientechnik vorkonfigurieren und testen" calledElement="Process_MedientechnikVorbereiten">
+      <bpmn:documentation>Ruft den Subprozess „Medientechnik vorkonfigurieren und testen“ (Process_MedientechnikVorbereiten) auf und übergibt die Projektdaten sowie ausgewählten Komponenten.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:in source="auftragsnummer" target="auftragsnummer" />
+        <camunda:in source="kundenname" target="kundenname" />
+        <camunda:in source="messename" target="messename" />
+        <camunda:in source="standnummer" target="standnummer" />
+        <camunda:in source="hauptkomponente" target="hauptkomponente" />
+        <camunda:in source="digitalSignage" target="digitalSignage" />
+        <camunda:in source="lichtsteuerung" target="lichtsteuerung" />
+        <camunda:in source="audioSystem" target="audioSystem" />
+        <camunda:in source="leadTerminal" target="leadTerminal" />
+        <camunda:in source="sonderanforderungen" target="sonderanforderungen" />
+        <camunda:out source="pruefprotokollId" target="pruefprotokollId" />
+        <camunda:out source="seriennummernListe" target="seriennummernListe" />
+        <camunda:out source="versandbereitAm" target="versandbereitAm" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+    </bpmn:callActivity>
+
+    <bpmn:parallelGateway id="Gateway_ParallelSplit">
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_ParInfo</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ParTransport</bpmn:outgoing>
+    </bpmn:parallelGateway>
+
+    <bpmn:serviceTask id="Task_KundeAufbaufensterInfo" name="Kunden über Versandbereitschaft und Aufbaufenster informieren" camunda:type="external" camunda:topic="email-aufbaufenster">
+      <bpmn:documentation>Sendet automatisch eine E-Mail an den Kundenansprechpartner mit der Bestätigung der erfolgreichen Vorinstallation, der Prüfprotokoll-ID und dem verbindlichen Aufbaufenster am Messegelände.</bpmn:documentation>
+      <bpmn:incoming>Flow_ParInfo</bpmn:incoming>
+      <bpmn:outgoing>Flow_ParInfoJoin</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:userTask id="Task_TransportDisponieren" name="Transport und Personaleinsatz disponieren" camunda:candidateGroups="technische_planung">
+      <bpmn:documentation>Planen Sie Transportfahrzeug, Ladezeitpunkt und das Montageteam anhand von Veranstaltungsort, Standfläche und bestätigtem Aufbaubeginn.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="montageteamLeitung" label="Leitung Montageteam" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="transportKennzeichen" label="Fahrzeug / Spedition" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_ParTransport</bpmn:incoming>
+      <bpmn:outgoing>Flow_ParTransportJoin</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:parallelGateway id="Gateway_ParallelJoin">
+      <bpmn:incoming>Flow_ParInfoJoin</bpmn:incoming>
+      <bpmn:incoming>Flow_ParTransportJoin</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+    </bpmn:parallelGateway>
+
+    <bpmn:userTask id="Task_StandAufbauen" name="Messestand aufbauen und vor Ort in Betrieb nehmen" camunda:candidateGroups="technik">
+      <bpmn:documentation>Transportieren Sie den Stand zum Messegelände, errichten Sie die Standkonstruktion, installieren Sie die vorkonfigurierte Medientechnik und nehmen Sie das Gesamtsystem vor Ort in Betrieb.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="inbetriebnahmeAbgeschlossen" label="Aufbau und Inbetriebnahme abgeschlossen" type="boolean" defaultValue="true" />
+          <camunda:formField id="aufbauNotizen" label="Hinweise vom Aufbau vor Ort" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_AbnahmeMerge">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:incoming>Flow_MaengelBehoben</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_TechnischeAbnahme" name="Gemeinsame technische Abnahme mit Kunden durchführen" camunda:candidateGroups="technik">
+      <bpmn:documentation>Führen Sie gemeinsam mit dem Kundenansprechpartner am Stand die technische Abnahme anhand der Funktionscheckliste durch und dokumentieren Sie das Ergebnis sowie eventuelle Mängel.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="abnahmeMaengelfrei" label="Messestand mängelfrei abgenommen" type="boolean" defaultValue="false" />
+          <camunda:formField id="maengelbeschreibung" label="Festgestellte Mängel (falls nicht mängelfrei)" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_AbnahmeSplit" name="Stand mängelfrei abgenommen?" default="Flow_AbnahmeNein">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_AbnahmeJa</bpmn:outgoing>
+      <bpmn:outgoing>Flow_AbnahmeNein</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_MaengelBeheben" name="Mängel vor Ort beheben" camunda:candidateGroups="technik">
+      <bpmn:documentation>Beheben Sie die bei der Abnahme festgestellten Mängel unmittelbar am Messestand und bereiten Sie die erneute Abnahme mit dem Kunden vor.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="nachbesserungMassnahme" label="Durchgeführte Nachbesserung" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_AbnahmeNein</bpmn:incoming>
+      <bpmn:outgoing>Flow_MaengelBehoben</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:userTask id="Task_Uebergabeprotokoll" name="Leistungs- und Übergabeprotokoll erstellen" camunda:candidateGroups="technische_planung">
+      <bpmn:documentation>Erstellen Sie nach erfolgreicher Abnahme das verbindliche Leistungs- und Übergabeprotokoll mit Abnahmedatum und finalem Standstatus.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="uebergabeDatum" label="Abnahme- und Übergabedatum" type="date">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="protokollBemerkung" label="Bemerkungen im Übergabeprotokoll" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_AbnahmeJa</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:serviceTask id="Task_RPAStanddaten" name="Standdaten in Bestands- und Servicetabelle erfassen" camunda:type="external" camunda:topic="rpa-standdaten">
+      <bpmn:documentation>RPA-Bot (UiPath): Überträgt Auftragsnummer, Kundendaten, Messe, Standnummer, verbaute Komponenten, Seriennummern und Abnahmedatum automatisch in die zentrale Bestands- und Servicetabelle von STANDWERK.</bpmn:documentation>
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_ProtokollSenden" name="Leistungsprotokoll an Kunden senden und Team informieren" camunda:type="external" camunda:topic="email-uebergabe">
+      <bpmn:documentation>Versendet das verbindliche Leistungs- und Übergabeprotokoll automatisch per E-Mail an den Kundenansprechpartner und informiert das interne Team über den erfolgreichen Abschluss der Standübergabe.</bpmn:documentation>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_Uebergeben" name="Messestand erfolgreich übergeben">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Sequence Flows -->
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_AuftragBestaetigt" targetRef="Task_Detailplanung" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_Detailplanung" targetRef="Gateway_FreigabeMerge" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Gateway_FreigabeMerge" targetRef="Task_Kundenfreigabe" />
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="Task_Kundenfreigabe" targetRef="Gateway_FreigabeSplit" />
+    <bpmn:sequenceFlow id="Flow_FreigabeJa" name="Ja" sourceRef="Gateway_FreigabeSplit" targetRef="Task_LagerbestandPruefen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${kundenfreigabeErteilt == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_FreigabeNein" name="Nein" sourceRef="Gateway_FreigabeSplit" targetRef="Task_KonzeptAnpassen" />
+    <bpmn:sequenceFlow id="Flow_KonzeptZurueck" sourceRef="Task_KonzeptAnpassen" targetRef="Gateway_FreigabeMerge" />
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="Task_LagerbestandPruefen" targetRef="Gateway_LagerSplit" />
+    <bpmn:sequenceFlow id="Flow_LagerJa" name="Ja" sourceRef="Gateway_LagerSplit" targetRef="Gateway_LagerMerge">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${materialVollstaendig == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_LagerNein" name="Nein" sourceRef="Gateway_LagerSplit" targetRef="Task_KomponentenBeschaffen" />
+    <bpmn:sequenceFlow id="Flow_Beschafft" sourceRef="Task_KomponentenBeschaffen" targetRef="Task_WareneingangPruefen" />
+    <bpmn:sequenceFlow id="Flow_Wareneingang" sourceRef="Task_WareneingangPruefen" targetRef="Gateway_LagerMerge" />
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="Gateway_LagerMerge" targetRef="Task_MaterialReservieren" />
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="Task_MaterialReservieren" targetRef="CallActivity_MedientechnikVorbereiten" />
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="CallActivity_MedientechnikVorbereiten" targetRef="Gateway_ParallelSplit" />
+    <bpmn:sequenceFlow id="Flow_ParInfo" sourceRef="Gateway_ParallelSplit" targetRef="Task_KundeAufbaufensterInfo" />
+    <bpmn:sequenceFlow id="Flow_ParTransport" sourceRef="Gateway_ParallelSplit" targetRef="Task_TransportDisponieren" />
+    <bpmn:sequenceFlow id="Flow_ParInfoJoin" sourceRef="Task_KundeAufbaufensterInfo" targetRef="Gateway_ParallelJoin" />
+    <bpmn:sequenceFlow id="Flow_ParTransportJoin" sourceRef="Task_TransportDisponieren" targetRef="Gateway_ParallelJoin" />
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="Gateway_ParallelJoin" targetRef="Task_StandAufbauen" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_StandAufbauen" targetRef="Gateway_AbnahmeMerge" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Gateway_AbnahmeMerge" targetRef="Task_TechnischeAbnahme" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_TechnischeAbnahme" targetRef="Gateway_AbnahmeSplit" />
+    <bpmn:sequenceFlow id="Flow_AbnahmeJa" name="Ja" sourceRef="Gateway_AbnahmeSplit" targetRef="Task_Uebergabeprotokoll">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${abnahmeMaengelfrei == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AbnahmeNein" name="Nein" sourceRef="Gateway_AbnahmeSplit" targetRef="Task_MaengelBeheben" />
+    <bpmn:sequenceFlow id="Flow_MaengelBehoben" sourceRef="Task_MaengelBeheben" targetRef="Gateway_AbnahmeMerge" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_Uebergabeprotokoll" targetRef="Task_RPAStanddaten" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_RPAStanddaten" targetRef="Task_ProtokollSenden" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_ProtokollSenden" targetRef="EndEvent_Uebergeben" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Wertschoepfung">
+    <bpmndi:BPMNPlane id="BPMNPlane_Wertschoepfung" bpmnElement="Collaboration_Wertschoepfung">
+      <!-- Pools & Lanes -->
+      <bpmndi:BPMNShape id="Participant_Kunde_di" bpmnElement="Participant_Kunde" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="2920" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_STANDWERK_di" bpmnElement="Participant_STANDWERK" isHorizontal="true">
+        <dc:Bounds x="160" y="190" width="2920" height="640" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_TechnischePlanung_di" bpmnElement="Lane_TechnischePlanung" isHorizontal="true">
+        <dc:Bounds x="190" y="190" width="2890" height="300" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Technikteam_di" bpmnElement="Lane_Technikteam" isHorizontal="true">
+        <dc:Bounds x="190" y="490" width="2890" height="340" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+
+      <!-- Nodes: Lane Technische Planung -->
+      <bpmndi:BPMNShape id="StartEvent_AuftragBestaetigt_di" bpmnElement="StartEvent_AuftragBestaetigt">
+        <dc:Bounds x="232" y="252" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="208" y="295" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Detailplanung_di" bpmnElement="Task_Detailplanung">
+        <dc:Bounds x="320" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_FreigabeMerge_di" bpmnElement="Gateway_FreigabeMerge" isMarkerVisible="true">
+        <dc:Bounds x="475" y="245" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Kundenfreigabe_di" bpmnElement="Task_Kundenfreigabe">
+        <dc:Bounds x="580" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_FreigabeSplit_di" bpmnElement="Gateway_FreigabeSplit" isMarkerVisible="true">
+        <dc:Bounds x="735" y="245" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="719" y="210" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_KonzeptAnpassen_di" bpmnElement="Task_KonzeptAnpassen">
+        <dc:Bounds x="580" y="370" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_KomponentenBeschaffen_di" bpmnElement="Task_KomponentenBeschaffen">
+        <dc:Bounds x="1090" y="370" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelSplit_di" bpmnElement="Gateway_ParallelSplit">
+        <dc:Bounds x="1725" y="315" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_KundeAufbaufensterInfo_di" bpmnElement="Task_KundeAufbaufensterInfo">
+        <dc:Bounds x="1830" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TransportDisponieren_di" bpmnElement="Task_TransportDisponieren">
+        <dc:Bounds x="1830" y="370" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelJoin_di" bpmnElement="Gateway_ParallelJoin">
+        <dc:Bounds x="1985" y="315" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Uebergabeprotokoll_di" bpmnElement="Task_Uebergabeprotokoll">
+        <dc:Bounds x="2540" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RPAStanddaten_di" bpmnElement="Task_RPAStanddaten">
+        <dc:Bounds x="2690" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProtokollSenden_di" bpmnElement="Task_ProtokollSenden">
+        <dc:Bounds x="2840" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Uebergeben_di" bpmnElement="EndEvent_Uebergeben">
+        <dc:Bounds x="2992" y="252" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2970" y="295" width="81" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Nodes: Lane Technikteam -->
+      <bpmndi:BPMNShape id="Task_LagerbestandPruefen_di" bpmnElement="Task_LagerbestandPruefen">
+        <dc:Bounds x="850" y="560" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_LagerSplit_di" bpmnElement="Gateway_LagerSplit" isMarkerVisible="true">
+        <dc:Bounds x="1005" y="575" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1062" y="586" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_WareneingangPruefen_di" bpmnElement="Task_WareneingangPruefen">
+        <dc:Bounds x="1200" y="560" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_LagerMerge_di" bpmnElement="Gateway_LagerMerge" isMarkerVisible="true">
+        <dc:Bounds x="1335" y="575" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MaterialReservieren_di" bpmnElement="Task_MaterialReservieren">
+        <dc:Bounds x="1430" y="560" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CallActivity_MedientechnikVorbereiten_di" bpmnElement="CallActivity_MedientechnikVorbereiten">
+        <dc:Bounds x="1580" y="560" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_StandAufbauen_di" bpmnElement="Task_StandAufbauen">
+        <dc:Bounds x="2070" y="560" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AbnahmeMerge_di" bpmnElement="Gateway_AbnahmeMerge" isMarkerVisible="true">
+        <dc:Bounds x="2215" y="575" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TechnischeAbnahme_di" bpmnElement="Task_TechnischeAbnahme">
+        <dc:Bounds x="2310" y="560" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AbnahmeSplit_di" bpmnElement="Gateway_AbnahmeSplit" isMarkerVisible="true">
+        <dc:Bounds x="2455" y="575" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2438" y="538" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MaengelBeheben_di" bpmnElement="Task_MaengelBeheben">
+        <dc:Bounds x="2310" y="700" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+
+      <!-- Sequence Flow Edges -->
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="268" y="270" />
+        <di:waypoint x="320" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="420" y="270" />
+        <di:waypoint x="475" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="525" y="270" />
+        <di:waypoint x="580" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="680" y="270" />
+        <di:waypoint x="735" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FreigabeJa_di" bpmnElement="Flow_FreigabeJa">
+        <di:waypoint x="785" y="270" />
+        <di:waypoint x="820" y="270" />
+        <di:waypoint x="820" y="600" />
+        <di:waypoint x="850" y="600" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="795" y="252" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FreigabeNein_di" bpmnElement="Flow_FreigabeNein">
+        <di:waypoint x="760" y="295" />
+        <di:waypoint x="760" y="410" />
+        <di:waypoint x="680" y="410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="766" y="340" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_KonzeptZurueck_di" bpmnElement="Flow_KonzeptZurueck">
+        <di:waypoint x="580" y="410" />
+        <di:waypoint x="500" y="410" />
+        <di:waypoint x="500" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="950" y="600" />
+        <di:waypoint x="1005" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_LagerJa_di" bpmnElement="Flow_LagerJa">
+        <di:waypoint x="1030" y="625" />
+        <di:waypoint x="1030" y="710" />
+        <di:waypoint x="1360" y="710" />
+        <di:waypoint x="1360" y="625" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1040" y="660" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_LagerNein_di" bpmnElement="Flow_LagerNein">
+        <di:waypoint x="1030" y="575" />
+        <di:waypoint x="1030" y="410" />
+        <di:waypoint x="1090" y="410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1038" y="460" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Beschafft_di" bpmnElement="Flow_Beschafft">
+        <di:waypoint x="1190" y="410" />
+        <di:waypoint x="1250" y="410" />
+        <di:waypoint x="1250" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Wareneingang_di" bpmnElement="Flow_Wareneingang">
+        <di:waypoint x="1300" y="600" />
+        <di:waypoint x="1335" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="1385" y="600" />
+        <di:waypoint x="1430" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="1530" y="600" />
+        <di:waypoint x="1580" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="1680" y="600" />
+        <di:waypoint x="1700" y="600" />
+        <di:waypoint x="1700" y="340" />
+        <di:waypoint x="1725" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ParInfo_di" bpmnElement="Flow_ParInfo">
+        <di:waypoint x="1750" y="315" />
+        <di:waypoint x="1750" y="270" />
+        <di:waypoint x="1830" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ParTransport_di" bpmnElement="Flow_ParTransport">
+        <di:waypoint x="1750" y="365" />
+        <di:waypoint x="1750" y="410" />
+        <di:waypoint x="1830" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ParInfoJoin_di" bpmnElement="Flow_ParInfoJoin">
+        <di:waypoint x="1930" y="270" />
+        <di:waypoint x="2010" y="270" />
+        <di:waypoint x="2010" y="315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ParTransportJoin_di" bpmnElement="Flow_ParTransportJoin">
+        <di:waypoint x="1930" y="410" />
+        <di:waypoint x="2010" y="410" />
+        <di:waypoint x="2010" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="2035" y="340" />
+        <di:waypoint x="2120" y="340" />
+        <di:waypoint x="2120" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="2170" y="600" />
+        <di:waypoint x="2215" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="2265" y="600" />
+        <di:waypoint x="2310" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="2410" y="600" />
+        <di:waypoint x="2455" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AbnahmeJa_di" bpmnElement="Flow_AbnahmeJa">
+        <di:waypoint x="2505" y="600" />
+        <di:waypoint x="2520" y="600" />
+        <di:waypoint x="2520" y="270" />
+        <di:waypoint x="2540" y="270" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2506" y="420" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AbnahmeNein_di" bpmnElement="Flow_AbnahmeNein">
+        <di:waypoint x="2480" y="625" />
+        <di:waypoint x="2480" y="740" />
+        <di:waypoint x="2410" y="740" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2486" y="675" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_MaengelBehoben_di" bpmnElement="Flow_MaengelBehoben">
+        <di:waypoint x="2310" y="740" />
+        <di:waypoint x="2240" y="740" />
+        <di:waypoint x="2240" y="625" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="2640" y="270" />
+        <di:waypoint x="2690" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="2790" y="270" />
+        <di:waypoint x="2840" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="2940" y="270" />
+        <di:waypoint x="2992" y="270" />
+      </bpmndi:BPMNEdge>
+
+      <!-- Message Flow Edges (Kunde <-> STANDWERK) -->
+      <bpmndi:BPMNEdge id="MsgFlow_KonzeptAnKunde_di" bpmnElement="MsgFlow_KonzeptAnKunde">
+        <di:waypoint x="615" y="230" />
+        <di:waypoint x="615" y="130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="520" y="150" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_FreigabeVonKunde_di" bpmnElement="MsgFlow_FreigabeVonKunde">
+        <di:waypoint x="645" y="130" />
+        <di:waypoint x="645" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="652" y="150" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_AufbaufensterAnKunde_di" bpmnElement="MsgFlow_AufbaufensterAnKunde">
+        <di:waypoint x="1880" y="230" />
+        <di:waypoint x="1880" y="130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1890" y="148" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_AbnahmeAnKunde_di" bpmnElement="MsgFlow_AbnahmeAnKunde">
+        <di:waypoint x="2345" y="560" />
+        <di:waypoint x="2345" y="130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2248" y="148" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_AbnahmeVonKunde_di" bpmnElement="MsgFlow_AbnahmeVonKunde">
+        <di:waypoint x="2375" y="130" />
+        <di:waypoint x="2375" y="560" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2382" y="148" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_ProtokollAnKunde_di" bpmnElement="MsgFlow_ProtokollAnKunde">
+        <di:waypoint x="2890" y="230" />
+        <di:waypoint x="2890" y="130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2898" y="148" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
