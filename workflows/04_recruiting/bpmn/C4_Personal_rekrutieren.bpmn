@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Def_Personal_rekrutieren" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.31.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+  <bpmn:collaboration id="Collab_Personal_rekrutieren"><bpmn:participant id="Participant_Personal_rekrutieren" name="STANDWERK – Personal rekrutieren" processRef="Personal_rekrutieren" /></bpmn:collaboration>
+  <bpmn:process id="Personal_rekrutieren" name="Personal rekrutieren" isExecutable="true" camunda:historyTimeToLive="30">
+    <bpmn:laneSet id="LaneSet_Personal_rekrutieren">
+      <bpmn:lane id="Lane_Abteilungsleitung" name="Abteilungsleitung"><bpmn:flowNodeRef>StartEvent_Personalanforderung</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="Lane_Personalabteilung" name="Personalabteilung"><bpmn:flowNodeRef>Task_AnforderungPruefen</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_Genehmigt</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_AblehnungSenden</bpmn:flowNodeRef><bpmn:flowNodeRef>EndEvent_Abgelehnt</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_StellenanzeigeErstellen</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_StellenanzeigeVeroeffentlichen</bpmn:flowNodeRef><bpmn:flowNodeRef>Timer_Bewerbungsfrist</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_BewerbungenAbrufen</bpmn:flowNodeRef><bpmn:flowNodeRef>Timer_Antwortfrist</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_VertragErstellen</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_RueckmeldungErfassen</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_Angenommen</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_MitarbeiterAnlegen</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_TeamInformieren</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_BesetzungMelden</bpmn:flowNodeRef><bpmn:flowNodeRef>EndEvent_Besetzt</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="Lane_Fachabteilung" name="Fachabteilung"><bpmn:flowNodeRef>CallActivity_BewerbungPruefen</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_MergeKandidat</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Entscheidung</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_Ausgewaehlt</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_NichtbesetzungMelden</bpmn:flowNodeRef><bpmn:flowNodeRef>EndEvent_NichtBesetzt</bpmn:flowNodeRef></bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_Personalanforderung" name="Personalanforderung eingegangen" camunda:formKey="embedded:app:forms/personalanforderung.html" camunda:initiator="initiatorId"><bpmn:outgoing>F1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:userTask id="Task_AnforderungPruefen" name="Anforderung prüfen" camunda:candidateGroups="personalabteilung"><bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Genehmigt" name="Anforderung genehmigt?"><bpmn:incoming>F2</bpmn:incoming><bpmn:outgoing>F3</bpmn:outgoing><bpmn:outgoing>F4</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_AblehnungSenden" name="Ablehnung per E-Mail senden" camunda:type="external" camunda:topic="ablehnungSenden"><bpmn:incoming>F4</bpmn:incoming><bpmn:outgoing>F5</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Abgelehnt" name="Anforderung abgelehnt"><bpmn:incoming>F5</bpmn:incoming></bpmn:endEvent>
+    <bpmn:userTask id="Task_StellenanzeigeErstellen" name="Stellenanzeige erstellen" camunda:candidateGroups="personalabteilung"><bpmn:incoming>F3</bpmn:incoming><bpmn:outgoing>F6</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Task_StellenanzeigeVeroeffentlichen" name="Stellenanzeige veröffentlichen" camunda:type="external" camunda:topic="stellenanzeigeVeroeffentlichen"><bpmn:incoming>F6</bpmn:incoming><bpmn:outgoing>F7</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Timer_Bewerbungsfrist" name="Bewerbungsfrist abgelaufen"><bpmn:incoming>F7</bpmn:incoming><bpmn:outgoing>F7b</bpmn:outgoing><bpmn:timerEventDefinition id="TimerDef_Bewerbungsfrist"><bpmn:timeDate xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${bewerbungsfrist}</bpmn:timeDate></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>
+    <bpmn:scriptTask id="Task_BewerbungenAbrufen" name="Bewerbungen aus Personio abrufen" scriptFormat="javascript"><bpmn:incoming>F7b</bpmn:incoming><bpmn:outgoing>F8</bpmn:outgoing><bpmn:script>// REST-Anbindung Personio Recruiting API: Bewerbungen zur Stelle abrufen
+var http = org.camunda.connect.Connectors.getConnector("http-connector");
+var response = http.createRequest()
+  .get()
+  .url("https://api.personio.de/v1/recruiting/applications")
+  .header("Authorization", "Bearer " + execution.getVariable("personioToken"))
+  .header("Accept", "application/json")
+  .execute();
+var daten = JSON.parse(response.getResponse());
+response.close();
+
+var stelle = execution.getVariable("stellenbezeichnung");
+var bewerbungen = [];
+for (var i = 0; i &lt; daten.data.length; i++) {
+  var a = daten.data[i];
+  if (a.job_position_name == stelle) {
+    bewerbungen.push({
+      bewerbungId: String(a.id),
+      bewerberName: a.first_name + " " + a.last_name,
+      bewerberEmail: a.email,
+      lebenslaufUrl: a.cv_url
+    });
+  }
+}
+execution.setVariable("bewerbungen", S(JSON.stringify(bewerbungen)));
+</bpmn:script></bpmn:scriptTask>
+    <bpmn:callActivity id="CallActivity_BewerbungPruefen" name="Bewerbung prüfen" calledElement="Bewerbung_pruefen"><bpmn:extensionElements><camunda:in sourceExpression="${bewerbung.prop(&#34;bewerbungId&#34;).stringValue()}" target="bewerbungId" /><camunda:in sourceExpression="${bewerbung.prop(&#34;bewerberName&#34;).stringValue()}" target="bewerberName" /><camunda:in sourceExpression="${bewerbung.prop(&#34;bewerberEmail&#34;).stringValue()}" target="bewerberEmail" /><camunda:in sourceExpression="${bewerbung.prop(&#34;lebenslaufUrl&#34;).stringValue()}" target="lebenslaufUrl" /><camunda:in source="stellenbezeichnung" target="stellenbezeichnung" /><camunda:in source="bereich" target="bereich" /><camunda:in source="qualifikationen" target="qualifikationen" /><camunda:out source="geeignet" target="geeignet" /><camunda:out source="bewertung" target="bewertung" /></bpmn:extensionElements><bpmn:incoming>F8</bpmn:incoming><bpmn:outgoing>F9</bpmn:outgoing><bpmn:multiInstanceLoopCharacteristics isSequential="true" camunda:collection="${bewerbungen.elements()}" camunda:elementVariable="bewerbung" /></bpmn:callActivity>
+    <bpmn:exclusiveGateway id="Gateway_MergeKandidat" name=""><bpmn:incoming>F9</bpmn:incoming><bpmn:incoming>F15</bpmn:incoming><bpmn:incoming>F13b</bpmn:incoming><bpmn:outgoing>F10</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Entscheidung" name="Über Einstellung entscheiden" camunda:candidateGroups="fachabteilung,personalabteilung"><bpmn:incoming>F10</bpmn:incoming><bpmn:outgoing>F11</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Ausgewaehlt" name="Bewerber ausgewählt?"><bpmn:incoming>F11</bpmn:incoming><bpmn:outgoing>F11a</bpmn:outgoing><bpmn:outgoing>F11b</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_NichtbesetzungMelden" name="Nichtbesetzung melden" camunda:type="external" camunda:topic="nichtbesetzungMelden"><bpmn:incoming>F11b</bpmn:incoming><bpmn:outgoing>F11c</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_NichtBesetzt" name="Stelle nicht besetzt"><bpmn:incoming>F11c</bpmn:incoming></bpmn:endEvent>
+    <bpmn:userTask id="Task_VertragErstellen" name="Arbeitsvertrag erstellen" camunda:candidateGroups="personalabteilung"><bpmn:incoming>F11a</bpmn:incoming><bpmn:outgoing>F12</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_RueckmeldungErfassen" name="Rückmeldung erfassen" camunda:candidateGroups="personalabteilung"><bpmn:incoming>F12</bpmn:incoming><bpmn:outgoing>F13</bpmn:outgoing></bpmn:userTask>
+    <bpmn:boundaryEvent id="Timer_Antwortfrist" name="Antwortfrist abgelaufen" attachedToRef="Task_RueckmeldungErfassen"><bpmn:outgoing>F13b</bpmn:outgoing><bpmn:timerEventDefinition id="TimerDef_Antwortfrist"><bpmn:timeDate xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${antwortBis}</bpmn:timeDate></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="Gateway_Angenommen" name="Vertrag angenommen?"><bpmn:incoming>F13</bpmn:incoming><bpmn:outgoing>F14</bpmn:outgoing><bpmn:outgoing>F15</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_MitarbeiterAnlegen" name="Mitarbeiter im Personalsystem anlegen" camunda:type="external" camunda:topic="mitarbeiterAnlegen"><bpmn:incoming>F14</bpmn:incoming><bpmn:outgoing>F16</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:scriptTask id="Task_TeamInformieren" name="Team per Slack informieren" scriptFormat="javascript"><bpmn:incoming>F16</bpmn:incoming><bpmn:outgoing>F17</bpmn:outgoing><bpmn:script>// REST-Anbindung Slack (Incoming Webhook): Team über neuen Mitarbeiter informieren
+var http = org.camunda.connect.Connectors.getConnector("http-connector");
+var nachricht = {
+  text: "Neu im Team " + execution.getVariable("bereich") + ": "
+      + execution.getVariable("ausgewaehlterBewerber")
+      + " startet am " + execution.getVariable("eintrittsdatum")
+      + " als " + execution.getVariable("stellenbezeichnung") + "."
+};
+var response = http.createRequest()
+  .post()
+  .url(execution.getVariable("slackWebhookUrl"))
+  .contentType("application/json")
+  .payload(JSON.stringify(nachricht))
+  .execute();
+response.close();
+</bpmn:script></bpmn:scriptTask>
+    <bpmn:serviceTask id="Task_BesetzungMelden" name="Besetzung bestätigen" camunda:type="external" camunda:topic="besetzungMelden"><bpmn:incoming>F17</bpmn:incoming><bpmn:outgoing>F18</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Besetzt" name="Stelle besetzt"><bpmn:incoming>F18</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="StartEvent_Personalanforderung" targetRef="Task_AnforderungPruefen"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F2" sourceRef="Task_AnforderungPruefen" targetRef="Gateway_Genehmigt"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F3" name="Ja" sourceRef="Gateway_Genehmigt" targetRef="Task_StellenanzeigeErstellen"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${genehmigt}</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F4" name="Nein" sourceRef="Gateway_Genehmigt" targetRef="Task_AblehnungSenden"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${!genehmigt}</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F5" sourceRef="Task_AblehnungSenden" targetRef="EndEvent_Abgelehnt"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F6" sourceRef="Task_StellenanzeigeErstellen" targetRef="Task_StellenanzeigeVeroeffentlichen"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F7" sourceRef="Task_StellenanzeigeVeroeffentlichen" targetRef="Timer_Bewerbungsfrist"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F7b" sourceRef="Timer_Bewerbungsfrist" targetRef="Task_BewerbungenAbrufen"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F8" sourceRef="Task_BewerbungenAbrufen" targetRef="CallActivity_BewerbungPruefen"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F9" sourceRef="CallActivity_BewerbungPruefen" targetRef="Gateway_MergeKandidat"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F10" sourceRef="Gateway_MergeKandidat" targetRef="Task_Entscheidung"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F11" sourceRef="Task_Entscheidung" targetRef="Gateway_Ausgewaehlt"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F11a" name="Ja" sourceRef="Gateway_Ausgewaehlt" targetRef="Task_VertragErstellen"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${bewerberAusgewaehlt}</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F11b" name="Nein" sourceRef="Gateway_Ausgewaehlt" targetRef="Task_NichtbesetzungMelden"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${!bewerberAusgewaehlt}</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F11c" sourceRef="Task_NichtbesetzungMelden" targetRef="EndEvent_NichtBesetzt"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F12" sourceRef="Task_VertragErstellen" targetRef="Task_RueckmeldungErfassen"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F13" sourceRef="Task_RueckmeldungErfassen" targetRef="Gateway_Angenommen"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F13b" sourceRef="Timer_Antwortfrist" targetRef="Gateway_MergeKandidat"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F14" name="Ja" sourceRef="Gateway_Angenommen" targetRef="Task_MitarbeiterAnlegen"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${vertragAngenommen}</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F15" name="Nein" sourceRef="Gateway_Angenommen" targetRef="Gateway_MergeKandidat"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${!vertragAngenommen}</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F16" sourceRef="Task_MitarbeiterAnlegen" targetRef="Task_TeamInformieren"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F17" sourceRef="Task_TeamInformieren" targetRef="Task_BesetzungMelden"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F18" sourceRef="Task_BesetzungMelden" targetRef="EndEvent_Besetzt"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Personal_rekrutieren"><bpmndi:BPMNPlane id="Plane_Personal_rekrutieren" bpmnElement="Collab_Personal_rekrutieren">
+<bpmndi:BPMNShape id="Participant_Personal_rekrutieren_di" bpmnElement="Participant_Personal_rekrutieren" isHorizontal="true"><dc:Bounds x="150" y="80" width="2315" height="680" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_Abteilungsleitung_di" bpmnElement="Lane_Abteilungsleitung" isHorizontal="true"><dc:Bounds x="180" y="80" width="2285" height="160" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_Personalabteilung_di" bpmnElement="Lane_Personalabteilung" isHorizontal="true"><dc:Bounds x="180" y="240" width="2285" height="300" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_Fachabteilung_di" bpmnElement="Lane_Fachabteilung" isHorizontal="true"><dc:Bounds x="180" y="540" width="2285" height="220" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="StartEvent_Personalanforderung_di" bpmnElement="StartEvent_Personalanforderung"><dc:Bounds x="230" y="142" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="203" y="182" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_AnforderungPruefen_di" bpmnElement="Task_AnforderungPruefen"><dc:Bounds x="300" y="290" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Gateway_Genehmigt_di" bpmnElement="Gateway_Genehmigt" isMarkerVisible="true"><dc:Bounds x="450" y="305" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="425" y="275" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_AblehnungSenden_di" bpmnElement="Task_AblehnungSenden"><dc:Bounds x="550" y="410" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="EndEvent_Abgelehnt_di" bpmnElement="EndEvent_Abgelehnt"><dc:Bounds x="720" y="432" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="693" y="472" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_StellenanzeigeErstellen_di" bpmnElement="Task_StellenanzeigeErstellen"><dc:Bounds x="550" y="290" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_StellenanzeigeVeroeffentlichen_di" bpmnElement="Task_StellenanzeigeVeroeffentlichen"><dc:Bounds x="700" y="290" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_BewerbungenAbrufen_di" bpmnElement="Task_BewerbungenAbrufen"><dc:Bounds x="900" y="290" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Timer_Bewerbungsfrist_di" bpmnElement="Timer_Bewerbungsfrist"><dc:Bounds x="832" y="312" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="805" y="355" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Timer_Antwortfrist_di" bpmnElement="Timer_Antwortfrist"><dc:Bounds x="1707" y="352" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1740" y="392" width="80" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_NichtbesetzungMelden_di" bpmnElement="Task_NichtbesetzungMelden"><dc:Bounds x="1500" y="610" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="CallActivity_BewerbungPruefen_di" bpmnElement="CallActivity_BewerbungPruefen" isExpanded="false"><dc:Bounds x="1000" y="610" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Gateway_MergeKandidat_di" bpmnElement="Gateway_MergeKandidat" isMarkerVisible="true"><dc:Bounds x="1150" y="625" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1125" y="595" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_Entscheidung_di" bpmnElement="Task_Entscheidung"><dc:Bounds x="1250" y="610" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Gateway_Ausgewaehlt_di" bpmnElement="Gateway_Ausgewaehlt" isMarkerVisible="true"><dc:Bounds x="1400" y="625" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1370" y="590" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="EndEvent_NichtBesetzt_di" bpmnElement="EndEvent_NichtBesetzt"><dc:Bounds x="1652" y="632" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1625" y="672" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_VertragErstellen_di" bpmnElement="Task_VertragErstellen"><dc:Bounds x="1525" y="290" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_RueckmeldungErfassen_di" bpmnElement="Task_RueckmeldungErfassen"><dc:Bounds x="1675" y="290" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Gateway_Angenommen_di" bpmnElement="Gateway_Angenommen" isMarkerVisible="true"><dc:Bounds x="1825" y="305" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1800" y="275" width="100" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_MitarbeiterAnlegen_di" bpmnElement="Task_MitarbeiterAnlegen"><dc:Bounds x="1950" y="290" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_TeamInformieren_di" bpmnElement="Task_TeamInformieren"><dc:Bounds x="2100" y="290" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Task_BesetzungMelden_di" bpmnElement="Task_BesetzungMelden"><dc:Bounds x="2250" y="290" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="EndEvent_Besetzt_di" bpmnElement="EndEvent_Besetzt"><dc:Bounds x="2397" y="312" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2370" y="352" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><di:waypoint x="248" y="178" /><di:waypoint x="248" y="330" /><di:waypoint x="300" y="330" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F2_di" bpmnElement="F2"><di:waypoint x="400" y="330" /><di:waypoint x="450" y="330" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F3_di" bpmnElement="F3"><di:waypoint x="500" y="330" /><di:waypoint x="550" y="330" /><bpmndi:BPMNLabel><dc:Bounds x="514" y="310" width="18" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F4_di" bpmnElement="F4"><di:waypoint x="475" y="355" /><di:waypoint x="475" y="450" /><di:waypoint x="550" y="450" /><bpmndi:BPMNLabel><dc:Bounds x="482" y="428" width="24" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F5_di" bpmnElement="F5"><di:waypoint x="650" y="450" /><di:waypoint x="720" y="450" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F6_di" bpmnElement="F6"><di:waypoint x="650" y="330" /><di:waypoint x="700" y="330" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F7_di" bpmnElement="F7"><di:waypoint x="800" y="330" /><di:waypoint x="832" y="330" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F7b_di" bpmnElement="F7b"><di:waypoint x="868" y="330" /><di:waypoint x="900" y="330" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F8_di" bpmnElement="F8"><di:waypoint x="950" y="370" /><di:waypoint x="950" y="650" /><di:waypoint x="1000" y="650" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F9_di" bpmnElement="F9"><di:waypoint x="1100" y="650" /><di:waypoint x="1150" y="650" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F10_di" bpmnElement="F10"><di:waypoint x="1200" y="650" /><di:waypoint x="1250" y="650" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F11_di" bpmnElement="F11"><di:waypoint x="1350" y="650" /><di:waypoint x="1400" y="650" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F11a_di" bpmnElement="F11a"><di:waypoint x="1425" y="625" /><di:waypoint x="1425" y="330" /><di:waypoint x="1525" y="330" /><bpmndi:BPMNLabel><dc:Bounds x="1432" y="340" width="18" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F11b_di" bpmnElement="F11b"><di:waypoint x="1450" y="650" /><di:waypoint x="1500" y="650" /><bpmndi:BPMNLabel><dc:Bounds x="1470" y="655" width="24" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F11c_di" bpmnElement="F11c"><di:waypoint x="1600" y="650" /><di:waypoint x="1652" y="650" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F13b_di" bpmnElement="F13b"><di:waypoint x="1725" y="388" /><di:waypoint x="1725" y="720" /><di:waypoint x="1190" y="720" /><di:waypoint x="1190" y="665" /><bpmndi:BPMNLabel><dc:Bounds x="1732" y="700" width="0" height="0" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F12_di" bpmnElement="F12"><di:waypoint x="1625" y="330" /><di:waypoint x="1675" y="330" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F13_di" bpmnElement="F13"><di:waypoint x="1775" y="330" /><di:waypoint x="1825" y="330" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F14_di" bpmnElement="F14"><di:waypoint x="1875" y="330" /><di:waypoint x="1950" y="330" /><bpmndi:BPMNLabel><dc:Bounds x="1895" y="310" width="18" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F15_di" bpmnElement="F15"><di:waypoint x="1850" y="355" /><di:waypoint x="1850" y="740" /><di:waypoint x="1175" y="740" /><di:waypoint x="1175" y="675" /><bpmndi:BPMNLabel><dc:Bounds x="1857" y="710" width="24" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F16_di" bpmnElement="F16"><di:waypoint x="2050" y="330" /><di:waypoint x="2100" y="330" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F17_di" bpmnElement="F17"><di:waypoint x="2200" y="330" /><di:waypoint x="2250" y="330" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F18_di" bpmnElement="F18"><di:waypoint x="2350" y="330" /><di:waypoint x="2397" y="330" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>
