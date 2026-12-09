@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  id="Definitions_MedientechnikVorbereiten"
+                  targetNamespace="http://bpmn.io/schema/bpmn"
+                  exporter="Camunda Modeler"
+                  exporterVersion="5.52.0"
+                  modeler:executionPlatform="Camunda Platform"
+                  modeler:executionPlatformVersion="7.23.0">
+  <bpmn:process id="Process_MedientechnikVorbereiten" name="Medientechnik vorkonfigurieren und testen" isExecutable="true" camunda:versionTag="1.0.0" camunda:historyTimeToLive="180">
+    <bpmn:documentation>Subprozess des Wertschöpfungsprozesses. Wird über die Call Activity „Medientechnik vorkonfigurieren und testen“ aufgerufen. Eingang: auftragsnummer, kundenname, messename, standnummer, hauptkomponente, digitalSignage, lichtsteuerung, audioSystem, leadTerminal, sonderanforderungen. Ausgang: pruefprotokollId, seriennummernListe, versandbereitAm.</bpmn:documentation>
+
+    <bpmn:startEvent id="StartEvent_SubStart" name="Vorinstallation gestartet">
+      <bpmn:outgoing>Flow_Sub01</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:userTask id="Task_HardwareKommissionieren" name="Hardware kommissionieren und Testaufbau errichten" camunda:candidateGroups="technik">
+      <bpmn:documentation>Kommissionieren Sie alle für die Auftragsnummer reservierten Medientechnik-Komponenten gemäß Stückliste, errichten Sie den Testaufbau in der Werkstatt und erfassen Sie die Seriennummern.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="seriennummernListe" label="Seriennummern der verbauten Komponenten" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="testaufbauBereit" label="Testaufbau vollständig errichtet" type="boolean" defaultValue="true" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Sub01</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sub02</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:userTask id="Task_MedienAufspielen" name="Medieninhalte und Software auf Komponenten aufspielen" camunda:candidateGroups="technik">
+      <bpmn:documentation>Spielen Sie die freigegebenen Kundeninhalte (Grafiken, Videos, Lead-Terminal-Formulare) sowie aktuelle Firmware und Steuerungssoftware auf alle beauftragten Komponenten auf.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="softwareVersion" label="Eingesetzte Software- / Firmware-Version" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="medienAufgespielt" label="Freigegebene Kundeninhalte aufgespielt" type="boolean" defaultValue="true" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Sub02</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sub03</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:userTask id="Task_KomponentenVernetzen" name="Komponenten vernetzen und Licht-/Audioszenen konfigurieren" camunda:candidateGroups="technik">
+      <bpmn:documentation>Vernetzen Sie Digital Signage, Lichtsteuerung, Audiosystem und Lead-Terminals über das zentrale Standnetzwerk und richten Sie die abgestimmten Licht- und Audioszenen ein.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="netzwerkProfil" label="Netzwerk- und Szenenprofil" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Sub03</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sub04</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_TestMerge">
+      <bpmn:incoming>Flow_Sub04</bpmn:incoming>
+      <bpmn:incoming>Flow_FehlerBehoben</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sub05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_Funktionstest" name="Integrierten Funktionstest durchführen" camunda:candidateGroups="technik">
+      <bpmn:documentation>Prüfen Sie das Zusammenspiel aller vernetzten Komponenten im Dauer- und Schnittstellentest. Dokumentieren Sie, ob der Funktionstest bestanden wurde, und erfassen Sie bei Erfolg das Datum der Versandbereitschaft.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="funktionstestBestanden" label="Funktionstest bestanden" type="boolean" defaultValue="false" />
+          <camunda:formField id="fehlerbeschreibung" label="Fehlerbeschreibung (falls nicht bestanden)" type="string" />
+          <camunda:formField id="versandbereitAm" label="Versandbereit am" type="date" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Sub05</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sub06</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_TestSplit" name="Funktionstest bestanden?" default="Flow_TestNein">
+      <bpmn:incoming>Flow_Sub06</bpmn:incoming>
+      <bpmn:outgoing>Flow_TestJa</bpmn:outgoing>
+      <bpmn:outgoing>Flow_TestNein</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_FehlerBeheben" name="Konfigurationsfehler beheben" camunda:candidateGroups="technik">
+      <bpmn:documentation>Beheben Sie die im Funktionstest aufgetretenen Hardware-, Netzwerk- oder Konfigurationsfehler und dokumentieren Sie die Korrekturmaßnahme für den Wiederholungstest.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="korrekturMassnahme" label="Durchgeführte Korrekturmaßnahme" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_TestNein</bpmn:incoming>
+      <bpmn:outgoing>Flow_FehlerBehoben</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:serviceTask id="Task_GitHubStandakte" name="Digitale Standakte via GitHub-API anlegen" camunda:type="external" camunda:topic="github-standakte">
+      <bpmn:documentation>REST-Anbindung (JavaScript-Task): Legt über die GitHub-REST-API automatisch eine digitale Stand-Konfigurationsakte (Issue/Dokumentation mit Seriennummern, Netzwerkprofil und Prüfstatus) an und liefert die erzeugte pruefprotokollId zurück.</bpmn:documentation>
+      <bpmn:incoming>Flow_TestJa</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sub07</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_SubEnde" name="Medientechnik einsatzbereit">
+      <bpmn:incoming>Flow_Sub07</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Sequence Flows -->
+    <bpmn:sequenceFlow id="Flow_Sub01" sourceRef="StartEvent_SubStart" targetRef="Task_HardwareKommissionieren" />
+    <bpmn:sequenceFlow id="Flow_Sub02" sourceRef="Task_HardwareKommissionieren" targetRef="Task_MedienAufspielen" />
+    <bpmn:sequenceFlow id="Flow_Sub03" sourceRef="Task_MedienAufspielen" targetRef="Task_KomponentenVernetzen" />
+    <bpmn:sequenceFlow id="Flow_Sub04" sourceRef="Task_KomponentenVernetzen" targetRef="Gateway_TestMerge" />
+    <bpmn:sequenceFlow id="Flow_Sub05" sourceRef="Gateway_TestMerge" targetRef="Task_Funktionstest" />
+    <bpmn:sequenceFlow id="Flow_Sub06" sourceRef="Task_Funktionstest" targetRef="Gateway_TestSplit" />
+    <bpmn:sequenceFlow id="Flow_TestJa" name="Ja" sourceRef="Gateway_TestSplit" targetRef="Task_GitHubStandakte">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${funktionstestBestanden == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TestNein" name="Nein" sourceRef="Gateway_TestSplit" targetRef="Task_FehlerBeheben" />
+    <bpmn:sequenceFlow id="Flow_FehlerBehoben" sourceRef="Task_FehlerBeheben" targetRef="Gateway_TestMerge" />
+    <bpmn:sequenceFlow id="Flow_Sub07" sourceRef="Task_GitHubStandakte" targetRef="EndEvent_SubEnde" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_MedientechnikVorbereiten">
+    <bpmndi:BPMNPlane id="BPMNPlane_MedientechnikVorbereiten" bpmnElement="Process_MedientechnikVorbereiten">
+      <bpmndi:BPMNShape id="StartEvent_SubStart_di" bpmnElement="StartEvent_SubStart">
+        <dc:Bounds x="162" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="145" y="205" width="71" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_HardwareKommissionieren_di" bpmnElement="Task_HardwareKommissionieren">
+        <dc:Bounds x="250" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MedienAufspielen_di" bpmnElement="Task_MedienAufspielen">
+        <dc:Bounds x="400" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_KomponentenVernetzen_di" bpmnElement="Task_KomponentenVernetzen">
+        <dc:Bounds x="550" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TestMerge_di" bpmnElement="Gateway_TestMerge" isMarkerVisible="true">
+        <dc:Bounds x="705" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Funktionstest_di" bpmnElement="Task_Funktionstest">
+        <dc:Bounds x="810" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TestSplit_di" bpmnElement="Gateway_TestSplit" isMarkerVisible="true">
+        <dc:Bounds x="965" y="155" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="956" y="118" width="68" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FehlerBeheben_di" bpmnElement="Task_FehlerBeheben">
+        <dc:Bounds x="810" y="280" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GitHubStandakte_di" bpmnElement="Task_GitHubStandakte">
+        <dc:Bounds x="1080" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_SubEnde_di" bpmnElement="EndEvent_SubEnde">
+        <dc:Bounds x="1242" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1223" y="205" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_Sub01_di" bpmnElement="Flow_Sub01">
+        <di:waypoint x="198" y="180" />
+        <di:waypoint x="250" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub02_di" bpmnElement="Flow_Sub02">
+        <di:waypoint x="350" y="180" />
+        <di:waypoint x="400" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub03_di" bpmnElement="Flow_Sub03">
+        <di:waypoint x="500" y="180" />
+        <di:waypoint x="550" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub04_di" bpmnElement="Flow_Sub04">
+        <di:waypoint x="650" y="180" />
+        <di:waypoint x="705" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub05_di" bpmnElement="Flow_Sub05">
+        <di:waypoint x="755" y="180" />
+        <di:waypoint x="810" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub06_di" bpmnElement="Flow_Sub06">
+        <di:waypoint x="910" y="180" />
+        <di:waypoint x="965" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TestJa_di" bpmnElement="Flow_TestJa">
+        <di:waypoint x="1015" y="180" />
+        <di:waypoint x="1080" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1041" y="162" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TestNein_di" bpmnElement="Flow_TestNein">
+        <di:waypoint x="990" y="205" />
+        <di:waypoint x="990" y="320" />
+        <di:waypoint x="910" y="320" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="996" y="255" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FehlerBehoben_di" bpmnElement="Flow_FehlerBehoben">
+        <di:waypoint x="810" y="320" />
+        <di:waypoint x="730" y="320" />
+        <di:waypoint x="730" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub07_di" bpmnElement="Flow_Sub07">
+        <di:waypoint x="1180" y="180" />
+        <di:waypoint x="1242" y="180" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
