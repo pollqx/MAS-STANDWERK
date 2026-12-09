@@ -1,0 +1,66 @@
+{
+  "components": [
+    {
+      "text": "# Material für Projekt reservieren\nReservieren Sie alle Standbauelemente und Hardwarekomponenten verbindlich im Lagerbestand für die Auftragsnummer und geben Sie das Material für die Vorinstallation frei.",
+      "type": "text",
+      "id": "Field_UT07_Header"
+    },
+    {
+      "text": "### Projektdaten",
+      "type": "text",
+      "id": "Field_UT07_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT07_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Field_UT07_ro_kundenname",
+      "key": "kundenname",
+      "readonly": true
+    },
+    {
+      "label": "Stücklisten-Referenz / Plan-ID",
+      "type": "textfield",
+      "id": "Field_UT07_ro_stuecklisteReferenz",
+      "key": "stuecklisteReferenz",
+      "readonly": true
+    },
+    {
+      "label": "Bestätigter Aufbaubeginn",
+      "type": "textfield",
+      "id": "Field_UT07_ro_aufbaubeginn",
+      "key": "aufbaubeginn",
+      "readonly": true
+    },
+    {
+      "text": "### Lagerreservierung",
+      "type": "text",
+      "id": "Field_UT07_Sec_Eingabe"
+    },
+    {
+      "label": "Bereitstellungs- / Lagerplatz",
+      "type": "textfield",
+      "id": "Field_UT07_lagerplatzProjekt",
+      "key": "lagerplatzProjekt",
+      "description": "z. B. Lagerzone B, Stellplatz 12",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut07_reservieren",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

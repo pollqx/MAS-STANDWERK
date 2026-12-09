@@ -1,0 +1,63 @@
+{
+  "components": [
+    {
+      "text": "# Wareneingang prüfen\nPrüfen Sie die angelieferten externen Komponenten auf Vollständigkeit und Unversehrtheit und buchen Sie diese für das Projekt ein.",
+      "type": "text",
+      "id": "Field_UT06_Header"
+    },
+    {
+      "text": "### Lieferdaten",
+      "type": "text",
+      "id": "Field_UT06_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT06_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Bestellte / gemietete Komponenten",
+      "type": "textarea",
+      "id": "Field_UT06_ro_fehlendeKomponenten",
+      "key": "fehlendeKomponenten",
+      "readonly": true
+    },
+    {
+      "label": "Externer Partner / Lieferant",
+      "type": "textfield",
+      "id": "Field_UT06_ro_lieferant",
+      "key": "lieferant",
+      "readonly": true
+    },
+    {
+      "label": "Geplantes Lieferdatum",
+      "type": "textfield",
+      "id": "Field_UT06_ro_lieferdatumGeplant",
+      "key": "lieferdatumGeplant",
+      "readonly": true
+    },
+    {
+      "text": "### Wareneingangsprüfung",
+      "type": "text",
+      "id": "Field_UT06_Sec_Eingabe"
+    },
+    {
+      "label": "Wareneingang vollständig und mängelfrei",
+      "type": "checkbox",
+      "id": "Field_UT06_wareneingangOk",
+      "key": "wareneingangOk",
+      "defaultValue": true
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut06_wareneingang",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

@@ -1,0 +1,75 @@
+{
+  "components": [
+    {
+      "text": "# Fehlende Komponenten extern beschaffen\nBestellen oder mieten Sie die fehlenden Hardwarekomponenten bzw. Standbauelemente bei externen Partnern zu und dokumentieren Sie Lieferant und Liefertermin.",
+      "type": "text",
+      "id": "Field_UT05_Header"
+    },
+    {
+      "text": "### Bedarfsübersicht",
+      "type": "text",
+      "id": "Field_UT05_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT05_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Stücklisten-Referenz / Plan-ID",
+      "type": "textfield",
+      "id": "Field_UT05_ro_stuecklisteReferenz",
+      "key": "stuecklisteReferenz",
+      "readonly": true
+    },
+    {
+      "label": "Bestätigter Aufbaubeginn",
+      "type": "textfield",
+      "id": "Field_UT05_ro_aufbaubeginn",
+      "key": "aufbaubeginn",
+      "readonly": true
+    },
+    {
+      "label": "Fehlende Komponenten",
+      "type": "textarea",
+      "id": "Field_UT05_ro_fehlendeKomponenten",
+      "key": "fehlendeKomponenten",
+      "readonly": true
+    },
+    {
+      "text": "### Bestell- / Mietdaten",
+      "type": "text",
+      "id": "Field_UT05_Sec_Eingabe"
+    },
+    {
+      "label": "Externer Partner / Lieferant",
+      "type": "textfield",
+      "id": "Field_UT05_lieferant",
+      "key": "lieferant",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Geplantes Lieferdatum",
+      "type": "datetime",
+      "id": "Field_UT05_lieferdatumGeplant",
+      "key": "lieferdatumGeplant",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut05_beschaffen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

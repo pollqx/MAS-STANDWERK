@@ -1,0 +1,244 @@
+{
+  "components": [
+    {
+      "text": "# Wertschöpfung starten – Messestand umsetzen\nErfassen Sie die bestätigten Auftrags- und Standdaten aus dem Auftragsprozess, um die Umsetzung des Messestands zu starten.",
+      "type": "text",
+      "id": "Field_Start_Header"
+    },
+    {
+      "text": "### Auftrags- und Messedaten",
+      "type": "text",
+      "id": "Field_Start_Sec_Auftrag"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_Start_auftragsnummer",
+      "key": "auftragsnummer",
+      "description": "Format: AT-JJJJ-NNNNN, genau 13 Zeichen (z. B. AT-2026-00123)",
+      "validate": {
+        "required": true,
+        "minLength": 13,
+        "maxLength": 13,
+        "regularExpressionPattern": "^AT-[0-9]{4}-[0-9]{5}$"
+      }
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Field_Start_kundenname",
+      "key": "kundenname",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "id": "Field_Start_messename",
+      "key": "messename",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    {
+      "label": "Veranstaltungsort (Adresse/Stadt)",
+      "type": "textfield",
+      "id": "Field_Start_messeort",
+      "key": "messeort",
+      "description": "z. B. Messedamm 22, 14055 Berlin",
+      "validate": {
+        "required": true,
+        "minLength": 3,
+        "maxLength": 150
+      }
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Field_Start_standnummer",
+      "key": "standnummer",
+      "description": "z. B. Halle 4.2, Stand B14",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 20
+      }
+    },
+    {
+      "label": "Standfläche (m²)",
+      "type": "number",
+      "id": "Field_Start_standflaecheQm",
+      "key": "standflaecheQm",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 4,
+        "max": 2000
+      }
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Bestätigter Aufbaubeginn",
+      "type": "datetime",
+      "id": "Field_Start_aufbaubeginn",
+      "key": "aufbaubeginn",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Messebeginn",
+      "type": "datetime",
+      "id": "Field_Start_messebeginn",
+      "key": "messebeginn",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Verantwortliche Projektleitung",
+      "type": "textfield",
+      "id": "Field_Start_projektleitung",
+      "key": "projektleitung",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    {
+      "text": "### Beauftragte Medientechnik & Kundeninhalte",
+      "type": "text",
+      "id": "Field_Start_Sec_Technik"
+    },
+    {
+      "label": "Schwerpunkt Medientechnik",
+      "type": "select",
+      "id": "Field_Start_hauptkomponente",
+      "key": "hauptkomponente",
+      "values": [
+        {
+          "label": "Digital Signage",
+          "value": "digital_signage"
+        },
+        {
+          "label": "Licht",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal",
+          "value": "lead_terminal"
+        },
+        {
+          "label": "Komplettpaket",
+          "value": "komplettpaket"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Digital Signage enthalten",
+      "type": "checkbox",
+      "id": "Field_Start_digitalSignage",
+      "key": "digitalSignage",
+      "defaultValue": false
+    },
+    {
+      "label": "Vernetzte Lichtsteuerung enthalten",
+      "type": "checkbox",
+      "id": "Field_Start_lichtsteuerung",
+      "key": "lichtsteuerung",
+      "defaultValue": false
+    },
+    {
+      "label": "Audiosystem enthalten",
+      "type": "checkbox",
+      "id": "Field_Start_audioSystem",
+      "key": "audioSystem",
+      "defaultValue": false
+    },
+    {
+      "label": "Lead-Terminal enthalten",
+      "type": "checkbox",
+      "id": "Field_Start_leadTerminal",
+      "key": "leadTerminal",
+      "defaultValue": false
+    },
+    {
+      "label": "Medieninhalte vom Kunden bereits geliefert",
+      "type": "checkbox",
+      "id": "Field_Start_kundeninhalteBereitgestellt",
+      "key": "kundeninhalteBereitgestellt",
+      "defaultValue": false
+    },
+    {
+      "label": "Sonderanforderungen / Kundenhinweise",
+      "type": "textarea",
+      "id": "Field_Start_sonderanforderungen",
+      "key": "sonderanforderungen",
+      "validate": {
+        "maxLength": 1000
+      }
+    },
+    {
+      "text": "### Ansprechpartner beim Kunden",
+      "type": "text",
+      "id": "Field_Start_Sec_Kontakt"
+    },
+    {
+      "label": "Ansprechpartner beim Kunden",
+      "type": "textfield",
+      "id": "Field_Start_ansprechpartner",
+      "key": "ansprechpartner",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    {
+      "label": "Telefon (mobil)",
+      "type": "textfield",
+      "id": "Field_Start_telefon",
+      "key": "telefon",
+      "description": "Max. 20 Zeichen, nur Ziffern, Leerzeichen und '+'",
+      "validate": {
+        "required": true,
+        "maxLength": 20,
+        "regularExpressionPattern": "^[0-9 +]+$"
+      }
+    },
+    {
+      "label": "E-Mail",
+      "type": "textfield",
+      "id": "Field_Start_email",
+      "key": "email",
+      "validate": {
+        "required": true,
+        "maxLength": 100,
+        "validationType": "email"
+      }
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_start",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

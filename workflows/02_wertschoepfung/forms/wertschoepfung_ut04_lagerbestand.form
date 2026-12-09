@@ -1,0 +1,120 @@
+{
+  "components": [
+    {
+      "text": "# Lagerbestand prüfen\nPrüfen Sie anhand der verbindlichen Stückliste, ob alle benötigten Standbauelemente und Medientechnik-Komponenten im eigenen Lager verfügbar sind.",
+      "type": "text",
+      "id": "Field_UT04_Header"
+    },
+    {
+      "text": "### Stückliste & benötigte Komponenten",
+      "type": "text",
+      "id": "Field_UT04_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT04_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Stücklisten-Referenz / Plan-ID",
+      "type": "textfield",
+      "id": "Field_UT04_ro_stuecklisteReferenz",
+      "key": "stuecklisteReferenz",
+      "readonly": true
+    },
+    {
+      "label": "Bestätigter Aufbaubeginn",
+      "type": "textfield",
+      "id": "Field_UT04_ro_aufbaubeginn",
+      "key": "aufbaubeginn",
+      "readonly": true
+    },
+    {
+      "label": "Schwerpunkt Medientechnik",
+      "type": "select",
+      "id": "Field_UT04_ro_hauptkomponente",
+      "key": "hauptkomponente",
+      "disabled": true,
+      "values": [
+        {
+          "label": "Digital Signage",
+          "value": "digital_signage"
+        },
+        {
+          "label": "Licht",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal",
+          "value": "lead_terminal"
+        },
+        {
+          "label": "Komplettpaket",
+          "value": "komplettpaket"
+        }
+      ]
+    },
+    {
+      "label": "Digital Signage enthalten",
+      "type": "checkbox",
+      "id": "Field_UT04_ro_digitalSignage",
+      "key": "digitalSignage",
+      "disabled": true
+    },
+    {
+      "label": "Vernetzte Lichtsteuerung enthalten",
+      "type": "checkbox",
+      "id": "Field_UT04_ro_lichtsteuerung",
+      "key": "lichtsteuerung",
+      "disabled": true
+    },
+    {
+      "label": "Audiosystem enthalten",
+      "type": "checkbox",
+      "id": "Field_UT04_ro_audioSystem",
+      "key": "audioSystem",
+      "disabled": true
+    },
+    {
+      "label": "Lead-Terminal enthalten",
+      "type": "checkbox",
+      "id": "Field_UT04_ro_leadTerminal",
+      "key": "leadTerminal",
+      "disabled": true
+    },
+    {
+      "text": "### Ergebnis der Lagerprüfung",
+      "type": "text",
+      "id": "Field_UT04_Sec_Eingabe"
+    },
+    {
+      "label": "Alle Komponenten auf Lager",
+      "type": "checkbox",
+      "id": "Field_UT04_materialVollstaendig",
+      "key": "materialVollstaendig",
+      "description": "Ohne Haken wird die externe Beschaffung durch die Technische Planung angestoßen.",
+      "defaultValue": true
+    },
+    {
+      "label": "Fehlende Komponenten (falls nicht vollständig)",
+      "type": "textarea",
+      "id": "Field_UT04_fehlendeKomponenten",
+      "key": "fehlendeKomponenten"
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut04_lagerbestand",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

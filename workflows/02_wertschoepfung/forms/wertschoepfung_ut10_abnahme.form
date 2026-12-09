@@ -1,0 +1,91 @@
+{
+  "components": [
+    {
+      "text": "# Gemeinsame technische Abnahme mit Kunden durchführen\nFühren Sie gemeinsam mit dem Kundenansprechpartner am Stand die technische Abnahme anhand der Funktionscheckliste durch und dokumentieren Sie das Ergebnis sowie eventuelle Mängel.",
+      "type": "text",
+      "id": "Field_UT10_Header"
+    },
+    {
+      "text": "### Stand-, Aufbau- und Nachbesserungsdaten",
+      "type": "text",
+      "id": "Field_UT10_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT10_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Field_UT10_ro_kundenname",
+      "key": "kundenname",
+      "readonly": true
+    },
+    {
+      "label": "Ansprechpartner beim Kunden",
+      "type": "textfield",
+      "id": "Field_UT10_ro_ansprechpartner",
+      "key": "ansprechpartner",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Field_UT10_ro_standnummer",
+      "key": "standnummer",
+      "readonly": true
+    },
+    {
+      "label": "Seriennummern der verbauten Komponenten",
+      "type": "textarea",
+      "id": "Field_UT10_ro_seriennummernListe",
+      "key": "seriennummernListe",
+      "readonly": true
+    },
+    {
+      "label": "Hinweise vom Aufbau vor Ort",
+      "type": "textarea",
+      "id": "Field_UT10_ro_aufbauNotizen",
+      "key": "aufbauNotizen",
+      "readonly": true
+    },
+    {
+      "label": "Letzte Nachbesserung (bei erneuter Abnahme)",
+      "type": "textarea",
+      "id": "Field_UT10_ro_nachbesserungMassnahme",
+      "key": "nachbesserungMassnahme",
+      "readonly": true
+    },
+    {
+      "text": "### Abnahmeergebnis",
+      "type": "text",
+      "id": "Field_UT10_Sec_Eingabe"
+    },
+    {
+      "label": "Messestand mängelfrei abgenommen",
+      "type": "checkbox",
+      "id": "Field_UT10_abnahmeMaengelfrei",
+      "key": "abnahmeMaengelfrei",
+      "description": "Ohne Haken wechselt der Prozess zur Mängelbehebung vor Ort.",
+      "defaultValue": false
+    },
+    {
+      "label": "Festgestellte Mängel (falls nicht mängelfrei)",
+      "type": "textarea",
+      "id": "Field_UT10_maengelbeschreibung",
+      "key": "maengelbeschreibung"
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut10_abnahme",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}
