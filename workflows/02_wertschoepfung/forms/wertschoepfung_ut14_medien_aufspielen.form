@@ -1,0 +1,137 @@
+{
+  "components": [
+    {
+      "text": "# Medieninhalte und Software auf Komponenten aufspielen\nSpielen Sie die freigegebenen Kundeninhalte sowie aktuelle Firmware und Steuerungssoftware auf alle beauftragten Komponenten auf. Beachten Sie dabei die Hinweise aus dem Medienkonzept und eventuelle Sonderanforderungen.",
+      "type": "text",
+      "id": "Field_UT14_Header"
+    },
+    {
+      "text": "### Komponenten- und Konzeptdaten",
+      "type": "text",
+      "id": "Field_UT14_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT14_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Field_UT14_ro_kundenname",
+      "key": "kundenname",
+      "readonly": true
+    },
+    {
+      "label": "Schwerpunkt Medientechnik",
+      "type": "select",
+      "id": "Field_UT14_ro_hauptkomponente",
+      "key": "hauptkomponente",
+      "disabled": true,
+      "values": [
+        {
+          "label": "Digital Signage",
+          "value": "digital_signage"
+        },
+        {
+          "label": "Licht",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal",
+          "value": "lead_terminal"
+        },
+        {
+          "label": "Komplettpaket",
+          "value": "komplettpaket"
+        }
+      ]
+    },
+    {
+      "label": "Digital Signage enthalten",
+      "type": "checkbox",
+      "id": "Field_UT14_ro_digitalSignage",
+      "key": "digitalSignage",
+      "disabled": true
+    },
+    {
+      "label": "Vernetzte Lichtsteuerung enthalten",
+      "type": "checkbox",
+      "id": "Field_UT14_ro_lichtsteuerung",
+      "key": "lichtsteuerung",
+      "disabled": true
+    },
+    {
+      "label": "Audiosystem enthalten",
+      "type": "checkbox",
+      "id": "Field_UT14_ro_audioSystem",
+      "key": "audioSystem",
+      "disabled": true
+    },
+    {
+      "label": "Lead-Terminal enthalten",
+      "type": "checkbox",
+      "id": "Field_UT14_ro_leadTerminal",
+      "key": "leadTerminal",
+      "disabled": true
+    },
+    {
+      "label": "Seriennummern der verbauten Komponenten",
+      "type": "textarea",
+      "id": "Field_UT14_ro_seriennummernListe",
+      "key": "seriennummernListe",
+      "readonly": true
+    },
+    {
+      "label": "Hinweise zum Medien- und Stromkonzept",
+      "type": "textarea",
+      "id": "Field_UT14_ro_detailkonzeptNotizen",
+      "key": "detailkonzeptNotizen",
+      "readonly": true
+    },
+    {
+      "label": "Sonderanforderungen / Kundenhinweise",
+      "type": "textarea",
+      "id": "Field_UT14_ro_sonderanforderungen",
+      "key": "sonderanforderungen",
+      "readonly": true
+    },
+    {
+      "text": "### Software- & Medieninstallation",
+      "type": "text",
+      "id": "Field_UT14_Sec_Eingabe"
+    },
+    {
+      "label": "Eingesetzte Software- / Firmware-Version",
+      "type": "textfield",
+      "id": "Field_UT14_softwareVersion",
+      "key": "softwareVersion",
+      "description": "z. B. StandOS v4.2 / SignagePlayer 2.8",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Freigegebene Kundeninhalte aufgespielt",
+      "type": "checkbox",
+      "id": "Field_UT14_medienAufgespielt",
+      "key": "medienAufgespielt",
+      "defaultValue": true
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut14_medien_aufspielen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

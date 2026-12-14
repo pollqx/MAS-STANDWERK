@@ -1,0 +1,130 @@
+{
+  "components": [
+    {
+      "text": "# Komponenten vernetzen und Licht-/Audioszenen konfigurieren\nVerbinden Sie alle beauftragten Komponenten über das zentrale Standnetzwerk, richten Sie die abgestimmten Licht- und Audioszenen ein und dokumentieren Sie das konfigurierte Netzwerk- und Szenenprofil.",
+      "type": "text",
+      "id": "Field_UT15_Header"
+    },
+    {
+      "text": "### Stand- und Installationsdaten",
+      "type": "text",
+      "id": "Field_UT15_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT15_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Field_UT15_ro_standnummer",
+      "key": "standnummer",
+      "readonly": true
+    },
+    {
+      "label": "Schwerpunkt Medientechnik",
+      "type": "select",
+      "id": "Field_UT15_ro_hauptkomponente",
+      "key": "hauptkomponente",
+      "disabled": true,
+      "values": [
+        {
+          "label": "Digital Signage",
+          "value": "digital_signage"
+        },
+        {
+          "label": "Licht",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal",
+          "value": "lead_terminal"
+        },
+        {
+          "label": "Komplettpaket",
+          "value": "komplettpaket"
+        }
+      ]
+    },
+    {
+      "label": "Digital Signage enthalten",
+      "type": "checkbox",
+      "id": "Field_UT15_ro_digitalSignage",
+      "key": "digitalSignage",
+      "disabled": true
+    },
+    {
+      "label": "Vernetzte Lichtsteuerung enthalten",
+      "type": "checkbox",
+      "id": "Field_UT15_ro_lichtsteuerung",
+      "key": "lichtsteuerung",
+      "disabled": true
+    },
+    {
+      "label": "Audiosystem enthalten",
+      "type": "checkbox",
+      "id": "Field_UT15_ro_audioSystem",
+      "key": "audioSystem",
+      "disabled": true
+    },
+    {
+      "label": "Lead-Terminal enthalten",
+      "type": "checkbox",
+      "id": "Field_UT15_ro_leadTerminal",
+      "key": "leadTerminal",
+      "disabled": true
+    },
+    {
+      "label": "Eingesetzte Software- / Firmware-Version",
+      "type": "textfield",
+      "id": "Field_UT15_ro_softwareVersion",
+      "key": "softwareVersion",
+      "readonly": true
+    },
+    {
+      "label": "Hinweise zum Medien- und Stromkonzept",
+      "type": "textarea",
+      "id": "Field_UT15_ro_detailkonzeptNotizen",
+      "key": "detailkonzeptNotizen",
+      "readonly": true
+    },
+    {
+      "label": "Sonderanforderungen / Kundenhinweise",
+      "type": "textarea",
+      "id": "Field_UT15_ro_sonderanforderungen",
+      "key": "sonderanforderungen",
+      "readonly": true
+    },
+    {
+      "text": "### Netzwerk- & Szenenkonfiguration",
+      "type": "text",
+      "id": "Field_UT15_Sec_Eingabe"
+    },
+    {
+      "label": "Netzwerk- und Szenenprofil",
+      "type": "textfield",
+      "id": "Field_UT15_netzwerkProfil",
+      "key": "netzwerkProfil",
+      "description": "z. B. VLAN-Stand-10 / Szene Messe-Tag & Präsentation",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut15_vernetzen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

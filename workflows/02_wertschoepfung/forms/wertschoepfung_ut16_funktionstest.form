@@ -1,0 +1,106 @@
+{
+  "components": [
+    {
+      "text": "# Integrierten Funktionstest durchführen\nPrüfen Sie das Zusammenspiel aller vernetzten Komponenten im Dauer- und Schnittstellentest. Setzen Sie den Haken nur bei vollständig bestandenem Test und erfassen Sie das Datum der Versandbereitschaft; dokumentieren Sie andernfalls die aufgetretenen Fehler.",
+      "type": "text",
+      "id": "Field_UT16_Header"
+    },
+    {
+      "text": "### Testaufbau- und Konfigurationsdaten",
+      "type": "text",
+      "id": "Field_UT16_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT16_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Field_UT16_ro_kundenname",
+      "key": "kundenname",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "id": "Field_UT16_ro_messename",
+      "key": "messename",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Field_UT16_ro_standnummer",
+      "key": "standnummer",
+      "readonly": true
+    },
+    {
+      "label": "Seriennummern der verbauten Komponenten",
+      "type": "textarea",
+      "id": "Field_UT16_ro_seriennummernListe",
+      "key": "seriennummernListe",
+      "readonly": true
+    },
+    {
+      "label": "Eingesetzte Software- / Firmware-Version",
+      "type": "textfield",
+      "id": "Field_UT16_ro_softwareVersion",
+      "key": "softwareVersion",
+      "readonly": true
+    },
+    {
+      "label": "Netzwerk- und Szenenprofil",
+      "type": "textfield",
+      "id": "Field_UT16_ro_netzwerkProfil",
+      "key": "netzwerkProfil",
+      "readonly": true
+    },
+    {
+      "label": "Letzte Korrekturmaßnahme (bei Wiederholungstest)",
+      "type": "textarea",
+      "id": "Field_UT16_ro_korrekturMassnahme",
+      "key": "korrekturMassnahme",
+      "readonly": true
+    },
+    {
+      "text": "### Prüfergebnis",
+      "type": "text",
+      "id": "Field_UT16_Sec_Eingabe"
+    },
+    {
+      "label": "Funktionstest bestanden",
+      "type": "checkbox",
+      "id": "Field_UT16_funktionstestBestanden",
+      "key": "funktionstestBestanden",
+      "description": "Ohne Haken wechselt der Prozess zur Fehlerbehebung.",
+      "defaultValue": false
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Versandbereit am (bei bestandenem Test)",
+      "type": "datetime",
+      "id": "Field_UT16_versandbereitAm",
+      "key": "versandbereitAm"
+    },
+    {
+      "label": "Fehlerbeschreibung (falls nicht bestanden)",
+      "type": "textarea",
+      "id": "Field_UT16_fehlerbeschreibung",
+      "key": "fehlerbeschreibung",
+      "description": "Bei nicht bestandenem Test bitte Fehlerursache bzw. betroffene Komponente dokumentieren."
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut16_funktionstest",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

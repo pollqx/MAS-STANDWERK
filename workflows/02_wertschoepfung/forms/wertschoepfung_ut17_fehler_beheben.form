@@ -1,0 +1,79 @@
+{
+  "components": [
+    {
+      "text": "# Konfigurationsfehler beheben\nBeheben Sie die beim Funktionstest festgestellten Hardware-, Netzwerk- oder Softwarefehler am Testaufbau und dokumentieren Sie die durchgeführte Korrekturmaßnahme für den anschließenden Wiederholungstest.",
+      "type": "text",
+      "id": "Field_UT17_Header"
+    },
+    {
+      "text": "### Testaufbau & Fehlerprotokoll",
+      "type": "text",
+      "id": "Field_UT17_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT17_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Field_UT17_ro_standnummer",
+      "key": "standnummer",
+      "readonly": true
+    },
+    {
+      "label": "Seriennummern der verbauten Komponenten",
+      "type": "textarea",
+      "id": "Field_UT17_ro_seriennummernListe",
+      "key": "seriennummernListe",
+      "readonly": true
+    },
+    {
+      "label": "Eingesetzte Software- / Firmware-Version",
+      "type": "textfield",
+      "id": "Field_UT17_ro_softwareVersion",
+      "key": "softwareVersion",
+      "readonly": true
+    },
+    {
+      "label": "Netzwerk- und Szenenprofil",
+      "type": "textfield",
+      "id": "Field_UT17_ro_netzwerkProfil",
+      "key": "netzwerkProfil",
+      "readonly": true
+    },
+    {
+      "label": "Festgestellte Fehler aus Funktionstest",
+      "type": "textarea",
+      "id": "Field_UT17_ro_fehlerbeschreibung",
+      "key": "fehlerbeschreibung",
+      "readonly": true
+    },
+    {
+      "text": "### Dokumentation der Fehlerbehebung",
+      "type": "text",
+      "id": "Field_UT17_Sec_Eingabe"
+    },
+    {
+      "label": "Durchgeführte Korrekturmaßnahme",
+      "type": "textarea",
+      "id": "Field_UT17_korrekturMassnahme",
+      "key": "korrekturMassnahme",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut17_fehler_beheben",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

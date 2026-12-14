@@ -13,55 +13,26 @@
                   modeler:executionPlatform="Camunda Platform"
                   modeler:executionPlatformVersion="7.23.0">
   <bpmn:process id="Process_MedientechnikVorbereiten" name="Medientechnik vorkonfigurieren und testen" isExecutable="true" camunda:versionTag="1.0.0" camunda:historyTimeToLive="180">
-    <bpmn:documentation>Subprozess des Wertschöpfungsprozesses. Wird über die Call Activity „Medientechnik vorkonfigurieren und testen“ aufgerufen. Eingang: auftragsnummer, kundenname, messename, standnummer, hauptkomponente, digitalSignage, lichtsteuerung, audioSystem, leadTerminal, sonderanforderungen. Ausgang: pruefprotokollId, seriennummernListe, versandbereitAm.</bpmn:documentation>
+    <bpmn:documentation>Subprozess des Wertschöpfungsprozesses. Wird über die Call Activity „Medientechnik vorkonfigurieren und testen“ aufgerufen. Eingang: auftragsnummer, kundenname, messename, standnummer, stuecklisteReferenz, detailkonzeptNotizen, lagerplatzProjekt, hauptkomponente, digitalSignage, lichtsteuerung, audioSystem, leadTerminal, sonderanforderungen. Ausgang: pruefprotokollId, seriennummernListe, softwareVersion, netzwerkProfil, versandbereitAm.</bpmn:documentation>
 
     <bpmn:startEvent id="StartEvent_SubStart" name="Vorinstallation gestartet">
       <bpmn:outgoing>Flow_Sub01</bpmn:outgoing>
     </bpmn:startEvent>
 
-    <bpmn:userTask id="Task_HardwareKommissionieren" name="Hardware kommissionieren und Testaufbau errichten" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_HardwareKommissionieren" name="Hardware kommissionieren und Testaufbau errichten" camunda:formRef="wertschoepfung_ut13_kommissionieren" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Kommissionieren Sie alle für die Auftragsnummer reservierten Medientechnik-Komponenten gemäß Stückliste, errichten Sie den Testaufbau in der Werkstatt und erfassen Sie die Seriennummern.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="seriennummernListe" label="Seriennummern der verbauten Komponenten" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="testaufbauBereit" label="Testaufbau vollständig errichtet" type="boolean" defaultValue="true" />
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_Sub01</bpmn:incoming>
       <bpmn:outgoing>Flow_Sub02</bpmn:outgoing>
     </bpmn:userTask>
 
-    <bpmn:userTask id="Task_MedienAufspielen" name="Medieninhalte und Software auf Komponenten aufspielen" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_MedienAufspielen" name="Medieninhalte und Software auf Komponenten aufspielen" camunda:formRef="wertschoepfung_ut14_medien_aufspielen" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Spielen Sie die freigegebenen Kundeninhalte (Grafiken, Videos, Lead-Terminal-Formulare) sowie aktuelle Firmware und Steuerungssoftware auf alle beauftragten Komponenten auf.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="softwareVersion" label="Eingesetzte Software- / Firmware-Version" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="medienAufgespielt" label="Freigegebene Kundeninhalte aufgespielt" type="boolean" defaultValue="true" />
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_Sub02</bpmn:incoming>
       <bpmn:outgoing>Flow_Sub03</bpmn:outgoing>
     </bpmn:userTask>
 
-    <bpmn:userTask id="Task_KomponentenVernetzen" name="Komponenten vernetzen und Licht-/Audioszenen konfigurieren" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_KomponentenVernetzen" name="Komponenten vernetzen und Licht-/Audioszenen konfigurieren" camunda:formRef="wertschoepfung_ut15_vernetzen" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Vernetzen Sie Digital Signage, Lichtsteuerung, Audiosystem und Lead-Terminals über das zentrale Standnetzwerk und richten Sie die abgestimmten Licht- und Audioszenen ein.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="netzwerkProfil" label="Netzwerk- und Szenenprofil" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_Sub03</bpmn:incoming>
       <bpmn:outgoing>Flow_Sub04</bpmn:outgoing>
     </bpmn:userTask>
@@ -72,15 +43,8 @@
       <bpmn:outgoing>Flow_Sub05</bpmn:outgoing>
     </bpmn:exclusiveGateway>
 
-    <bpmn:userTask id="Task_Funktionstest" name="Integrierten Funktionstest durchführen" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_Funktionstest" name="Integrierten Funktionstest durchführen" camunda:formRef="wertschoepfung_ut16_funktionstest" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Prüfen Sie das Zusammenspiel aller vernetzten Komponenten im Dauer- und Schnittstellentest. Dokumentieren Sie, ob der Funktionstest bestanden wurde, und erfassen Sie bei Erfolg das Datum der Versandbereitschaft.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="funktionstestBestanden" label="Funktionstest bestanden" type="boolean" defaultValue="false" />
-          <camunda:formField id="fehlerbeschreibung" label="Fehlerbeschreibung (falls nicht bestanden)" type="string" />
-          <camunda:formField id="versandbereitAm" label="Versandbereit am" type="date" />
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_Sub05</bpmn:incoming>
       <bpmn:outgoing>Flow_Sub06</bpmn:outgoing>
     </bpmn:userTask>
@@ -91,17 +55,8 @@
       <bpmn:outgoing>Flow_TestNein</bpmn:outgoing>
     </bpmn:exclusiveGateway>
 
-    <bpmn:userTask id="Task_FehlerBeheben" name="Konfigurationsfehler beheben" camunda:candidateGroups="technik">
+    <bpmn:userTask id="Task_FehlerBeheben" name="Konfigurationsfehler beheben" camunda:formRef="wertschoepfung_ut17_fehler_beheben" camunda:formRefBinding="deployment" camunda:candidateGroups="technik">
       <bpmn:documentation>Beheben Sie die im Funktionstest aufgetretenen Hardware-, Netzwerk- oder Konfigurationsfehler und dokumentieren Sie die Korrekturmaßnahme für den Wiederholungstest.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="korrekturMassnahme" label="Durchgeführte Korrekturmaßnahme" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_TestNein</bpmn:incoming>
       <bpmn:outgoing>Flow_FehlerBehoben</bpmn:outgoing>
     </bpmn:userTask>

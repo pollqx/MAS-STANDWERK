@@ -1,7 +1,7 @@
 {
   "components": [
     {
-      "text": "# Wertschöpfung starten – Messestand umsetzen\nErfassen Sie die bestätigten Auftrags- und Standdaten aus dem Auftragsprozess, um die Umsetzung des Messestands zu starten.",
+      "text": "# Wertschöpfung starten – Messestand umsetzen\nMit diesem Formular starten Sie die Umsetzung eines bestätigten Messestand-Auftrags. Erforderlich sind die Auftrags- und Messedaten (Auftragsnummer im Format AT-JJJJ-NNNNN), die beauftragten Medientechnik-Komponenten sowie die Kontaktdaten des Kundenansprechpartners.",
       "type": "text",
       "id": "Field_Start_Header"
     },
