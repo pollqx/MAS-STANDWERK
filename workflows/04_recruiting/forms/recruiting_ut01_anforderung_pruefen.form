@@ -1,0 +1,116 @@
+{
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.31.0"
+  },
+  "schemaVersion": 16,
+  "id": "recruiting_ut01_anforderung_pruefen",
+  "type": "default",
+  "components": [
+    {
+      "type": "text",
+      "text": "# Anforderung prüfen\n\n**Aufgabenbeschreibung:** Prüfen Sie die eingegangene Personalanforderung der Abteilungsleitung auf Vollständigkeit und Budgetdeckung. Bei Ablehnung geben Sie bitte eine nachvollziehbare Begründung an.",
+      "id": "Text_1"
+    },
+    {
+      "type": "textfield",
+      "key": "stellenbezeichnung",
+      "label": "Stelle",
+      "id": "Info_stellenbezeichnung_2",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "bereich",
+      "label": "Bereich",
+      "id": "Info_bereich_3",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "anstellungsart",
+      "label": "Anstellungsart",
+      "id": "Info_anstellungsart_4",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "einsatzBeginn",
+      "label": "Einsatz ab",
+      "id": "Info_einsatzBeginn_5",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "einsatzEnde",
+      "label": "Einsatz bis",
+      "id": "Info_einsatzEnde_6",
+      "disabled": true,
+      "conditional": {
+        "hide": "=einsatzEnde = null or einsatzEnde = \"\""
+      }
+    },
+    {
+      "type": "textfield",
+      "key": "antragsteller",
+      "label": "Abteilungsleitung",
+      "id": "Info_antragsteller_7",
+      "disabled": true
+    },
+    {
+      "type": "textarea",
+      "key": "begruendung",
+      "label": "Begründung der Abteilungsleitung",
+      "id": "Info_begruendung_8",
+      "disabled": true
+    },
+    {
+      "type": "textarea",
+      "key": "qualifikationen",
+      "label": "Erforderliche Qualifikationen",
+      "id": "Info_qualifikationen_9",
+      "disabled": true
+    },
+    {
+      "type": "separator",
+      "id": "Separator_10"
+    },
+    {
+      "type": "checkbox",
+      "key": "genehmigt",
+      "label": "Personalanforderung genehmigt",
+      "id": "Field_genehmigt_11",
+      "defaultValue": false
+    },
+    {
+      "type": "textfield",
+      "key": "kostenstelle",
+      "label": "Kostenstelle / Budgetreferenz",
+      "id": "Field_kostenstelle_12",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 100,
+        "validationType": "custom",
+        "pattern": "^[A-Za-z0-9-]+$"
+      },
+      "description": "Buchstaben, Ziffern und Bindestrich, z. B. KST-420-MEDIENTECHNIK-2027"
+    },
+    {
+      "type": "textarea",
+      "key": "pruefkommentar",
+      "label": "Prüfnotiz / Begründung der Ablehnung",
+      "id": "Field_pruefkommentar_13",
+      "validate": {
+        "required": true,
+        "maxLength": 1000
+      },
+      "description": "max. 1000 Zeichen",
+      "conditional": {
+        "hide": "=genehmigt = true"
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.31.0"
+  },
+  "schemaVersion": 16,
+  "id": "recruiting_ut07_bewerber_einladen",
+  "type": "default",
+  "components": [
+    {
+      "type": "text",
+      "text": "# Bewerber einladen\n\n**Aufgabenbeschreibung:** Laden Sie den Bewerber zu einem Vorstellungsgespräch ein. Termin und Gesprächsform werden dem Bewerber per E-Mail mitgeteilt.",
+      "id": "Text_1"
+    },
+    {
+      "type": "textfield",
+      "key": "bewerbungId",
+      "label": "Bewerbung",
+      "id": "Info_bewerbungId_2",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "bewerberName",
+      "label": "Bewerber/in",
+      "id": "Info_bewerberName_3",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "stellenbezeichnung",
+      "label": "Stelle",
+      "id": "Info_stellenbezeichnung_4",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "bereich",
+      "label": "Bereich",
+      "id": "Info_bereich_5",
+      "disabled": true
+    },
+    {
+      "type": "separator",
+      "id": "Separator_6"
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Gesprächstermin",
+      "key": "gespraechstermin",
+      "id": "Field_gespraechstermin_7",
+      "validate": {
+        "required": true
+      },
+      "disallowPassedDates": true
+    },
+    {
+      "type": "textfield",
+      "key": "uhrzeit",
+      "label": "Uhrzeit (HH:MM)",
+      "id": "Field_uhrzeit_8",
+      "validate": {
+        "required": true,
+        "maxLength": 5,
+        "validationType": "custom",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+      },
+      "description": "z. B. 10:00"
+    },
+    {
+      "type": "select",
+      "key": "gespraechsform",
+      "label": "Gesprächsform",
+      "id": "Field_gespraechsform_9",
+      "values": [
+        {
+          "label": "vor Ort",
+          "value": "vor Ort"
+        },
+        {
+          "label": "Video",
+          "value": "Video"
+        },
+        {
+          "label": "Telefon",
+          "value": "Telefon"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "type": "textfield",
+      "key": "gespraechspartner",
+      "label": "Gesprächspartner",
+      "id": "Field_gespraechspartner_10",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 100,
+        "validationType": "custom",
+        "pattern": "^[A-Za-zÄÖÜäöüßÀ-ÿ][A-Za-zÄÖÜäöüßÀ-ÿ .'-]*$"
+      },
+      "description": "Nur Buchstaben, Leerzeichen und Bindestrich"
+    }
+  ]
+}

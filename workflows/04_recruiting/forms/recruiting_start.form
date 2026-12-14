@@ -1,0 +1,169 @@
+{
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.31.0"
+  },
+  "schemaVersion": 16,
+  "id": "recruiting_start",
+  "type": "default",
+  "components": [
+    {
+      "type": "text",
+      "text": "# Personalanforderung stellen\n\n**Aufgabenbeschreibung:** Erfassen Sie als Abteilungsleitung den Personalbedarf Ihrer Abteilung. Die Personalabteilung prüft die Anforderung anschließend auf Vollständigkeit und Budgetdeckung.",
+      "id": "Text_1"
+    },
+    {
+      "type": "separator",
+      "id": "Separator_2"
+    },
+    {
+      "type": "textfield",
+      "key": "stellenbezeichnung",
+      "label": "Stelle",
+      "id": "Field_stellenbezeichnung_3",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    {
+      "type": "select",
+      "key": "bereich",
+      "label": "Bereich",
+      "id": "Field_bereich_4",
+      "values": [
+        {
+          "label": "Projektmanagement",
+          "value": "Projektmanagement"
+        },
+        {
+          "label": "Medientechnik",
+          "value": "Medientechnik"
+        },
+        {
+          "label": "Standbau",
+          "value": "Standbau"
+        },
+        {
+          "label": "Vertrieb",
+          "value": "Vertrieb"
+        },
+        {
+          "label": "Verwaltung",
+          "value": "Verwaltung"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Einsatz ab",
+      "key": "einsatzBeginn",
+      "id": "Field_einsatzBeginn_5",
+      "validate": {
+        "required": true
+      },
+      "disallowPassedDates": true
+    },
+    {
+      "type": "select",
+      "key": "anstellungsart",
+      "label": "Anstellungsart",
+      "id": "Field_anstellungsart_6",
+      "values": [
+        {
+          "label": "Festanstellung",
+          "value": "Festanstellung"
+        },
+        {
+          "label": "befristet",
+          "value": "befristet"
+        },
+        {
+          "label": "Freelancer",
+          "value": "Freelancer"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Einsatz bis (nur bei befristet / Freelancer)",
+      "key": "einsatzEnde",
+      "id": "Field_einsatzEnde_7",
+      "validate": {},
+      "disallowPassedDates": true,
+      "conditional": {
+        "hide": "=anstellungsart = null or anstellungsart = \"Festanstellung\""
+      }
+    },
+    {
+      "type": "text",
+      "text": "**Achtung:** „Einsatz bis“ muss nach „Einsatz ab“ liegen.",
+      "id": "Text_8",
+      "conditional": {
+        "hide": "=not(einsatzEnde != null and einsatzEnde != \"\" and einsatzBeginn != null and einsatzBeginn != \"\" and einsatzEnde <= einsatzBeginn)"
+      }
+    },
+    {
+      "type": "textarea",
+      "key": "qualifikationen",
+      "label": "Erforderliche Qualifikationen",
+      "id": "Field_qualifikationen_9",
+      "validate": {
+        "required": true,
+        "minLength": 20,
+        "maxLength": 1000
+      },
+      "description": "20–1000 Zeichen"
+    },
+    {
+      "type": "textarea",
+      "key": "begruendung",
+      "label": "Begründung",
+      "id": "Field_begruendung_10",
+      "validate": {
+        "required": true,
+        "minLength": 20,
+        "maxLength": 1000
+      },
+      "description": "20–1000 Zeichen"
+    },
+    {
+      "type": "textfield",
+      "key": "antragsteller",
+      "label": "Abteilungsleitung (Name)",
+      "id": "Field_antragsteller_11",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 100,
+        "validationType": "custom",
+        "pattern": "^[A-Za-zÄÖÜäöüßÀ-ÿ][A-Za-zÄÖÜäöüßÀ-ÿ .'-]*$"
+      },
+      "description": "Nur Buchstaben, Leerzeichen und Bindestrich"
+    },
+    {
+      "type": "textfield",
+      "key": "email",
+      "label": "E-Mail",
+      "id": "Field_email_12",
+      "validate": {
+        "required": true,
+        "maxLength": 100,
+        "validationType": "custom",
+        "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+      },
+      "description": "z. B. max.mustermann@standwerk.de"
+    }
+  ]
+}

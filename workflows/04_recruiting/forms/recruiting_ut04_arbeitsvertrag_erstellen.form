@@ -1,0 +1,115 @@
+{
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.31.0"
+  },
+  "schemaVersion": 16,
+  "id": "recruiting_ut04_arbeitsvertrag_erstellen",
+  "type": "default",
+  "components": [
+    {
+      "type": "text",
+      "text": "# Arbeitsvertrag erstellen\n\n**Aufgabenbeschreibung:** Erstellen Sie den Arbeitsvertrag für den ausgewählten Bewerber und senden Sie ihn mit einer Antwortfrist zu. Läuft die Frist ab, wird der nächste geeignete Bewerber berücksichtigt.",
+      "id": "Text_1"
+    },
+    {
+      "type": "textfield",
+      "key": "ausgewaehlterBewerber",
+      "label": "Bewerber/in",
+      "id": "Info_ausgewaehlterBewerber_2",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "stellenbezeichnung",
+      "label": "Stelle",
+      "id": "Info_stellenbezeichnung_3",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "anstellungsart",
+      "label": "Anstellungsart",
+      "id": "Info_anstellungsart_4",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "einsatzBeginn",
+      "label": "Einsatz ab",
+      "id": "Info_einsatzBeginn_5",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "einsatzEnde",
+      "label": "Einsatz bis",
+      "id": "Info_einsatzEnde_6",
+      "disabled": true,
+      "conditional": {
+        "hide": "=einsatzEnde = null or einsatzEnde = \"\""
+      }
+    },
+    {
+      "type": "separator",
+      "id": "Separator_7"
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Eintrittsdatum",
+      "key": "eintrittsdatum",
+      "id": "Field_eintrittsdatum_8",
+      "validate": {
+        "required": true
+      },
+      "disallowPassedDates": true
+    },
+    {
+      "type": "number",
+      "key": "gehalt",
+      "label": "Bruttogehalt pro Monat (EUR)",
+      "id": "Field_gehalt_9",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 1
+      }
+    },
+    {
+      "type": "number",
+      "key": "wochenstunden",
+      "label": "Wochenstunden",
+      "id": "Field_wochenstunden_10",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 1,
+        "max": 48
+      }
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Antwort bis",
+      "key": "antwortBis",
+      "id": "Field_antwortBis_11",
+      "validate": {
+        "required": true
+      },
+      "disallowPassedDates": true
+    },
+    {
+      "type": "textarea",
+      "key": "vertragHinweise",
+      "label": "Hinweise zum Vertrag",
+      "id": "Field_vertragHinweise_12",
+      "validate": {
+        "maxLength": 1000
+      },
+      "description": "max. 1000 Zeichen"
+    }
+  ]
+}

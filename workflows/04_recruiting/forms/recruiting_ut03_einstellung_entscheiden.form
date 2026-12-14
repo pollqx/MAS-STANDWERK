@@ -1,0 +1,105 @@
+{
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.31.0"
+  },
+  "schemaVersion": 16,
+  "id": "recruiting_ut03_einstellung_entscheiden",
+  "type": "default",
+  "components": [
+    {
+      "type": "text",
+      "text": "# Über Einstellung entscheiden\n\n**Aufgabenbeschreibung:** Entscheiden Sie gemeinsam anhand der Bewertungen, welcher geeignete Bewerber eingestellt wird. Gibt es keinen geeigneten Bewerber, wird die Abteilungsleitung automatisch informiert.",
+      "id": "Text_1"
+    },
+    {
+      "type": "textfield",
+      "key": "stellenbezeichnung",
+      "label": "Stelle",
+      "id": "Info_stellenbezeichnung_2",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "bereich",
+      "label": "Bereich",
+      "id": "Info_bereich_3",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "einsatzBeginn",
+      "label": "Einsatz ab",
+      "id": "Info_einsatzBeginn_4",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "einsatzEnde",
+      "label": "Einsatz bis",
+      "id": "Info_einsatzEnde_5",
+      "disabled": true,
+      "conditional": {
+        "hide": "=einsatzEnde = null or einsatzEnde = \"\""
+      }
+    },
+    {
+      "type": "textfield",
+      "key": "antragsteller",
+      "label": "Abteilungsleitung",
+      "id": "Info_antragsteller_6",
+      "disabled": true
+    },
+    {
+      "type": "number",
+      "key": "bewertung",
+      "label": "Letzte Bewertung aus „Bewerbung prüfen“ (1–5)",
+      "id": "Info_bewertung_7",
+      "disabled": true,
+      "conditional": {
+        "hide": "=bewertung = null or bewertung = \"\""
+      }
+    },
+    {
+      "type": "separator",
+      "id": "Separator_8"
+    },
+    {
+      "type": "checkbox",
+      "key": "bewerberAusgewaehlt",
+      "label": "Geeigneten Bewerber ausgewählt",
+      "id": "Field_bewerberAusgewaehlt_9",
+      "defaultValue": false
+    },
+    {
+      "type": "textfield",
+      "key": "ausgewaehlterBewerber",
+      "label": "Ausgewählter Bewerber (Name)",
+      "id": "Field_ausgewaehlterBewerber_10",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 100,
+        "validationType": "custom",
+        "pattern": "^[A-Za-zÄÖÜäöüßÀ-ÿ][A-Za-zÄÖÜäöüßÀ-ÿ .'-]*$"
+      },
+      "conditional": {
+        "hide": "=bewerberAusgewaehlt != true"
+      },
+      "description": "Nur Buchstaben, Leerzeichen und Bindestrich"
+    },
+    {
+      "type": "textarea",
+      "key": "begruendungEntscheidung",
+      "label": "Begründung der Entscheidung",
+      "id": "Field_begruendungEntscheidung_11",
+      "validate": {
+        "required": true,
+        "maxLength": 1000
+      },
+      "description": "max. 1000 Zeichen"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.31.0"
+  },
+  "schemaVersion": 16,
+  "id": "recruiting_ut02_stellenanzeige_erstellen",
+  "type": "default",
+  "components": [
+    {
+      "type": "text",
+      "text": "# Stellenanzeige erstellen\n\n**Aufgabenbeschreibung:** Erstellen Sie den Text der Stellenanzeige und legen Sie die Bewerbungsfrist fest. Ein RPA-Bot veröffentlicht die Anzeige anschließend auf LinkedIn.",
+      "id": "Text_1"
+    },
+    {
+      "type": "textfield",
+      "key": "stellenbezeichnung",
+      "label": "Stelle",
+      "id": "Info_stellenbezeichnung_2",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "bereich",
+      "label": "Bereich",
+      "id": "Info_bereich_3",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "einsatzBeginn",
+      "label": "Einsatz ab",
+      "id": "Info_einsatzBeginn_4",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "einsatzEnde",
+      "label": "Einsatz bis",
+      "id": "Info_einsatzEnde_5",
+      "disabled": true,
+      "conditional": {
+        "hide": "=einsatzEnde = null or einsatzEnde = \"\""
+      }
+    },
+    {
+      "type": "textfield",
+      "key": "antragsteller",
+      "label": "Abteilungsleitung",
+      "id": "Info_antragsteller_6",
+      "disabled": true
+    },
+    {
+      "type": "separator",
+      "id": "Separator_7"
+    },
+    {
+      "type": "textfield",
+      "key": "anzeigeTitel",
+      "label": "Titel der Anzeige",
+      "id": "Field_anzeigeTitel_8",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 150
+      }
+    },
+    {
+      "type": "textarea",
+      "key": "anzeigeText",
+      "label": "Anzeigentext",
+      "id": "Field_anzeigeText_9",
+      "validate": {
+        "required": true,
+        "minLength": 20,
+        "maxLength": 3000
+      },
+      "description": "20–3000 Zeichen"
+    },
+    {
+      "type": "textfield",
+      "key": "arbeitsort",
+      "label": "Arbeitsort",
+      "id": "Field_arbeitsort_10",
+      "validate": {
+        "required": true,
+        "minLength": 1,
+        "maxLength": 100,
+        "validationType": "custom",
+        "pattern": "^[A-Za-zÄÖÜäöüßÀ-ÿ][A-Za-zÄÖÜäöüßÀ-ÿ .'-]*$"
+      },
+      "description": "Nur Buchstaben, Leerzeichen und Bindestrich, z. B. Berlin"
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Bewerbungsfrist",
+      "key": "bewerbungsfrist",
+      "id": "Field_bewerbungsfrist_11",
+      "validate": {
+        "required": true
+      },
+      "disallowPassedDates": true
+    }
+  ]
+}
