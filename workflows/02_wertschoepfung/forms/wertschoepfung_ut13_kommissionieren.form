@@ -1,0 +1,151 @@
+{
+  "components": [
+    {
+      "text": "# Hardware kommissionieren und Testaufbau errichten\nKommissionieren Sie alle reservierten Medientechnik-Komponenten anhand der Stückliste aus dem angegebenen Lagerplatz, errichten Sie den Testaufbau in der Werkstatt und erfassen Sie die Seriennummern.",
+      "type": "text",
+      "id": "Field_UT13_Header"
+    },
+    {
+      "text": "### Auftrags-, Lager- und Komponentenübersicht",
+      "type": "text",
+      "id": "Field_UT13_Sec_Kontext"
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "id": "Field_UT13_ro_auftragsnummer",
+      "key": "auftragsnummer",
+      "readonly": true
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Field_UT13_ro_kundenname",
+      "key": "kundenname",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "id": "Field_UT13_ro_messename",
+      "key": "messename",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Field_UT13_ro_standnummer",
+      "key": "standnummer",
+      "readonly": true
+    },
+    {
+      "label": "Stücklisten-Referenz / Plan-ID",
+      "type": "textfield",
+      "id": "Field_UT13_ro_stuecklisteReferenz",
+      "key": "stuecklisteReferenz",
+      "readonly": true
+    },
+    {
+      "label": "Bereitstellungs- / Lagerplatz",
+      "type": "textfield",
+      "id": "Field_UT13_ro_lagerplatzProjekt",
+      "key": "lagerplatzProjekt",
+      "readonly": true
+    },
+    {
+      "label": "Schwerpunkt Medientechnik",
+      "type": "select",
+      "id": "Field_UT13_ro_hauptkomponente",
+      "key": "hauptkomponente",
+      "disabled": true,
+      "values": [
+        {
+          "label": "Digital Signage",
+          "value": "digital_signage"
+        },
+        {
+          "label": "Licht",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal",
+          "value": "lead_terminal"
+        },
+        {
+          "label": "Komplettpaket",
+          "value": "komplettpaket"
+        }
+      ]
+    },
+    {
+      "label": "Digital Signage enthalten",
+      "type": "checkbox",
+      "id": "Field_UT13_ro_digitalSignage",
+      "key": "digitalSignage",
+      "disabled": true
+    },
+    {
+      "label": "Vernetzte Lichtsteuerung enthalten",
+      "type": "checkbox",
+      "id": "Field_UT13_ro_lichtsteuerung",
+      "key": "lichtsteuerung",
+      "disabled": true
+    },
+    {
+      "label": "Audiosystem enthalten",
+      "type": "checkbox",
+      "id": "Field_UT13_ro_audioSystem",
+      "key": "audioSystem",
+      "disabled": true
+    },
+    {
+      "label": "Lead-Terminal enthalten",
+      "type": "checkbox",
+      "id": "Field_UT13_ro_leadTerminal",
+      "key": "leadTerminal",
+      "disabled": true
+    },
+    {
+      "label": "Sonderanforderungen / Kundenhinweise",
+      "type": "textarea",
+      "id": "Field_UT13_ro_sonderanforderungen",
+      "key": "sonderanforderungen",
+      "readonly": true
+    },
+    {
+      "text": "### Kommissionierung & Testaufbau",
+      "type": "text",
+      "id": "Field_UT13_Sec_Eingabe"
+    },
+    {
+      "label": "Seriennummern der verbauten Komponenten",
+      "type": "textarea",
+      "id": "Field_UT13_seriennummernListe",
+      "key": "seriennummernListe",
+      "description": "z. B. DS-4K-8821, DMX-CTRL-104, AUD-DSP-332",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Testaufbau vollständig errichtet",
+      "type": "checkbox",
+      "id": "Field_UT13_testaufbauBereit",
+      "key": "testaufbauBereit",
+      "defaultValue": true
+    }
+  ],
+  "type": "default",
+  "id": "wertschoepfung_ut13_kommissionieren",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

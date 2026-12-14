@@ -129,12 +129,16 @@
     </bpmn:userTask>
 
     <bpmn:callActivity id="CallActivity_MedientechnikVorbereiten" name="Medientechnik vorkonfigurieren und testen" calledElement="Process_MedientechnikVorbereiten">
-      <bpmn:documentation>Ruft den Subprozess „Medientechnik vorkonfigurieren und testen“ (Process_MedientechnikVorbereiten) auf und übergibt die Projektdaten sowie ausgewählten Komponenten.</bpmn:documentation>
+      <bpmn:documentation>Ruft den Subprozess „Medientechnik vorkonfigurieren und testen“ (Process_MedientechnikVorbereiten) auf und übergibt die Auftrags-, Stücklisten-, Lager- und Komponentendaten.</bpmn:documentation>
       <bpmn:extensionElements>
+        <camunda:in businessKey="#{execution.processBusinessKey}" />
         <camunda:in source="auftragsnummer" target="auftragsnummer" />
         <camunda:in source="kundenname" target="kundenname" />
         <camunda:in source="messename" target="messename" />
         <camunda:in source="standnummer" target="standnummer" />
+        <camunda:in source="stuecklisteReferenz" target="stuecklisteReferenz" />
+        <camunda:in source="detailkonzeptNotizen" target="detailkonzeptNotizen" />
+        <camunda:in source="lagerplatzProjekt" target="lagerplatzProjekt" />
         <camunda:in source="hauptkomponente" target="hauptkomponente" />
         <camunda:in source="digitalSignage" target="digitalSignage" />
         <camunda:in source="lichtsteuerung" target="lichtsteuerung" />
@@ -143,6 +147,8 @@
         <camunda:in source="sonderanforderungen" target="sonderanforderungen" />
         <camunda:out source="pruefprotokollId" target="pruefprotokollId" />
         <camunda:out source="seriennummernListe" target="seriennummernListe" />
+        <camunda:out source="softwareVersion" target="softwareVersion" />
+        <camunda:out source="netzwerkProfil" target="netzwerkProfil" />
         <camunda:out source="versandbereitAm" target="versandbereitAm" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_07</bpmn:incoming>
