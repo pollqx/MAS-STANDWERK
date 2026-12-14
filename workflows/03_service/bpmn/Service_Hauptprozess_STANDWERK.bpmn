@@ -3,7 +3,7 @@
   <bpmn:collaboration id="Collaboration_Service">
     <bpmn:participant id="Participant_STANDWERK" name="STANDWERK – Servicemeldung bearbeiten" processRef="Process_Service" />
   </bpmn:collaboration>
-  <bpmn:process id="Process_Service" name="Servicemeldung bearbeiten" isExecutable="true" camunda:versionTag="1.1" camunda:historyTimeToLive="180">
+  <bpmn:process id="Process_Service" name="Servicemeldung bearbeiten" isExecutable="true" camunda:versionTag="1.0.0" camunda:historyTimeToLive="180">
     <bpmn:laneSet id="LaneSet_Service">
       <bpmn:lane id="Lane_ServiceDesk" name="Service-Desk">
         <bpmn:flowNodeRef>Task_MeldungPruefen</bpmn:flowNodeRef>
@@ -26,99 +26,8 @@
         <bpmn:flowNodeRef>Gateway_ReklamationJoin</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:userTask id="Task_MeldungPruefen" name="Meldung prüfen und priorisieren" camunda:candidateGroups="servicedesk">
+    <bpmn:userTask id="Task_MeldungPruefen" name="Meldung prüfen und priorisieren" camunda:candidateGroups="service_desk" camunda:formRef="service_ut01_meldung_pruefen" camunda:formRefBinding="deployment">
       <bpmn:documentation>Prüfen Sie, ob die Meldung vollständig ist und zum genannten Auftrag passt (Auftragsnummer im Format AT-JJJJ-NNNNN). Legen Sie anschließend die Priorität fest: „Hoch“, wenn die Messe läuft und der Standbetrieb eingeschränkt ist, „Mittel“ bei Einschränkungen ohne Auswirkung auf den laufenden Standbetrieb, sonst „Niedrig“.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="messename" label="Messe" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="meldungsart" label="Art der Meldung" type="enum">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-            <camunda:value id="stoerung" name="Technische Störung" />
-            <camunda:value id="reklamation" name="Reklamation" />
-            <camunda:value id="rueckfrage" name="Rückfrage" />
-          </camunda:formField>
-          <camunda:formField id="komponente" label="Betroffene Komponente" type="enum">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-            <camunda:value id="signage" name="Bildschirm / Digital Signage" />
-            <camunda:value id="licht" name="Lichtsteuerung" />
-            <camunda:value id="audio" name="Audio" />
-            <camunda:value id="leadterminal" name="Lead-Terminal / Besuchererfassung" />
-            <camunda:value id="standbau" name="Standbau / Mobiliar" />
-            <camunda:value id="sonstiges" name="Sonstiges" />
-          </camunda:formField>
-          <camunda:formField id="beschreibung" label="Beschreibung des Anliegens" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="festgestelltAm" label="Festgestellt am" type="date">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="messeLaeuft" label="Messe läuft gerade" type="boolean">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="standbetriebEingeschraenkt" label="Standbetrieb eingeschränkt" type="boolean">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="anzahlGeraete" label="Anzahl betroffener Geräte" type="long">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="ansprechpartner" label="Ansprechpartner am Stand" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="telefon" label="Telefon (mobil)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="email" label="E-Mail" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="prioritaet" label="Priorität" type="enum">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-            <camunda:value id="hoch" name="Hoch" />
-            <camunda:value id="mittel" name="Mittel" />
-            <camunda:value id="niedrig" name="Niedrig" />
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_01</bpmn:incoming>
       <bpmn:outgoing>Flow_02</bpmn:outgoing>
     </bpmn:userTask>
@@ -129,73 +38,8 @@
       <bpmn:outgoing>Flow_Rueckfrage</bpmn:outgoing>
       <bpmn:outgoing>Flow_Reklamation</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="Task_RueckfrageBeantworten" name="Rückfrage beantworten" camunda:candidateGroups="kundenmanagement">
+    <bpmn:userTask id="Task_RueckfrageBeantworten" name="Rückfrage beantworten" camunda:candidateGroups="kundenmanagement" camunda:formRef="service_ut02_rueckfrage_beantworten" camunda:formRefBinding="deployment">
       <bpmn:documentation>Beantworten Sie die Rückfrage des Kunden anhand der Auftragsunterlagen. Schreiben Sie nur den Antworttext, Anrede und Grußformel ergänzt das System. Ihre Antwort wird anschließend automatisch per E-Mail an den Kunden verschickt.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="messename" label="Messe" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="komponente" label="Betroffene Komponente" type="enum">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-            <camunda:value id="signage" name="Bildschirm / Digital Signage" />
-            <camunda:value id="licht" name="Lichtsteuerung" />
-            <camunda:value id="audio" name="Audio" />
-            <camunda:value id="leadterminal" name="Lead-Terminal / Besuchererfassung" />
-            <camunda:value id="standbau" name="Standbau / Mobiliar" />
-            <camunda:value id="sonstiges" name="Sonstiges" />
-          </camunda:formField>
-          <camunda:formField id="beschreibung" label="Rückfrage des Kunden" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="prioritaet" label="Priorität" type="enum">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-            <camunda:value id="hoch" name="Hoch" />
-            <camunda:value id="mittel" name="Mittel" />
-            <camunda:value id="niedrig" name="Niedrig" />
-          </camunda:formField>
-          <camunda:formField id="ansprechpartner" label="Ansprechpartner" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="email" label="E-Mail des Kunden" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="antworttext" label="Antwort an den Kunden" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="minlength" config="20" />
-              <camunda:constraint name="maxlength" config="2000" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_Rueckfrage</bpmn:incoming>
       <bpmn:outgoing>Flow_R1</bpmn:outgoing>
     </bpmn:userTask>
@@ -230,79 +74,8 @@ execution.setVariable('mailAntwortText', text);
 Logger.info('E-Mail an ' + empfaenger + ' | ' + betreff + '\n' + text);
 ]]></bpmn:script>
     </bpmn:scriptTask>
-    <bpmn:userTask id="Task_ReklamationBewerten" name="Reklamation bewerten" camunda:candidateGroups="kundenmanagement">
+    <bpmn:userTask id="Task_ReklamationBewerten" name="Reklamation bewerten" camunda:candidateGroups="kundenmanagement" camunda:formRef="service_ut03_reklamation_bewerten" camunda:formRefBinding="deployment">
       <bpmn:documentation>Prüfen Sie die Reklamation anhand von Auftrag und Leistungsprotokoll. Entscheiden Sie, ob sie berechtigt ist. Ist sie berechtigt, legen Sie die Höhe der Gutschrift fest (in der Regel 5 bis 20 Prozent des Auftragswerts, je nach Dauer und Schwere des Mangels) und begründen Sie sie kurz. Ein RPA-Bot trägt die Gutschrift danach in die Buchhaltung ein.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="messename" label="Messe" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="komponente" label="Betroffene Komponente" type="enum">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-            <camunda:value id="signage" name="Bildschirm / Digital Signage" />
-            <camunda:value id="licht" name="Lichtsteuerung" />
-            <camunda:value id="audio" name="Audio" />
-            <camunda:value id="leadterminal" name="Lead-Terminal / Besuchererfassung" />
-            <camunda:value id="standbau" name="Standbau / Mobiliar" />
-            <camunda:value id="sonstiges" name="Sonstiges" />
-          </camunda:formField>
-          <camunda:formField id="beschreibung" label="Reklamation des Kunden" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="festgestelltAm" label="Festgestellt am" type="date">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="anzahlGeraete" label="Anzahl betroffener Geräte" type="long">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="prioritaet" label="Priorität" type="enum">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-            <camunda:value id="hoch" name="Hoch" />
-            <camunda:value id="mittel" name="Mittel" />
-            <camunda:value id="niedrig" name="Niedrig" />
-          </camunda:formField>
-          <camunda:formField id="reklamationBerechtigt" label="Reklamation berechtigt" type="boolean" defaultValue="false">
-          </camunda:formField>
-          <camunda:formField id="gutschriftBetrag" label="Gutschrift (EUR)" type="long" defaultValue="0">
-            <camunda:validation>
-              <camunda:constraint name="min" config="0" />
-              <camunda:constraint name="max" config="10000" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="gutschriftBegruendung" label="Begründung der Gutschrift (nur bei berechtigter Reklamation)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="maxlength" config="500" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_Reklamation</bpmn:incoming>
       <bpmn:outgoing>Flow_K1</bpmn:outgoing>
     </bpmn:userTask>
@@ -317,49 +90,8 @@ Logger.info('E-Mail an ' + empfaenger + ' | ' + betreff + '\n' + text);
       <bpmn:incoming>Flow_KJa</bpmn:incoming>
       <bpmn:outgoing>Flow_K2</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:userTask id="Task_AblehnungBegruenden" name="Ablehnung begründen" camunda:candidateGroups="kundenmanagement">
+    <bpmn:userTask id="Task_AblehnungBegruenden" name="Ablehnung begründen" camunda:candidateGroups="kundenmanagement" camunda:formRef="service_ut04_ablehnung_begruenden" camunda:formRefBinding="deployment">
       <bpmn:documentation>Begründen Sie sachlich, warum die Reklamation nicht berechtigt ist, zum Beispiel mit Verweis auf das Leistungsprotokoll. Die Begründung wird wörtlich in die Abschlussmeldung an den Kunden übernommen.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="auftragsnummer" label="Auftragsnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="messename" label="Messe" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="beschreibung" label="Reklamation des Kunden" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="ansprechpartner" label="Ansprechpartner" type="string">
-            <camunda:validation>
-              <camunda:constraint name="readonly" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="ablehnungsgrund" label="Begründung" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="minlength" config="20" />
-              <camunda:constraint name="maxlength" config="1000" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:incoming>Flow_KNein</bpmn:incoming>
       <bpmn:outgoing>Flow_K3</bpmn:outgoing>
     </bpmn:userTask>
@@ -393,94 +125,8 @@ Logger.info('E-Mail an ' + empfaenger + ' | ' + betreff + '\n' + text);
       <bpmn:incoming>Flow_K3</bpmn:incoming>
       <bpmn:outgoing>Flow_K4</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:startEvent id="StartEvent_Meldung" name="Servicemeldung eingegangen" camunda:initiator="meldenderBenutzer">
+    <bpmn:startEvent id="StartEvent_Meldung" name="Servicemeldung eingegangen" camunda:initiator="meldenderBenutzer" camunda:formRef="service_start" camunda:formRefBinding="deployment">
       <bpmn:documentation>Startformular „Servicemeldung bearbeiten“. Der Ansprechpartner des Ausstellers meldet eine technische Störung, Reklamation oder Rückfrage zu seinem Messestand.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="kundenname" label="Kunde (Firma)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="100" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="auftragsnummer" label="Auftragsnummer (Format AT-JJJJ-NNNNN, z. B. AT-2026-00123)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="minlength" config="13" />
-              <camunda:constraint name="maxlength" config="13" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="messename" label="Messe" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="100" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="standnummer" label="Hallen- und Standnummer" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="20" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="meldungsart" label="Art der Meldung" type="enum">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-            <camunda:value id="stoerung" name="Technische Störung" />
-            <camunda:value id="reklamation" name="Reklamation" />
-            <camunda:value id="rueckfrage" name="Rückfrage" />
-          </camunda:formField>
-          <camunda:formField id="komponente" label="Betroffene Komponente" type="enum">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-            <camunda:value id="signage" name="Bildschirm / Digital Signage" />
-            <camunda:value id="licht" name="Lichtsteuerung" />
-            <camunda:value id="audio" name="Audio" />
-            <camunda:value id="leadterminal" name="Lead-Terminal / Besuchererfassung" />
-            <camunda:value id="standbau" name="Standbau / Mobiliar" />
-            <camunda:value id="sonstiges" name="Sonstiges" />
-          </camunda:formField>
-          <camunda:formField id="beschreibung" label="Beschreibung des Anliegens" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="minlength" config="20" />
-              <camunda:constraint name="maxlength" config="1000" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="festgestelltAm" label="Festgestellt am" type="date">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="messeLaeuft" label="Messe läuft gerade" type="boolean" defaultValue="false" />
-          <camunda:formField id="standbetriebEingeschraenkt" label="Standbetrieb eingeschränkt" type="boolean" defaultValue="false" />
-          <camunda:formField id="anzahlGeraete" label="Anzahl betroffener Geräte" type="long" defaultValue="0">
-            <camunda:validation>
-              <camunda:constraint name="min" config="0" />
-              <camunda:constraint name="max" config="50" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="ansprechpartner" label="Ansprechpartner am Stand" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="100" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="telefon" label="Telefon (mobil)" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="20" />
-            </camunda:validation>
-          </camunda:formField>
-          <camunda:formField id="email" label="E-Mail" type="string">
-            <camunda:validation>
-              <camunda:constraint name="required" />
-              <camunda:constraint name="maxlength" config="100" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
       <bpmn:outgoing>Flow_01</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:sequenceFlow id="Flow_0gk8g9k" sourceRef="CallActivity_StoerungBeheben" targetRef="Gateway_Zusammenfuehrung" />
@@ -519,6 +165,13 @@ function v(name) {
 var KOMPONENTEN = { signage: 'Bildschirm / Digital Signage', licht: 'Lichtsteuerung', audio: 'Audio',
   leadterminal: 'Lead-Terminal / Besuchererfassung', standbau: 'Standbau / Mobiliar', sonstiges: 'Sonstiges' };
 function komponente() { return KOMPONENTEN[v('komponente')] || v('komponente'); }
+// Zahlen aus Camunda Forms koennen als Double ankommen (z. B. 120.0): ganzzahlig ausgeben
+function ganz(name) {
+  var x = execution.getVariable(name);
+  if (x === null || x === undefined || String(x) === '') return '';
+  var d = Number(x);
+  return isNaN(d) ? String(x) : String(Math.round(d));
+}
 
 // ---- E-Mail-Task: Abschlussmeldung je nach Art der Meldung ----
 var art = v('meldungsart');
@@ -527,12 +180,12 @@ if (art === 'stoerung') {
   ergebnis = 'die gemeldete Störung (' + komponente() + ') ist behoben.\n' +
              'Ursache: ' + v('ursache') + '\n' +
              'Maßnahme: ' + v('massnahme') + '\n' +
-             'Dauer der Störung: ' + v('dauerMinuten') + ' Minuten';
+             'Dauer der Störung: ' + ganz('dauerMinuten') + ' Minuten';
 } else if (art === 'rueckfrage') {
   ergebnis = 'Ihre Rückfrage wurde beantwortet. Die Antwort haben Sie in einer separaten E-Mail erhalten.';
 } else if (execution.getVariable('reklamationBerechtigt') === true) {
   ergebnis = 'wir haben Ihre Reklamation geprüft und als berechtigt anerkannt.\n' +
-             'Gutschrift: ' + v('gutschriftBetrag') + ' EUR' +
+             'Gutschrift: ' + ganz('gutschriftBetrag') + ' EUR' +
              (v('gutschriftNummer') ? ' (Gutschrift-Nr. ' + v('gutschriftNummer') + ')' : '') + '\n' +
              'Begründung: ' + v('gutschriftBegruendung');
 } else {
