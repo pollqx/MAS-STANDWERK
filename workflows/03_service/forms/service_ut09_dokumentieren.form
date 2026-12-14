@@ -1,0 +1,163 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "### Behebung dokumentieren\nTragen Sie Ursache, durchgeführte Maßnahme und Dauer der Störung in Minuten ein (von der Meldung bis zur Behebung). Die Angaben gehen **wörtlich** in die Abschlussmeldung an den Kunden – bitte verständlich formulieren.",
+      "id": "Text_service_ut09_dokumentieren_1"
+    },
+    {
+      "type": "text",
+      "text": "#### Falldaten (nur lesen)",
+      "id": "Text_service_ut09_dokumentieren_2"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "key": "kundenname",
+      "id": "Field_service_ut09_dokumentieren_3",
+      "readonly": true
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "key": "auftragsnummer",
+      "id": "Field_service_ut09_dokumentieren_4",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "key": "messename",
+      "id": "Field_service_ut09_dokumentieren_5",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "key": "standnummer",
+      "id": "Field_service_ut09_dokumentieren_6",
+      "readonly": true
+    },
+    {
+      "label": "Betroffene Komponente",
+      "type": "select",
+      "key": "komponente",
+      "id": "Field_service_ut09_dokumentieren_7",
+      "readonly": true,
+      "values": [
+        {
+          "label": "Bildschirm / Digital Signage",
+          "value": "signage"
+        },
+        {
+          "label": "Lichtsteuerung",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal / Besuchererfassung",
+          "value": "leadterminal"
+        },
+        {
+          "label": "Standbau / Mobiliar",
+          "value": "standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ]
+    },
+    {
+      "label": "Priorität",
+      "type": "select",
+      "key": "prioritaet",
+      "id": "Field_service_ut09_dokumentieren_8",
+      "readonly": true,
+      "values": [
+        {
+          "label": "Hoch",
+          "value": "hoch"
+        },
+        {
+          "label": "Mittel",
+          "value": "mittel"
+        },
+        {
+          "label": "Niedrig",
+          "value": "niedrig"
+        }
+      ]
+    },
+    {
+      "label": "Ergebnis der Diagnose",
+      "type": "textarea",
+      "key": "diagnose",
+      "id": "Field_service_ut09_dokumentieren_9",
+      "readonly": true
+    },
+    {
+      "label": "Aus der Ferne behoben",
+      "type": "checkbox",
+      "key": "fernbehebungMoeglich",
+      "id": "Field_service_ut09_dokumentieren_10",
+      "readonly": true
+    },
+    {
+      "label": "Techniker (bei Vor-Ort-Einsatz)",
+      "type": "textfield",
+      "key": "techniker",
+      "id": "Field_service_ut09_dokumentieren_11",
+      "readonly": true
+    },
+    {
+      "type": "text",
+      "text": "#### Ihre Eingabe",
+      "id": "Text_service_ut09_dokumentieren_12"
+    },
+    {
+      "label": "Ursache der Störung",
+      "type": "textarea",
+      "key": "ursache",
+      "id": "Field_service_ut09_dokumentieren_13",
+      "validate": {
+        "required": true,
+        "maxLength": 500
+      }
+    },
+    {
+      "label": "Durchgeführte Maßnahme",
+      "type": "textarea",
+      "key": "massnahme",
+      "id": "Field_service_ut09_dokumentieren_14",
+      "validate": {
+        "required": true,
+        "maxLength": 1000
+      }
+    },
+    {
+      "label": "Dauer der Störung (Minuten)",
+      "type": "number",
+      "key": "dauerMinuten",
+      "id": "Field_service_ut09_dokumentieren_15",
+      "validate": {
+        "required": true,
+        "min": 0,
+        "max": 10080
+      },
+      "decimalDigits": 0
+    }
+  ],
+  "type": "default",
+  "id": "service_ut09_dokumentieren",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

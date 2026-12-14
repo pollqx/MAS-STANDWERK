@@ -1,0 +1,202 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "### Servicemeldung erfassen\nMit diesem Formular melden Sie als Aussteller eine **technische Störung**, eine **Reklamation** oder eine **Rückfrage** zu Ihrem Messestand. Bitte geben Sie Ihre Auftragsnummer (Format AT-JJJJ-NNNNN), Messe und Stand, die Art der Meldung, eine kurze Beschreibung sowie eine erreichbare Kontaktperson an. Felder mit * sind Pflichtfelder.",
+      "id": "Text_service_start_1"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "key": "kundenname",
+      "id": "Field_service_start_2",
+      "validate": {
+        "required": true,
+        "maxLength": 100
+      }
+    },
+    {
+      "label": "Auftragsnummer (Format AT-JJJJ-NNNNN, z. B. AT-2026-00123)",
+      "type": "textfield",
+      "key": "auftragsnummer",
+      "id": "Field_service_start_3",
+      "validate": {
+        "required": true,
+        "minLength": 13,
+        "maxLength": 13,
+        "pattern": "^AT-[0-9]{4}-[0-9]{5}$"
+      }
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "key": "messename",
+      "id": "Field_service_start_4",
+      "validate": {
+        "required": true,
+        "maxLength": 100
+      }
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "key": "standnummer",
+      "id": "Field_service_start_5",
+      "validate": {
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    {
+      "label": "Art der Meldung",
+      "type": "select",
+      "key": "meldungsart",
+      "id": "Field_service_start_6",
+      "validate": {
+        "required": true
+      },
+      "values": [
+        {
+          "label": "Technische Störung",
+          "value": "stoerung"
+        },
+        {
+          "label": "Reklamation",
+          "value": "reklamation"
+        },
+        {
+          "label": "Rückfrage",
+          "value": "rueckfrage"
+        }
+      ]
+    },
+    {
+      "label": "Betroffene Komponente",
+      "type": "select",
+      "key": "komponente",
+      "id": "Field_service_start_7",
+      "validate": {
+        "required": true
+      },
+      "values": [
+        {
+          "label": "Bildschirm / Digital Signage",
+          "value": "signage"
+        },
+        {
+          "label": "Lichtsteuerung",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal / Besuchererfassung",
+          "value": "leadterminal"
+        },
+        {
+          "label": "Standbau / Mobiliar",
+          "value": "standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ]
+    },
+    {
+      "label": "Beschreibung des Anliegens",
+      "type": "textarea",
+      "key": "beschreibung",
+      "id": "Field_service_start_8",
+      "validate": {
+        "required": true,
+        "minLength": 20,
+        "maxLength": 1000
+      }
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Festgestellt am",
+      "type": "datetime",
+      "key": "festgestelltAm",
+      "id": "Field_service_start_9",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Messe läuft gerade",
+      "type": "checkbox",
+      "key": "messeLaeuft",
+      "id": "Field_service_start_10",
+      "defaultValue": false
+    },
+    {
+      "label": "Standbetrieb eingeschränkt",
+      "type": "checkbox",
+      "key": "standbetriebEingeschraenkt",
+      "id": "Field_service_start_11",
+      "defaultValue": false
+    },
+    {
+      "label": "Anzahl betroffener Geräte",
+      "type": "number",
+      "key": "anzahlGeraete",
+      "id": "Field_service_start_12",
+      "validate": {
+        "min": 0,
+        "max": 50
+      },
+      "decimalDigits": 0,
+      "defaultValue": 0
+    },
+    {
+      "type": "text",
+      "text": "#### Kontakt am Stand",
+      "id": "Text_service_start_13"
+    },
+    {
+      "label": "Ansprechpartner am Stand",
+      "type": "textfield",
+      "key": "ansprechpartner",
+      "id": "Field_service_start_14",
+      "validate": {
+        "required": true,
+        "maxLength": 100
+      }
+    },
+    {
+      "label": "Telefon (mobil, z. B. +49 170 1234567)",
+      "type": "textfield",
+      "key": "telefon",
+      "id": "Field_service_start_15",
+      "validate": {
+        "required": true,
+        "maxLength": 20,
+        "pattern": "^\\+?[0-9 ()/-]{6,20}$"
+      }
+    },
+    {
+      "label": "E-Mail",
+      "type": "textfield",
+      "key": "email",
+      "id": "Field_service_start_16",
+      "validate": {
+        "required": true,
+        "maxLength": 100,
+        "validationType": "email"
+      }
+    }
+  ],
+  "type": "default",
+  "id": "service_start",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

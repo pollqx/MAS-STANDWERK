@@ -1,0 +1,191 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "### Meldung prüfen und priorisieren\nPrüfen Sie, ob die Meldung vollständig ist und die Auftragsnummer zum Kunden passt. Legen Sie dann die Priorität fest: **Hoch**, wenn die Messe läuft und der Standbetrieb eingeschränkt ist, **Mittel** bei Einschränkungen ohne Auswirkung auf den laufenden Betrieb, sonst **Niedrig**.",
+      "id": "Text_service_ut01_meldung_pruefen_1"
+    },
+    {
+      "type": "text",
+      "text": "#### Falldaten (nur lesen)",
+      "id": "Text_service_ut01_meldung_pruefen_2"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "key": "kundenname",
+      "id": "Field_service_ut01_meldung_pruefen_3",
+      "readonly": true
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "key": "auftragsnummer",
+      "id": "Field_service_ut01_meldung_pruefen_4",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "key": "messename",
+      "id": "Field_service_ut01_meldung_pruefen_5",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "key": "standnummer",
+      "id": "Field_service_ut01_meldung_pruefen_6",
+      "readonly": true
+    },
+    {
+      "label": "Betroffene Komponente",
+      "type": "select",
+      "key": "komponente",
+      "id": "Field_service_ut01_meldung_pruefen_7",
+      "readonly": true,
+      "values": [
+        {
+          "label": "Bildschirm / Digital Signage",
+          "value": "signage"
+        },
+        {
+          "label": "Lichtsteuerung",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal / Besuchererfassung",
+          "value": "leadterminal"
+        },
+        {
+          "label": "Standbau / Mobiliar",
+          "value": "standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ]
+    },
+    {
+      "label": "Art der Meldung",
+      "type": "select",
+      "key": "meldungsart",
+      "id": "Field_service_ut01_meldung_pruefen_8",
+      "readonly": true,
+      "values": [
+        {
+          "label": "Technische Störung",
+          "value": "stoerung"
+        },
+        {
+          "label": "Reklamation",
+          "value": "reklamation"
+        },
+        {
+          "label": "Rückfrage",
+          "value": "rueckfrage"
+        }
+      ]
+    },
+    {
+      "label": "Beschreibung des Anliegens",
+      "type": "textarea",
+      "key": "beschreibung",
+      "id": "Field_service_ut01_meldung_pruefen_9",
+      "readonly": true
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Festgestellt am",
+      "type": "datetime",
+      "key": "festgestelltAm",
+      "id": "Field_service_ut01_meldung_pruefen_10",
+      "readonly": true
+    },
+    {
+      "label": "Messe läuft gerade",
+      "type": "checkbox",
+      "key": "messeLaeuft",
+      "id": "Field_service_ut01_meldung_pruefen_11",
+      "readonly": true
+    },
+    {
+      "label": "Standbetrieb eingeschränkt",
+      "type": "checkbox",
+      "key": "standbetriebEingeschraenkt",
+      "id": "Field_service_ut01_meldung_pruefen_12",
+      "readonly": true
+    },
+    {
+      "label": "Anzahl betroffener Geräte",
+      "type": "number",
+      "key": "anzahlGeraete",
+      "id": "Field_service_ut01_meldung_pruefen_13",
+      "readonly": true,
+      "decimalDigits": 0
+    },
+    {
+      "label": "Ansprechpartner am Stand",
+      "type": "textfield",
+      "key": "ansprechpartner",
+      "id": "Field_service_ut01_meldung_pruefen_14",
+      "readonly": true
+    },
+    {
+      "label": "Telefon (mobil)",
+      "type": "textfield",
+      "key": "telefon",
+      "id": "Field_service_ut01_meldung_pruefen_15",
+      "readonly": true
+    },
+    {
+      "label": "E-Mail",
+      "type": "textfield",
+      "key": "email",
+      "id": "Field_service_ut01_meldung_pruefen_16",
+      "readonly": true
+    },
+    {
+      "type": "text",
+      "text": "#### Ihre Eingabe",
+      "id": "Text_service_ut01_meldung_pruefen_17"
+    },
+    {
+      "label": "Priorität",
+      "type": "select",
+      "key": "prioritaet",
+      "id": "Field_service_ut01_meldung_pruefen_18",
+      "validate": {
+        "required": true
+      },
+      "values": [
+        {
+          "label": "Hoch",
+          "value": "hoch"
+        },
+        {
+          "label": "Mittel",
+          "value": "mittel"
+        },
+        {
+          "label": "Niedrig",
+          "value": "niedrig"
+        }
+      ]
+    }
+  ],
+  "type": "default",
+  "id": "service_ut01_meldung_pruefen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

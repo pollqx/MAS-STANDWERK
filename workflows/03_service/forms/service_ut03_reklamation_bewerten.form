@@ -1,0 +1,161 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "### Reklamation bewerten\nPrüfen Sie die Reklamation anhand von Auftrag und Leistungsprotokoll und entscheiden Sie, ob sie berechtigt ist. Wenn ja: Haken setzen, Gutschrift festlegen (in der Regel 5–20 % des Auftragswerts) und kurz begründen. Ein RPA-Bot trägt die Gutschrift danach in die Buchhaltung ein.",
+      "id": "Text_service_ut03_reklamation_bewerten_1"
+    },
+    {
+      "type": "text",
+      "text": "#### Falldaten (nur lesen)",
+      "id": "Text_service_ut03_reklamation_bewerten_2"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "key": "kundenname",
+      "id": "Field_service_ut03_reklamation_bewerten_3",
+      "readonly": true
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "key": "auftragsnummer",
+      "id": "Field_service_ut03_reklamation_bewerten_4",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "key": "messename",
+      "id": "Field_service_ut03_reklamation_bewerten_5",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "key": "standnummer",
+      "id": "Field_service_ut03_reklamation_bewerten_6",
+      "readonly": true
+    },
+    {
+      "label": "Betroffene Komponente",
+      "type": "select",
+      "key": "komponente",
+      "id": "Field_service_ut03_reklamation_bewerten_7",
+      "readonly": true,
+      "values": [
+        {
+          "label": "Bildschirm / Digital Signage",
+          "value": "signage"
+        },
+        {
+          "label": "Lichtsteuerung",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal / Besuchererfassung",
+          "value": "leadterminal"
+        },
+        {
+          "label": "Standbau / Mobiliar",
+          "value": "standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ]
+    },
+    {
+      "label": "Priorität",
+      "type": "select",
+      "key": "prioritaet",
+      "id": "Field_service_ut03_reklamation_bewerten_8",
+      "readonly": true,
+      "values": [
+        {
+          "label": "Hoch",
+          "value": "hoch"
+        },
+        {
+          "label": "Mittel",
+          "value": "mittel"
+        },
+        {
+          "label": "Niedrig",
+          "value": "niedrig"
+        }
+      ]
+    },
+    {
+      "label": "Reklamation des Kunden",
+      "type": "textarea",
+      "key": "beschreibung",
+      "id": "Field_service_ut03_reklamation_bewerten_9",
+      "readonly": true
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Festgestellt am",
+      "type": "datetime",
+      "key": "festgestelltAm",
+      "id": "Field_service_ut03_reklamation_bewerten_10",
+      "readonly": true
+    },
+    {
+      "label": "Anzahl betroffener Geräte",
+      "type": "number",
+      "key": "anzahlGeraete",
+      "id": "Field_service_ut03_reklamation_bewerten_11",
+      "readonly": true,
+      "decimalDigits": 0
+    },
+    {
+      "type": "text",
+      "text": "#### Ihre Eingabe",
+      "id": "Text_service_ut03_reklamation_bewerten_12"
+    },
+    {
+      "label": "Reklamation berechtigt",
+      "type": "checkbox",
+      "key": "reklamationBerechtigt",
+      "id": "Field_service_ut03_reklamation_bewerten_13",
+      "defaultValue": false
+    },
+    {
+      "label": "Gutschrift (EUR)",
+      "type": "number",
+      "key": "gutschriftBetrag",
+      "id": "Field_service_ut03_reklamation_bewerten_14",
+      "validate": {
+        "min": 0,
+        "max": 10000
+      },
+      "decimalDigits": 0,
+      "defaultValue": 0
+    },
+    {
+      "label": "Begründung der Gutschrift (nur bei berechtigter Reklamation)",
+      "type": "textarea",
+      "key": "gutschriftBegruendung",
+      "id": "Field_service_ut03_reklamation_bewerten_15",
+      "validate": {
+        "maxLength": 500
+      }
+    }
+  ],
+  "type": "default",
+  "id": "service_ut03_reklamation_bewerten",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

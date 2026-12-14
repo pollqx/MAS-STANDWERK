@@ -1,0 +1,81 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "### Ablehnung begründen\nBegründen Sie sachlich, warum die Reklamation nicht berechtigt ist, z. B. mit Verweis auf das Leistungsprotokoll. Der Text wird **wörtlich** in die Abschlussmeldung an den Kunden übernommen.",
+      "id": "Text_service_ut04_ablehnung_begruenden_1"
+    },
+    {
+      "type": "text",
+      "text": "#### Falldaten (nur lesen)",
+      "id": "Text_service_ut04_ablehnung_begruenden_2"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "key": "kundenname",
+      "id": "Field_service_ut04_ablehnung_begruenden_3",
+      "readonly": true
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "key": "auftragsnummer",
+      "id": "Field_service_ut04_ablehnung_begruenden_4",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "key": "messename",
+      "id": "Field_service_ut04_ablehnung_begruenden_5",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "key": "standnummer",
+      "id": "Field_service_ut04_ablehnung_begruenden_6",
+      "readonly": true
+    },
+    {
+      "label": "Reklamation des Kunden",
+      "type": "textarea",
+      "key": "beschreibung",
+      "id": "Field_service_ut04_ablehnung_begruenden_7",
+      "readonly": true
+    },
+    {
+      "label": "Ansprechpartner",
+      "type": "textfield",
+      "key": "ansprechpartner",
+      "id": "Field_service_ut04_ablehnung_begruenden_8",
+      "readonly": true
+    },
+    {
+      "type": "text",
+      "text": "#### Ihre Eingabe",
+      "id": "Text_service_ut04_ablehnung_begruenden_9"
+    },
+    {
+      "label": "Begründung",
+      "type": "textarea",
+      "key": "ablehnungsgrund",
+      "id": "Field_service_ut04_ablehnung_begruenden_10",
+      "validate": {
+        "required": true,
+        "minLength": 20,
+        "maxLength": 1000
+      }
+    }
+  ],
+  "type": "default",
+  "id": "service_ut04_ablehnung_begruenden",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

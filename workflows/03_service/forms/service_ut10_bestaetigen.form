@@ -1,0 +1,70 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "### Behebung mit Kunden bestätigen\nRufen Sie den Ansprechpartner am Stand an und fragen Sie, ob die Störung vollständig behoben ist. Setzen Sie den Haken **nur**, wenn der Kunde das bestätigt – sonst beginnt die Diagnose erneut.",
+      "id": "Text_service_ut10_bestaetigen_1"
+    },
+    {
+      "type": "text",
+      "text": "#### Falldaten (nur lesen)",
+      "id": "Text_service_ut10_bestaetigen_2"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "key": "kundenname",
+      "id": "Field_service_ut10_bestaetigen_3",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "key": "standnummer",
+      "id": "Field_service_ut10_bestaetigen_4",
+      "readonly": true
+    },
+    {
+      "label": "Ansprechpartner am Stand",
+      "type": "textfield",
+      "key": "ansprechpartner",
+      "id": "Field_service_ut10_bestaetigen_5",
+      "readonly": true
+    },
+    {
+      "label": "Telefon (mobil)",
+      "type": "textfield",
+      "key": "telefon",
+      "id": "Field_service_ut10_bestaetigen_6",
+      "readonly": true
+    },
+    {
+      "label": "Durchgeführte Maßnahme",
+      "type": "textarea",
+      "key": "massnahme",
+      "id": "Field_service_ut10_bestaetigen_7",
+      "readonly": true
+    },
+    {
+      "type": "text",
+      "text": "#### Ihre Eingabe",
+      "id": "Text_service_ut10_bestaetigen_8"
+    },
+    {
+      "label": "Problem laut Kunde gelöst",
+      "type": "checkbox",
+      "key": "problemGeloest",
+      "id": "Field_service_ut10_bestaetigen_9",
+      "defaultValue": false
+    }
+  ],
+  "type": "default",
+  "id": "service_ut10_bestaetigen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}
