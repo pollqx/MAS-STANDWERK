@@ -1,9 +1,9 @@
 # Wertschöpfung: Messestand umsetzen – Änderungsübersicht & QS-Testleitfaden
 
 **Projekt:** STANDWERK (Gruppe 05) · **Prozess:** `02_wertschoepfung`  
-**Verantwortlich:** David Marcel Mayer · **QS-Prüfung:** Candela Romina Orellana · **Stand:** 14.12.2026
+**Verantwortlich:** David Marcel Mayer · **QS-Prüfung:** Candela Romina Orellana · **Stand:** 16.12.2026
 
-Dieses Dokument fasst alle vorgenommenen Anpassungen aus dem Review (Vorgaben Herr Frost zu **Anforderung 4.1** und **4.4**) zusammen und beschreibt, worauf beim QS-Test in Camunda Run besonders geachtet werden sollte.
+Dieses Dokument fasst die aktuellen Anpassungen im Prozess `02_wertschoepfung` (Review-Vorgaben zu **Anforderung 4.1 / 4.4** sowie **AP-75: Subprozess, Variablenmapping und E-Mail-Tasks**) zusammen und beschreibt den Ablauf für den QS-Test in Camunda Run.
 
 ---
 
@@ -22,14 +22,22 @@ Im Subprozess `Wertschoepfung_Subprozess_MedientechnikVorbereiten.bpmn` wurden a
 
 * Die `<bpmn:documentation>`-Einträge aller **17 User Tasks** (12 im Hauptprozess + 5 im Subprozess) sind vollständig erhalten (sichtbar in der Tasklist unter **Description**, Anforderung 4.1).
 
-### B. Variablenübergabe an der Call Activity erweitert
-In `Wertschoepfung_Hauptprozess_STANDWERK.bpmn` (`CallActivity_MedientechnikVorbereiten`) wurden die Ein- und Ausgabeparameter ergänzt, damit alle neuen schreibgeschützten Kontextfelder im Subprozess befüllt werden:
-* **Neu in `<camunda:in>`:** `businessKey`, `stuecklisteReferenz` (aus `ut01`), `detailkonzeptNotizen` (aus `ut01`), `lagerplatzProjekt` (aus `ut07`).
-* **Neu in `<camunda:out>`:** `softwareVersion` (aus `ut14`), `netzwerkProfil` (aus `ut15`).
-* **Datumsformat vereinheitlicht:** `versandbereitAm` wird in `ut16` jetzt als Camunda-Form-`datetime` (`subtype: "date"`, ISO-String `YYYY-MM-DD`) gespeichert und passt damit direkt zur schreibgeschützten Anzeige in `ut08_transport.form`.
+### B. Variablenübergabe an der Call Activity & Subprozess-Startbarkeit (AP-75)
+* **Nicht direkt in der Tasklist startbar:** Im Subprozess `Process_MedientechnikVorbereiten` ist `camunda:isStartableInTasklist="false"` gesetzt, damit unter *Start process* nur der Hauptprozess auftaucht (wichtig, weil dem Subprozess sonst die Pflichtvariablen fehlen und der RPA-Bot beim Starten keine Auswahlverwechslung hat).
+* **Vollständiges Datenmapping an `CallActivity_MedientechnikVorbereiten`:**
+  * **Eingabe (`<camunda:in>`):** `businessKey` sowie `auftragsnummer`, `kundenname`, `messename`, `standnummer`, `stuecklisteReferenz` (aus `ut01`), `detailkonzeptNotizen` (aus `ut01`), `lagerplatzProjekt` (aus `ut07`), `hauptkomponente`, `digitalSignage`, `lichtsteuerung`, `audioSystem`, `leadTerminal`, `sonderanforderungen`.
+  * **Ausgabe (`<camunda:out>`):** `pruefprotokollId`, `seriennummernListe` (aus `ut13`), `softwareVersion` (aus `ut14`), `netzwerkProfil` (aus `ut15`), `versandbereitAm` (aus `ut16`) und `funktionstestBestanden` (aus `ut16`).
+* **Datumsformat vereinheitlicht:** `versandbereitAm` wird in `ut16` als Camunda-Form-`datetime` (`subtype: "date"`, ISO-String `YYYY-MM-DD`) gespeichert und passt direkt zur schreibgeschützten Anzeige in `ut08_transport.form`.
 
-### C. Startformular-Hinweistext präzisiert
-In `forms/wertschoepfung_start.form` wurde der Kopftext oben im Formular ergänzt, sodass er kurz und verständlich sowohl den **Zweck des Formulars** als auch die **erforderlichen Angaben** benennt.
+### C. E-Mail-Tasks auf BPMN Send Tasks mit JavaScript umgestellt (AP-75)
+Die beiden E-Mail-Schritte im Hauptprozess wurden von leeren External-Task-Platzhaltern auf echte **`<bpmn:sendTask>`-Elemente** (Briefumschlag-Symbol passend zu den Message Flows an den Kunden-Pool, `asyncBefore="true"`) mit eingebettetem JavaScript umgestellt – analog zum Service-Prozess:
+1. **`Task_KundeAufbaufensterInfo` (*Kunden über Versandbereitschaft und Aufbaufenster informieren*):** Liest nach Rückkehr aus dem Subprozess u. a. `email`, `ansprechpartner`, `auftragsnummer`, `messename`, `standnummer`, `pruefprotokollId`, `versandbereitAm` und `aufbaubeginn`, baut die vollständige Kundenmail zusammen, speichert sie in den Prozessvariablen **`mailAufbaufensterEmpfaenger`**, **`mailAufbaufensterBetreff`** und **`mailAufbaufensterText`** und gibt sie im Camunda-Server-Log aus.
+2. **`Task_ProtokollSenden` (*Leistungsprotokoll an Kunden senden und Team informieren*):** Erstellt nach `ut12` und Bestandserfassung das Übergabeprotokoll für den Kunden (`email`) inkl. Kopie ans Projektteam (`projektteam@standwerk.de`) mit `uebergabeDatum`, `pruefprotokollId`, `seriennummernListe`, `softwareVersion`, `netzwerkProfil`, `montageteamLeitung` und `protokollBemerkung`. Gespeichert unter **`mailUebergabeEmpfaenger`**, **`mailUebergabeTeamKopie`**, **`mailUebergabeBetreff`** und **`mailUebergabeText`** sowie im Server-Log.
+
+*(Vorteil: Für die E-Mail-Tasks muss kein Mock-Skript mehr laufen; `scripts/mock_external_tasks.js` deckt im manuellen Test nur noch `github-standakte` und `rpa-standdaten` ab.)*
+
+### D. Startformular-Hinweistext präzisiert
+In `forms/wertschoepfung_start.form` benennt der Kopftext oben kurz und verständlich den **Zweck des Formulars** sowie die **erforderlichen Angaben**.
 
 ---
 
@@ -37,7 +45,7 @@ In `forms/wertschoepfung_start.form` wurde der Kopftext oben im Formular ergänz
 
 1. **Benutzergruppen in Camunda Admin prüfen:**
    Der Benutzer `demo` sollte Mitglied der Gruppen **`technische_planung`** und **`technik`** sein (alternativ in der Tasklist den Filter *All tasks* verwenden).
-2. **Mock-Worker für External Service Tasks starten** *(damit der Prozess an den 4 automatischen Service/RPA-Tasks nicht wartet)*:
+2. **Mock-Worker für GitHub-REST & RPA-Bot 2 starten** *(damit der Prozess im manuellen Test nicht an `github-standakte` und `rpa-standdaten` wartet; die beiden E-Mail-Tasks laufen direkt in Camunda Run)*:
    ```bash
    node workflows/02_wertschoepfung/scripts/mock_external_tasks.js
    ```
@@ -60,7 +68,10 @@ In `forms/wertschoepfung_start.form` wurde der Kopftext oben im Formular ergänz
   * Oben im Formular ist jeweils ein kurzer, verständlicher Erklärungstext sichtbar (**Anforderung 4.4**).
   * Im Reiter **Description** der Tasklist ist jeweils die Aufgabenbeschreibung sichtbar (**Anforderung 4.1**).
   * Alle übergebenen Auftrags-, Stücklisten-, Lager- und Technikdaten werden oben **schreibgeschützt** angezeigt (insbesondere beim Übergang `ut07 → ut13`).
-* [ ] **Rückgabe Subprozess → Hauptprozess (`ut16 → ut08` / `ut12`):** Das Datum `versandbereitAm`, die `pruefprotokollId` und die `seriennummernListe` erscheinen nach Abschluss des Subprozesses sauber lesbar in `ut08`–`ut12`.
+* [ ] **Rückgabe Subprozess → Hauptprozess (`ut16 → ut08` / `ut12`) & E-Mail-Tasks (AP-75):**
+  * Unter *Start process* erscheint nur noch **„Messestand umsetzen“** (der Subprozess ist dort ausgeblendet).
+  * `versandbereitAm`, `pruefprotokollId` und `seriennummernListe` erscheinen nach Abschluss des Subprozesses sauber lesbar in `ut08`–`ut12`.
+  * Beide E-Mail-Tasks laufen automatisch durch und legen Empfänger, Betreff und Text sichtbar im Cockpit unter *Variables* (`mailAufbaufenster*` und `mailUebergabe*`) sowie im Camunda-Terminal-Log ab.
 
 ---
 
@@ -112,7 +123,7 @@ Der Hauptprozess startet jetzt automatisch über die Call Activity den Subprozes
    * *1. Durchlauf `ut16` (Fehlerfall):* Haken **„Funktionstest bestanden“ NICHT setzen**, unter *Fehlerbeschreibung* `DMX-Controller verliert nach 10 Min. Verbindung` eintragen → **Complete**.
    * **`ut17` – Konfigurationsfehler beheben** *(neues `.form`)*: Fehlerbeschreibung aus `ut16` ist schreibgeschützt sichtbar; unter *Durchgeführte Korrekturmaßnahme* `Patchkabel getauscht und DMX-Firmware aktualisiert` eintragen → **Complete**.
    * *2. Durchlauf `ut16` (Erfolgsfall):* Korrekturmaßnahme aus `ut17` ist jetzt schreibgeschützt sichtbar; Haken **„Funktionstest bestanden“ setzen** und **Versandbereit am:** `28.08.2026` wählen → **Complete**.
-10. *Automatischer Übergang:* Der Mock-Worker schließt im Hintergrund `github-standakte` (erzeugt `pruefprotokollId`, z. B. `PP-2026-4812`) und parallel im Hauptprozess `email-aufbaufenster` ab.
+10. *Automatischer Übergang:* Der Mock-Worker schließt `github-standakte` ab (erzeugt `pruefprotokollId`, z. B. `PP-2026-4812`). Direkt nach Rückkehr in den Hauptprozess läuft parallel zu `ut08` automatisch der erste E-Mail-Send-Task (`Task_KundeAufbaufensterInfo`) durch → im Camunda-Log und im Cockpit unter *Variables* sind `mailAufbaufensterEmpfaenger`, `mailAufbaufensterBetreff` und `mailAufbaufensterText` mit den Werten aus dem Subprozess gefüllt.
 
 ---
 
@@ -130,5 +141,5 @@ Der Hauptprozess startet jetzt automatisch über die Call Activity den Subprozes
 14. **`ut12` – Leistungs- und Übergabeprotokoll erstellen** *(Gruppe `technische_planung`)*:
     * *Prüfen:* Prüfprotokoll-ID und Seriennummern sind schreibgeschützt sichtbar.
     * **Abnahme- und Übergabedatum:** `03.09.2026`, optional Bemerkung `Übergabe inkl. Einweisung erfolgt` → **Complete**.
-15. **Prozessende prüfen:** Der Mock-Worker schließt automatisch `rpa-standdaten` und `email-uebergabe` ab. Die Prozessinstanz erreicht das End-Event **„Messestand erfolgreich übergeben“** (im Cockpit unter *History* abgeschlossen).
+15. **Prozessende prüfen:** Der Mock-Worker schließt `rpa-standdaten` ab, anschließend erstellt der zweite E-Mail-Send-Task (`Task_ProtokollSenden`) automatisch das Übergabeprotokoll (`mailUebergabe*` im Cockpit / History & Ausgabe im Server-Log). Die Prozessinstanz erreicht das End-Event **„Messestand erfolgreich übergeben“** (im Cockpit unter *History* abgeschlossen).
 

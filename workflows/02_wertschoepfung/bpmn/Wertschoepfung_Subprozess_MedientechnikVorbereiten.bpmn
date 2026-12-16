@@ -12,10 +12,11 @@
                   exporterVersion="5.52.0"
                   modeler:executionPlatform="Camunda Platform"
                   modeler:executionPlatformVersion="7.23.0">
-  <bpmn:process id="Process_MedientechnikVorbereiten" name="Medientechnik vorkonfigurieren und testen" isExecutable="true" camunda:versionTag="1.0.0" camunda:historyTimeToLive="180">
-    <bpmn:documentation>Subprozess des Wertschöpfungsprozesses. Wird über die Call Activity „Medientechnik vorkonfigurieren und testen“ aufgerufen. Eingang: auftragsnummer, kundenname, messename, standnummer, stuecklisteReferenz, detailkonzeptNotizen, lagerplatzProjekt, hauptkomponente, digitalSignage, lichtsteuerung, audioSystem, leadTerminal, sonderanforderungen. Ausgang: pruefprotokollId, seriennummernListe, softwareVersion, netzwerkProfil, versandbereitAm.</bpmn:documentation>
+  <bpmn:process id="Process_MedientechnikVorbereiten" name="Medientechnik vorkonfigurieren und testen" isExecutable="true" camunda:isStartableInTasklist="false" camunda:versionTag="1.0.0" camunda:historyTimeToLive="180">
+    <bpmn:documentation>Subprozess des Wertschöpfungsprozesses. Wird ausschließlich über die Call Activity „Medientechnik vorkonfigurieren und testen“ aufgerufen (nicht separat in der Tasklist startbar). Eingang: auftragsnummer, kundenname, messename, standnummer, stuecklisteReferenz, detailkonzeptNotizen, lagerplatzProjekt, hauptkomponente, digitalSignage, lichtsteuerung, audioSystem, leadTerminal, sonderanforderungen. Ausgang: pruefprotokollId, seriennummernListe, softwareVersion, netzwerkProfil, versandbereitAm, funktionstestBestanden.</bpmn:documentation>
 
     <bpmn:startEvent id="StartEvent_SubStart" name="Vorinstallation gestartet">
+      <bpmn:documentation>Wird automatisch beim Aufruf der Call Activity aus dem Hauptprozess ausgelöst und übernimmt die übergebenen Auftrags-, Stücklisten-, Lager- und Technikdaten.</bpmn:documentation>
       <bpmn:outgoing>Flow_Sub01</bpmn:outgoing>
     </bpmn:startEvent>
 

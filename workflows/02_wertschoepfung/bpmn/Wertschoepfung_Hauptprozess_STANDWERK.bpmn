@@ -58,7 +58,8 @@
       </bpmn:lane>
     </bpmn:laneSet>
 
-    <bpmn:startEvent id="StartEvent_AuftragBestaetigt" name="Auftrag bestätigt / Wertschöpfung gestartet" camunda:formRef="wertschoepfung_start" camunda:formRefBinding="deployment">
+    <bpmn:startEvent id="StartEvent_AuftragBestaetigt" name="Auftrag bestätigt / Wertschöpfung gestartet" camunda:initiator="startenderBenutzer" camunda:formRef="wertschoepfung_start" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Startet die Umsetzung eines bestätigten Messestand-Auftrags. Erfasst werden Auftrags- und Messedaten, beauftragte Medientechnik-Komponenten sowie die Kontaktdaten des Kundenansprechpartners.</bpmn:documentation>
       <bpmn:outgoing>Flow_01</bpmn:outgoing>
     </bpmn:startEvent>
 
@@ -150,6 +151,7 @@
         <camunda:out source="softwareVersion" target="softwareVersion" />
         <camunda:out source="netzwerkProfil" target="netzwerkProfil" />
         <camunda:out source="versandbereitAm" target="versandbereitAm" />
+        <camunda:out source="funktionstestBestanden" target="funktionstestBestanden" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_07</bpmn:incoming>
       <bpmn:outgoing>Flow_08</bpmn:outgoing>
@@ -161,11 +163,40 @@
       <bpmn:outgoing>Flow_ParTransport</bpmn:outgoing>
     </bpmn:parallelGateway>
 
-    <bpmn:serviceTask id="Task_KundeAufbaufensterInfo" name="Kunden über Versandbereitschaft und Aufbaufenster informieren" camunda:type="external" camunda:topic="email-aufbaufenster">
-      <bpmn:documentation>Sendet automatisch eine E-Mail an den Kundenansprechpartner mit der Bestätigung der erfolgreichen Vorinstallation, der Prüfprotokoll-ID und dem verbindlichen Aufbaufenster am Messegelände.</bpmn:documentation>
+    <bpmn:sendTask id="Task_KundeAufbaufensterInfo" name="Kunden über Versandbereitschaft und Aufbaufenster informieren" camunda:asyncBefore="true" camunda:expression="${true}">
+      <bpmn:documentation>E-Mail-Task (JavaScript): Erstellt aus den Auftrags-, Messe- und Subprozessdaten (versandbereitAm, pruefprotokollId) automatisch die Vorabinformation an den Kundenansprechpartner, speichert Empfänger, Betreff und Text in den Variablen mailAufbaufenster* und gibt die E-Mail im Server-Log aus.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="javascript"><![CDATA[
+var Logger = Java.type('org.slf4j.LoggerFactory').getLogger('STANDWERK.Wertschoepfung');
+function v(name) {
+  var x = execution.getVariable(name);
+  return (x === null || x === undefined) ? '' : String(x);
+}
+
+var empfaenger = v('email');
+var betreff = 'Versandbereitschaft und Aufbaufenster zu Auftrag ' + v('auftragsnummer') + ' – ' + v('messename');
+var text =
+  'Sehr geehrte/r ' + v('ansprechpartner') + ',\n\n' +
+  'die Vorinstallation und der integrierte Funktionstest der Medientechnik für Ihren Messestand wurden erfolgreich abgeschlossen.\n\n' +
+  'Auftrag: ' + v('auftragsnummer') + ' (' + v('kundenname') + ')\n' +
+  'Messe / Stand: ' + v('messename') + ', ' + v('standnummer') + ' (' + v('messeort') + ')\n' +
+  'Prüfprotokoll-ID: ' + v('pruefprotokollId') + '\n' +
+  'Versandbereit ab: ' + v('versandbereitAm') + '\n' +
+  'Bestätigter Aufbaubeginn: ' + v('aufbaubeginn') + ' (Messebeginn: ' + v('messebeginn') + ')\n\n' +
+  'Unser Montageteam wird den Aufbau wie vereinbart durchführen. Für Rückfragen steht Ihnen ' + v('projektleitung') + ' gerne zur Verfügung.\n\n' +
+  'Mit freundlichen Grüßen\nIhre STANDWERK Technische Planung';
+
+execution.setVariable('mailAufbaufensterEmpfaenger', empfaenger);
+execution.setVariable('mailAufbaufensterBetreff', betreff);
+execution.setVariable('mailAufbaufensterText', text);
+Logger.info('E-Mail (Aufbaufenster) an ' + empfaenger + ' | ' + betreff + '\n' + text);
+]]></camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_ParInfo</bpmn:incoming>
       <bpmn:outgoing>Flow_ParInfoJoin</bpmn:outgoing>
-    </bpmn:serviceTask>
+    </bpmn:sendTask>
 
     <bpmn:userTask id="Task_TransportDisponieren" name="Transport und Personaleinsatz disponieren" camunda:formRef="wertschoepfung_ut08_transport" camunda:formRefBinding="deployment" camunda:candidateGroups="technische_planung">
       <bpmn:documentation>Planen Sie Transportfahrzeug, Ladezeitpunkt und das Montageteam anhand von Veranstaltungsort, Standfläche und bestätigtem Aufbaubeginn.</bpmn:documentation>
@@ -221,11 +252,46 @@
       <bpmn:outgoing>Flow_14</bpmn:outgoing>
     </bpmn:serviceTask>
 
-    <bpmn:serviceTask id="Task_ProtokollSenden" name="Leistungsprotokoll an Kunden senden und Team informieren" camunda:type="external" camunda:topic="email-uebergabe">
-      <bpmn:documentation>Versendet das verbindliche Leistungs- und Übergabeprotokoll automatisch per E-Mail an den Kundenansprechpartner und informiert das interne Team über den erfolgreichen Abschluss der Standübergabe.</bpmn:documentation>
+    <bpmn:sendTask id="Task_ProtokollSenden" name="Leistungsprotokoll an Kunden senden und Team informieren" camunda:asyncBefore="true" camunda:expression="${true}">
+      <bpmn:documentation>E-Mail-Task (JavaScript): Erstellt nach erfolgreicher Abnahme und Bestandserfassung das Leistungs- und Übergabeprotokoll für den Kundenansprechpartner sowie eine Abschlussinfo an das interne Projektteam. Ergebnis steht in den Variablen mailUebergabe* im Cockpit und im Server-Log.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="javascript"><![CDATA[
+var Logger = Java.type('org.slf4j.LoggerFactory').getLogger('STANDWERK.Wertschoepfung');
+function v(name) {
+  var x = execution.getVariable(name);
+  return (x === null || x === undefined) ? '' : String(x);
+}
+
+var empfaenger = v('email');
+var teamKopie = 'projektteam@standwerk.de';
+var bemerkung = v('protokollBemerkung');
+var betreff = 'Leistungs- und Übergabeprotokoll zu Auftrag ' + v('auftragsnummer') + ' – ' + v('messename');
+var text =
+  'Sehr geehrte/r ' + v('ansprechpartner') + ',\n\n' +
+  'vielen Dank für die gemeinsame technische Abnahme Ihres Messestands. Hiermit erhalten Sie die Zusammenfassung Ihres Leistungs- und Übergabeprotokolls:\n\n' +
+  'Auftrag: ' + v('auftragsnummer') + ' (' + v('kundenname') + ')\n' +
+  'Messe / Stand: ' + v('messename') + ', ' + v('standnummer') + '\n' +
+  'Abnahme- und Übergabedatum: ' + v('uebergabeDatum') + '\n' +
+  'Prüfprotokoll-ID: ' + v('pruefprotokollId') + '\n' +
+  'Verbaute Seriennummern: ' + v('seriennummernListe') + '\n' +
+  'Software / Netzwerkprofil: ' + v('softwareVersion') + ' | ' + v('netzwerkProfil') + '\n' +
+  'Montageleitung vor Ort: ' + v('montageteamLeitung') +
+  (bemerkung ? '\nBemerkungen: ' + bemerkung : '') + '\n\n' +
+  'Wir wünschen Ihnen einen erfolgreichen Messeverlauf! Bei Anliegen während der Messe erreichen Sie jederzeit unseren STANDWERK Service-Desk.\n\n' +
+  'Mit freundlichen Grüßen\n' + v('projektleitung') + '\nSTANDWERK Projekt- & Technische Planung';
+
+execution.setVariable('mailUebergabeEmpfaenger', empfaenger);
+execution.setVariable('mailUebergabeTeamKopie', teamKopie);
+execution.setVariable('mailUebergabeBetreff', betreff);
+execution.setVariable('mailUebergabeText', text);
+Logger.info('E-Mail (Uebergabeprotokoll) an ' + empfaenger + ' (CC: ' + teamKopie + ') | ' + betreff + '\n' + text);
+]]></camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_14</bpmn:incoming>
       <bpmn:outgoing>Flow_15</bpmn:outgoing>
-    </bpmn:serviceTask>
+    </bpmn:sendTask>
 
     <bpmn:endEvent id="EndEvent_Uebergeben" name="Messestand erfolgreich übergeben">
       <bpmn:incoming>Flow_15</bpmn:incoming>
