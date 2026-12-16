@@ -20,7 +20,7 @@
         "required": true,
         "minLength": 13,
         "maxLength": 13,
-        "regularExpressionPattern": "^AT-[0-9]{4}-[0-9]{5}$"
+        "pattern": "^AT-[0-9]{4}-[0-9]{5}$"
       }
     },
     {
@@ -217,7 +217,7 @@
       "validate": {
         "required": true,
         "maxLength": 20,
-        "regularExpressionPattern": "^[0-9 +]+$"
+        "pattern": "^[0-9 +]+$"
       }
     },
     {
