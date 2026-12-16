@@ -1,12 +1,11 @@
 // workflows/02_wertschoepfung/scripts/mock_external_tasks.js
-// Sprint-4 Mock-Worker fuer External Service Tasks (benoetigt Node.js 18+)
+// Mock-Worker fuer die verbleibenden External Service Tasks (GitHub-REST & RPA-Bot 2, benoetigt Node.js 18+)
+// Hinweis: Die beiden E-Mail-Tasks laufen seit AP-75 direkt als JavaScript-SendTasks in Camunda Run.
 
 const BASE_URL = "http://localhost:8080/engine-rest";
 const TOPICS = [
     { topicName: "github-standakte", lockDuration: 10000 },
-    { topicName: "email-aufbaufenster", lockDuration: 10000 },
-    { topicName: "rpa-standdaten", lockDuration: 10000 },
-    { topicName: "email-uebergabe", lockDuration: 10000 }
+    { topicName: "rpa-standdaten", lockDuration: 10000 }
 ];
 
 async function poll() {
