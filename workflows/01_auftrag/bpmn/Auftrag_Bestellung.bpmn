@@ -81,7 +81,7 @@
       <bpmn:outgoing>F6</bpmn:outgoing>
       <bpmn:script>var URL = Java.type('java.net.URL');
 var Scanner = Java.type('java.util.Scanner');
-var apiKey = 'HIER_API_KEY_EINTRAGEN';
+var apiKey = execution.getVariable('googleMapsApiKey') || '';
 var origin = encodeURIComponent('Lager STANDWERK, Berlin');
 var dest = encodeURIComponent(execution.getVariable('messeort') || 'Berlin');
 
@@ -89,7 +89,7 @@ var km = 350;
 var min = 240;
 
 try {
-  if (apiKey !== 'HIER_API_KEY_EINTRAGEN' &amp;&amp; apiKey !== '') {
+if (apiKey !== '') { {
     var url = new URL('https://maps.googleapis.com/maps/api/distancematrix/json?origins=' + origin + '&amp;destinations=' + dest + '&amp;key=' + apiKey);
     var conn = url.openConnection();
     conn.setRequestMethod('GET');
