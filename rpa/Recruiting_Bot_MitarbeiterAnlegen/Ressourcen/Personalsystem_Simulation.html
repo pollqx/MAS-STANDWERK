@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>STANDWERK Personalsystem (Simulation) – Mitarbeiter anlegen</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; background:#eef1f4; margin:0; color:#222; }
+  header { background:#2d3436; color:#fff; padding:14px 24px; font-size:20px; }
+  header small { font-size:12px; opacity:.8; margin-left:10px; }
+  main { max-width:760px; margin:24px auto; background:#fff; border-radius:6px; padding:24px 28px; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  h1 { font-size:20px; margin-top:0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; font-size:14px; }
+  input { width:100%; box-sizing:border-box; padding:8px; border:1px solid #999; border-radius:4px; font:inherit; }
+  .row { display:flex; gap:16px; } .row > div { flex:1; }
+  button { margin-top:18px; background:#e17055; color:#fff; border:0; border-radius:4px; padding:10px 22px; font-size:15px; cursor:pointer; }
+  #meldung { margin-top:18px; padding:12px; border-radius:6px; display:none; }
+  .ok { background:#e6f4ea; border:1px solid #34a853; } .fehler { background:#fdecea; border:1px solid #d93025; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+  th, td { border-bottom:1px solid #ddd; padding:6px; text-align:left; }
+</style>
+</head>
+<body>
+<header>STANDWERK Personalsystem <small>Simulation – nur für das Workflow-Projekt</small></header>
+<main>
+  <h1>Neuen Mitarbeiter anlegen</h1>
+  <label for="name">Name *</label>
+  <input id="name">
+  <div class="row">
+    <div><label for="stelle">Stelle *</label><input id="stelle"></div>
+    <div><label for="bereich">Bereich</label><input id="bereich"></div>
+  </div>
+  <div class="row">
+    <div><label for="anstellungsart">Anstellungsart</label><input id="anstellungsart"></div>
+    <div><label for="eintrittsdatum">Eintrittsdatum *</label><input id="eintrittsdatum" placeholder="JJJJ-MM-TT"></div>
+  </div>
+  <div class="row">
+    <div><label for="befristetBis">Befristet bis</label><input id="befristetBis" placeholder="leer = unbefristet"></div>
+    <div><label for="gehalt">Bruttogehalt / Monat (EUR)</label><input id="gehalt"></div>
+    <div><label for="wochenstunden">Wochenstunden</label><input id="wochenstunden"></div>
+  </div>
+  <button id="btnSpeichern" type="button" onclick="speichern()">Mitarbeiter speichern</button>
+  <div id="meldung"></div>
+
+  <h1 style="margin-top:32px">Mitarbeiterliste</h1>
+  <table><thead><tr><th>Personalnr.</th><th>Name</th><th>Stelle</th><th>Bereich</th><th>Eintritt</th></tr></thead><tbody id="liste"></tbody></table>
+</main>
+<script>
+  const KEY = "standwerk_personalsystem_mitarbeiter";
+  function laden() { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+  function zeigen() {
+    document.getElementById("liste").innerHTML = laden().map(a =>
+      `<tr><td>${a.nr}</td><td>${a.name}</td><td>${a.stelle}</td><td>${a.bereich}</td><td>${a.eintritt}</td></tr>`).join("");
+  }
+  function wert(id) { return document.getElementById(id).value.trim(); }
+  function speichern() {
+    const m = document.getElementById("meldung");
+    const fehlend = ["name","stelle","eintrittsdatum"].filter(f => !wert(f));
+    if (fehlend.length) {
+      m.className = "fehler"; m.style.display = "block";
+      m.textContent = "Bitte Pflichtfelder ausfüllen: " + fehlend.join(", ");
+      return;
+    }
+    const liste = laden();
+    const nr = "SW-" + String(1001 + liste.length);
+    liste.unshift({ nr, name: wert("name"), stelle: wert("stelle"), bereich: wert("bereich"), eintritt: wert("eintrittsdatum") });
+    localStorage.setItem(KEY, JSON.stringify(liste));
+    m.className = "ok"; m.style.display = "block";
+    m.innerHTML = 'Mitarbeiter gespeichert. Personalnummer: <b id="personalnummer"></b>';
+    document.getElementById("personalnummer").textContent = nr;
+    zeigen();
+  }
+  zeigen();
+</script>
+</body>
+</html>
