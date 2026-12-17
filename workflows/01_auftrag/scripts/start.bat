@@ -10,7 +10,7 @@ if exist "%JDK_ROOT%\bin\java.exe" (
 )
 SET "PATH=%JAVA_HOME%\bin;%PATH%"
 
-SET "GOOGLE_MAPS_API_KEY=HIER_DEIN_API_KEY_EINTRAGEN"
+REM Optional lokal in IntelliJ (Edit Configurations) setzen: GOOGLE_MAPS_API_KEY=dein_key
 
 SET BASEDIR=%~dp0
 SET EXECUTABLE=%BASEDIR%internal\run.bat
