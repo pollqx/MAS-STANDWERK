@@ -1,0 +1,133 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "## Aufgabe: Angebot erstellen\nErstellen Sie das Angebot auf Grundlage von Standfläche, Komponenten, Transportkosten sowie Auf- und Abbau. Tragen Sie die Angebotssumme und einen kurzen Angebotstext ein.",
+      "id": "Form_Auftrag_Angebot_TaskDesc"
+    },
+    {
+      "type": "text",
+      "text": "### Grundlage",
+      "id": "Form_Auftrag_Angebot_1"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Form_Auftrag_Angebot_2",
+      "key": "kundenname",
+      "disabled": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "id": "Form_Auftrag_Angebot_3",
+      "key": "messename",
+      "disabled": true
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Messetermin (Beginn)",
+      "type": "datetime",
+      "id": "Form_Auftrag_Angebot_4",
+      "key": "messetermin",
+      "disallowPassedDates": true,
+      "disabled": true
+    },
+    {
+      "label": "Standgröße in m²",
+      "type": "number",
+      "id": "Form_Auftrag_Angebot_5",
+      "key": "standgroesse",
+      "decimalDigits": 0,
+      "increment": "1",
+      "disabled": true
+    },
+    {
+      "label": "Gewünschte Komponenten",
+      "type": "checklist",
+      "id": "Form_Auftrag_Angebot_6",
+      "key": "komponenten",
+      "values": [
+        {
+          "label": "Digital Signage",
+          "value": "Digital Signage"
+        },
+        {
+          "label": "Licht",
+          "value": "Licht"
+        },
+        {
+          "label": "Audio",
+          "value": "Audio"
+        },
+        {
+          "label": "Lead-Terminal",
+          "value": "Lead-Terminal"
+        },
+        {
+          "label": "Standbau",
+          "value": "Standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "Sonstiges"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "label": "Budgetrahmen in EUR",
+      "type": "number",
+      "id": "Form_Auftrag_Angebot_7",
+      "key": "budget",
+      "decimalDigits": 0,
+      "increment": "1",
+      "disabled": true
+    },
+    {
+      "label": "Beschreibung der Wünsche",
+      "type": "textarea",
+      "id": "Form_Auftrag_Angebot_8",
+      "key": "wuensche",
+      "disabled": true
+    },
+    {
+      "type": "number",
+      "key": "transportkosten",
+      "label": "Transportkosten (EUR)",
+      "disabled": true,
+      "id": "Form_Auftrag_Angebot_9"
+    },
+    {
+      "type": "text",
+      "text": "### Angebot",
+      "id": "Form_Auftrag_Angebot_10"
+    },
+    {
+      "type": "number",
+      "key": "angebotssumme",
+      "label": "Angebotssumme in EUR",
+      "validate": {
+        "min": 1,
+        "required": true
+      },
+      "decimalDigits": 0,
+      "id": "Form_Auftrag_Angebot_11"
+    },
+    {
+      "type": "textarea",
+      "key": "angebotstext",
+      "label": "Angebotstext",
+      "validate": {
+        "maxLength": 2000,
+        "required": true
+      },
+      "id": "Form_Auftrag_Angebot_12"
+    }
+  ],
+  "type": "default",
+  "id": "Form_Auftrag_Angebot",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.24.0",
+  "schemaVersion": 16
+}

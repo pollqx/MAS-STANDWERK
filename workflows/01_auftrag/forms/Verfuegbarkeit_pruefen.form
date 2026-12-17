@@ -1,0 +1,124 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "## Aufgabe: Verfügbarkeit der Komponenten prüfen\nPrüfen Sie anhand von Auftragsnummer, Messetermin und gewünschten Komponenten, ob alle Komponenten bis zum Messetermin verfügbar sind oder teilweise beschafft werden müssen.",
+      "id": "Form_Plan_Verfuegbarkeit_TaskDesc"
+    },
+    {
+      "type": "textfield",
+      "key": "auftragsnummer",
+      "label": "Auftragsnummer",
+      "disabled": true,
+      "id": "Form_Plan_Verfuegbarkeit_1"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Form_Plan_Verfuegbarkeit_2",
+      "key": "kundenname",
+      "disabled": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "id": "Form_Plan_Verfuegbarkeit_3",
+      "key": "messename",
+      "disabled": true
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Messetermin (Beginn)",
+      "type": "datetime",
+      "id": "Form_Plan_Verfuegbarkeit_4",
+      "key": "messetermin",
+      "disallowPassedDates": true,
+      "disabled": true
+    },
+    {
+      "label": "Standgröße in m²",
+      "type": "number",
+      "id": "Form_Plan_Verfuegbarkeit_5",
+      "key": "standgroesse",
+      "decimalDigits": 0,
+      "increment": "1",
+      "disabled": true
+    },
+    {
+      "label": "Gewünschte Komponenten",
+      "type": "checklist",
+      "id": "Form_Plan_Verfuegbarkeit_6",
+      "key": "komponenten",
+      "values": [
+        {
+          "label": "Digital Signage",
+          "value": "Digital Signage"
+        },
+        {
+          "label": "Licht",
+          "value": "Licht"
+        },
+        {
+          "label": "Audio",
+          "value": "Audio"
+        },
+        {
+          "label": "Lead-Terminal",
+          "value": "Lead-Terminal"
+        },
+        {
+          "label": "Standbau",
+          "value": "Standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "Sonstiges"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "label": "Beschreibung der Wünsche",
+      "type": "textarea",
+      "id": "Form_Plan_Verfuegbarkeit_7",
+      "key": "wuensche",
+      "disabled": true
+    },
+    {
+      "type": "radio",
+      "key": "verfuegbarkeit",
+      "label": "Verfügbarkeit der Komponenten",
+      "validate": {
+        "required": true
+      },
+      "values": [
+        {
+          "label": "Vollständig verfügbar",
+          "value": "Vollständig verfügbar"
+        },
+        {
+          "label": "Teilweise zu beschaffen",
+          "value": "Teilweise zu beschaffen"
+        }
+      ],
+      "id": "Form_Plan_Verfuegbarkeit_8"
+    },
+    {
+      "type": "textarea",
+      "key": "verfuegbarkeitNotiz",
+      "label": "Fehlende Komponenten / Beschaffung",
+      "validate": {
+        "required": true
+      },
+      "conditional": {
+        "hide": "=verfuegbarkeit != \"Teilweise zu beschaffen\""
+      },
+      "id": "Form_Plan_Verfuegbarkeit_9"
+    }
+  ],
+  "type": "default",
+  "id": "Form_Plan_Verfuegbarkeit",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.24.0",
+  "schemaVersion": 16
+}

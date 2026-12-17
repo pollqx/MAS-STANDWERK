@@ -1,0 +1,121 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "## Aufgabe: Standentwurf mit Kunden abstimmen\nStimmen Sie den Standentwurf mit dem Ansprechpartner ab, halten Sie Änderungen fest und markieren Sie, ob der Kunde den Entwurf bestätigt hat (bei fehlender Bestätigung erfolgt eine erneute Abstimmung).",
+      "id": "Form_Plan_Entwurf_TaskDesc"
+    },
+    {
+      "type": "textfield",
+      "key": "auftragsnummer",
+      "label": "Auftragsnummer",
+      "disabled": true,
+      "id": "Form_Plan_Entwurf_1"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Form_Plan_Entwurf_2",
+      "key": "kundenname",
+      "disabled": true
+    },
+    {
+      "label": "Ansprechpartner am Stand",
+      "type": "textfield",
+      "id": "Form_Plan_Entwurf_3",
+      "key": "ansprechpartner",
+      "disabled": true
+    },
+    {
+      "label": "Telefon (mobil)",
+      "type": "textfield",
+      "id": "Form_Plan_Entwurf_4",
+      "key": "telefon",
+      "disabled": true
+    },
+    {
+      "label": "E-Mail",
+      "type": "textfield",
+      "id": "Form_Plan_Entwurf_5",
+      "key": "email",
+      "disabled": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Form_Plan_Entwurf_6",
+      "key": "standnummer",
+      "disabled": true
+    },
+    {
+      "label": "Standgröße in m²",
+      "type": "number",
+      "id": "Form_Plan_Entwurf_7",
+      "key": "standgroesse",
+      "decimalDigits": 0,
+      "increment": "1",
+      "disabled": true
+    },
+    {
+      "label": "Gewünschte Komponenten",
+      "type": "checklist",
+      "id": "Form_Plan_Entwurf_8",
+      "key": "komponenten",
+      "values": [
+        {
+          "label": "Digital Signage",
+          "value": "Digital Signage"
+        },
+        {
+          "label": "Licht",
+          "value": "Licht"
+        },
+        {
+          "label": "Audio",
+          "value": "Audio"
+        },
+        {
+          "label": "Lead-Terminal",
+          "value": "Lead-Terminal"
+        },
+        {
+          "label": "Standbau",
+          "value": "Standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "Sonstiges"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "label": "Beschreibung der Wünsche",
+      "type": "textarea",
+      "id": "Form_Plan_Entwurf_9",
+      "key": "wuensche",
+      "disabled": true
+    },
+    {
+      "type": "textarea",
+      "key": "entwurfNotiz",
+      "label": "Abgestimmter Standentwurf und Änderungen",
+      "validate": {
+        "required": true
+      },
+      "id": "Form_Plan_Entwurf_10"
+    },
+    {
+      "type": "checkbox",
+      "key": "entwurfBestaetigt",
+      "label": "Kunde hat den Entwurf bestätigt",
+      "defaultValue": false,
+      "id": "Form_Plan_Entwurf_11"
+    }
+  ],
+  "type": "default",
+  "id": "Form_Plan_Entwurf",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.24.0",
+  "schemaVersion": 16
+}

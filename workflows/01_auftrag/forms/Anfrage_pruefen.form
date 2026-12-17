@@ -1,0 +1,166 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "## Aufgabe: Anfrage auf Vollständigkeit und Termin prüfen\nPrüfen Sie die Anfrage (Kunde, Messe, Termin, Stand, Komponenten, Budget) auf Vollständigkeit und ob der Messetermin mit der Auslastung des Teams vereinbar ist.",
+      "id": "Form_Auftrag_Pruefen_TaskDesc"
+    },
+    {
+      "type": "text",
+      "text": "### Anfrage",
+      "id": "Form_Auftrag_Pruefen_1"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Form_Auftrag_Pruefen_2",
+      "key": "kundenname",
+      "disabled": true
+    },
+    {
+      "label": "Ansprechpartner am Stand",
+      "type": "textfield",
+      "id": "Form_Auftrag_Pruefen_3",
+      "key": "ansprechpartner",
+      "disabled": true
+    },
+    {
+      "label": "Telefon (mobil)",
+      "type": "textfield",
+      "id": "Form_Auftrag_Pruefen_4",
+      "key": "telefon",
+      "disabled": true
+    },
+    {
+      "label": "E-Mail",
+      "type": "textfield",
+      "id": "Form_Auftrag_Pruefen_5",
+      "key": "email",
+      "disabled": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "id": "Form_Auftrag_Pruefen_6",
+      "key": "messename",
+      "disabled": true
+    },
+    {
+      "label": "Messeort (Ort/Adresse)",
+      "type": "textfield",
+      "id": "Form_Auftrag_Pruefen_7",
+      "key": "messeort",
+      "disabled": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "id": "Form_Auftrag_Pruefen_8",
+      "key": "standnummer",
+      "disabled": true
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Messetermin (Beginn)",
+      "type": "datetime",
+      "id": "Form_Auftrag_Pruefen_9",
+      "key": "messetermin",
+      "disallowPassedDates": true,
+      "disabled": true
+    },
+    {
+      "label": "Standgröße in m²",
+      "type": "number",
+      "id": "Form_Auftrag_Pruefen_10",
+      "key": "standgroesse",
+      "decimalDigits": 0,
+      "increment": "1",
+      "disabled": true
+    },
+    {
+      "label": "Gewünschte Komponenten",
+      "type": "checklist",
+      "id": "Form_Auftrag_Pruefen_11",
+      "key": "komponenten",
+      "values": [
+        {
+          "label": "Digital Signage",
+          "value": "Digital Signage"
+        },
+        {
+          "label": "Licht",
+          "value": "Licht"
+        },
+        {
+          "label": "Audio",
+          "value": "Audio"
+        },
+        {
+          "label": "Lead-Terminal",
+          "value": "Lead-Terminal"
+        },
+        {
+          "label": "Standbau",
+          "value": "Standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "Sonstiges"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "label": "Budgetrahmen in EUR",
+      "type": "number",
+      "id": "Form_Auftrag_Pruefen_12",
+      "key": "budget",
+      "decimalDigits": 0,
+      "increment": "1",
+      "disabled": true
+    },
+    {
+      "label": "Beschreibung der Wünsche",
+      "type": "textarea",
+      "id": "Form_Auftrag_Pruefen_13",
+      "key": "wuensche",
+      "disabled": true
+    },
+    {
+      "type": "textarea",
+      "key": "nachforderungErgebnis",
+      "label": "Ergebnis der letzten Nachforderung",
+      "disabled": true,
+      "id": "Form_Auftrag_Pruefen_14"
+    },
+    {
+      "type": "text",
+      "text": "### Prüfung",
+      "id": "Form_Auftrag_Pruefen_15"
+    },
+    {
+      "type": "checkbox",
+      "key": "vollstaendig",
+      "label": "Angaben vollständig und Termin plausibel",
+      "defaultValue": true,
+      "id": "Form_Auftrag_Pruefen_16"
+    },
+    {
+      "type": "textarea",
+      "key": "pruefnotiz",
+      "label": "Was fehlt oder ist unklar?",
+      "validate": {
+        "required": true
+      },
+      "conditional": {
+        "hide": "=vollstaendig = true"
+      },
+      "id": "Form_Auftrag_Pruefen_17"
+    }
+  ],
+  "type": "default",
+  "id": "Form_Auftrag_Pruefen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.24.0",
+  "schemaVersion": 16
+}

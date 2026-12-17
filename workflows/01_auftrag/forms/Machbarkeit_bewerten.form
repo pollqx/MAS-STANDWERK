@@ -1,0 +1,152 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "## Aufgabe: Machbarkeit bewerten\nBewerten Sie unter Berücksichtigung von Messetermin, Komponenten, Budget sowie Transportstrecke/-kosten, ob der Auftrag machbar ist. Ist der Auftrag nicht machbar, geben Sie eine Begründung für die Absage an.",
+      "id": "Form_Auftrag_Machbarkeit_TaskDesc"
+    },
+    {
+      "type": "text",
+      "text": "### Anfrage",
+      "id": "Form_Auftrag_Machbarkeit_1"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "id": "Form_Auftrag_Machbarkeit_2",
+      "key": "kundenname",
+      "disabled": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "id": "Form_Auftrag_Machbarkeit_3",
+      "key": "messename",
+      "disabled": true
+    },
+    {
+      "label": "Messeort (Ort/Adresse)",
+      "type": "textfield",
+      "id": "Form_Auftrag_Machbarkeit_4",
+      "key": "messeort",
+      "disabled": true
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Messetermin (Beginn)",
+      "type": "datetime",
+      "id": "Form_Auftrag_Machbarkeit_5",
+      "key": "messetermin",
+      "disallowPassedDates": true,
+      "disabled": true
+    },
+    {
+      "label": "Standgröße in m²",
+      "type": "number",
+      "id": "Form_Auftrag_Machbarkeit_6",
+      "key": "standgroesse",
+      "decimalDigits": 0,
+      "increment": "1",
+      "disabled": true
+    },
+    {
+      "label": "Gewünschte Komponenten",
+      "type": "checklist",
+      "id": "Form_Auftrag_Machbarkeit_7",
+      "key": "komponenten",
+      "values": [
+        {
+          "label": "Digital Signage",
+          "value": "Digital Signage"
+        },
+        {
+          "label": "Licht",
+          "value": "Licht"
+        },
+        {
+          "label": "Audio",
+          "value": "Audio"
+        },
+        {
+          "label": "Lead-Terminal",
+          "value": "Lead-Terminal"
+        },
+        {
+          "label": "Standbau",
+          "value": "Standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "Sonstiges"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "label": "Budgetrahmen in EUR",
+      "type": "number",
+      "id": "Form_Auftrag_Machbarkeit_8",
+      "key": "budget",
+      "decimalDigits": 0,
+      "increment": "1",
+      "disabled": true
+    },
+    {
+      "label": "Beschreibung der Wünsche",
+      "type": "textarea",
+      "id": "Form_Auftrag_Machbarkeit_9",
+      "key": "wuensche",
+      "disabled": true
+    },
+    {
+      "type": "number",
+      "key": "transportKm",
+      "label": "Transportstrecke (km)",
+      "disabled": true,
+      "id": "Form_Auftrag_Machbarkeit_10"
+    },
+    {
+      "type": "number",
+      "key": "fahrzeitMinuten",
+      "label": "Fahrzeit (Minuten)",
+      "disabled": true,
+      "id": "Form_Auftrag_Machbarkeit_11"
+    },
+    {
+      "type": "number",
+      "key": "transportkosten",
+      "label": "Transportkosten (EUR)",
+      "disabled": true,
+      "id": "Form_Auftrag_Machbarkeit_12"
+    },
+    {
+      "type": "text",
+      "text": "### Entscheidung",
+      "id": "Form_Auftrag_Machbarkeit_13"
+    },
+    {
+      "type": "checkbox",
+      "key": "machbar",
+      "label": "Auftrag ist machbar",
+      "defaultValue": true,
+      "id": "Form_Auftrag_Machbarkeit_14"
+    },
+    {
+      "type": "textarea",
+      "key": "absagegrund",
+      "label": "Begründung der Absage (geht an den Kunden)",
+      "validate": {
+        "required": true
+      },
+      "conditional": {
+        "hide": "=machbar = true"
+      },
+      "id": "Form_Auftrag_Machbarkeit_15"
+    }
+  ],
+  "type": "default",
+  "id": "Form_Auftrag_Machbarkeit",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.24.0",
+  "schemaVersion": 16
+}
