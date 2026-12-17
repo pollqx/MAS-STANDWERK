@@ -1,0 +1,6 @@
+{
+  "Name": "RPA_Bot2_Buchhaltung",
+  "ProjectType": "Process",
+  "Description": "Leerer Prozess",
+  "MainFile": "Main.xaml"
+}
