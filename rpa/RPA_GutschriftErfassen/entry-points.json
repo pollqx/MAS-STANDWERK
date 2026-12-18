@@ -4,7 +4,18 @@
     {
       "filePath": "Main.xaml",
       "uniqueId": "dc71f779-a5c9-4de0-9ab3-eb437b6e1cf3",
-      "type": "process"
+      "type": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "in_ExcelPfad": {
+            "type": "string",
+            "x-default-expression": "\"..\\Buchhaltungstabelle_bot3.xlsx\"",
+            "default": "..\\Buchhaltungstabelle_bot3.xlsx"
+          }
+        },
+        "required": []
+      }
     }
   ]
 }
