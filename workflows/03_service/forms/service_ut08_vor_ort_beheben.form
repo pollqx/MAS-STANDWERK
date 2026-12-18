@@ -1,0 +1,167 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "### Störung vor Ort beheben\nBeheben Sie die Störung am Stand, tauschen Sie defekte Teile und führen Sie einen Funktionstest durch. Haken Sie die Checkliste ab und lassen Sie sich die Behebung vom Ansprechpartner bestätigen.",
+      "id": "Text_service_ut08_vor_ort_beheben_1"
+    },
+    {
+      "type": "text",
+      "text": "#### Falldaten (nur lesen)",
+      "id": "Text_service_ut08_vor_ort_beheben_2"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "key": "kundenname",
+      "id": "Field_service_ut08_vor_ort_beheben_3",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "key": "messename",
+      "id": "Field_service_ut08_vor_ort_beheben_4",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "key": "standnummer",
+      "id": "Field_service_ut08_vor_ort_beheben_5",
+      "readonly": true
+    },
+    {
+      "label": "Betroffene Komponente",
+      "type": "select",
+      "key": "komponente",
+      "id": "Field_service_ut08_vor_ort_beheben_6",
+      "readonly": true,
+      "values": [
+        {
+          "label": "Bildschirm / Digital Signage",
+          "value": "signage"
+        },
+        {
+          "label": "Lichtsteuerung",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal / Besuchererfassung",
+          "value": "leadterminal"
+        },
+        {
+          "label": "Standbau / Mobiliar",
+          "value": "standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ]
+    },
+    {
+      "label": "Priorität",
+      "type": "select",
+      "key": "prioritaet",
+      "id": "Field_service_ut08_vor_ort_beheben_7",
+      "readonly": true,
+      "values": [
+        {
+          "label": "Hoch",
+          "value": "hoch"
+        },
+        {
+          "label": "Mittel",
+          "value": "mittel"
+        },
+        {
+          "label": "Niedrig",
+          "value": "niedrig"
+        }
+      ]
+    },
+    {
+      "label": "Ergebnis der Diagnose (aus Ferndiagnose)",
+      "type": "textarea",
+      "key": "diagnose",
+      "id": "Field_service_ut08_vor_ort_beheben_8",
+      "readonly": true
+    },
+    {
+      "label": "Techniker",
+      "type": "textfield",
+      "key": "techniker",
+      "id": "Field_service_ut08_vor_ort_beheben_9",
+      "readonly": true
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Einsatz am",
+      "type": "datetime",
+      "key": "einsatzDatum",
+      "id": "Field_service_ut08_vor_ort_beheben_10",
+      "readonly": true
+    },
+    {
+      "label": "Ersatzteil",
+      "type": "textfield",
+      "key": "ersatzteil",
+      "id": "Field_service_ut08_vor_ort_beheben_11",
+      "readonly": true
+    },
+    {
+      "label": "Ansprechpartner am Stand",
+      "type": "textfield",
+      "key": "ansprechpartner",
+      "id": "Field_service_ut08_vor_ort_beheben_12",
+      "readonly": true
+    },
+    {
+      "label": "Telefon (mobil)",
+      "type": "textfield",
+      "key": "telefon",
+      "id": "Field_service_ut08_vor_ort_beheben_13",
+      "readonly": true
+    },
+    {
+      "type": "text",
+      "text": "#### Checkliste",
+      "id": "Text_service_ut08_vor_ort_beheben_14"
+    },
+    {
+      "label": "Am Stand eingetroffen",
+      "type": "checkbox",
+      "key": "amStandEingetroffen",
+      "id": "Field_service_ut08_vor_ort_beheben_15",
+      "defaultValue": false
+    },
+    {
+      "label": "Defektes Teil getauscht",
+      "type": "checkbox",
+      "key": "teilGetauscht",
+      "id": "Field_service_ut08_vor_ort_beheben_16",
+      "defaultValue": false
+    },
+    {
+      "label": "Funktionstest durchgeführt",
+      "type": "checkbox",
+      "key": "funktionstestDurchgefuehrt",
+      "id": "Field_service_ut08_vor_ort_beheben_17",
+      "defaultValue": false
+    }
+  ],
+  "type": "default",
+  "id": "service_ut08_vor_ort_beheben",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

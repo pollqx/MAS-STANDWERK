@@ -1,0 +1,156 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "### Ferndiagnose durchführen\nVerbinden Sie sich per Fernwartung mit der Mediensteuerung des Stands und prüfen Sie die gemeldete Komponente. Tragen Sie das Ergebnis ein und setzen Sie den Haken, wenn die Störung **aus der Ferne** behoben werden kann. Bei einem zweiten Durchlauf steht hier Ihre vorherige Diagnose.",
+      "id": "Text_service_ut05_ferndiagnose_1"
+    },
+    {
+      "type": "text",
+      "text": "#### Falldaten (nur lesen)",
+      "id": "Text_service_ut05_ferndiagnose_2"
+    },
+    {
+      "label": "Kunde (Firma)",
+      "type": "textfield",
+      "key": "kundenname",
+      "id": "Field_service_ut05_ferndiagnose_3",
+      "readonly": true
+    },
+    {
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "key": "auftragsnummer",
+      "id": "Field_service_ut05_ferndiagnose_4",
+      "readonly": true
+    },
+    {
+      "label": "Messe",
+      "type": "textfield",
+      "key": "messename",
+      "id": "Field_service_ut05_ferndiagnose_5",
+      "readonly": true
+    },
+    {
+      "label": "Hallen- und Standnummer",
+      "type": "textfield",
+      "key": "standnummer",
+      "id": "Field_service_ut05_ferndiagnose_6",
+      "readonly": true
+    },
+    {
+      "label": "Betroffene Komponente",
+      "type": "select",
+      "key": "komponente",
+      "id": "Field_service_ut05_ferndiagnose_7",
+      "readonly": true,
+      "values": [
+        {
+          "label": "Bildschirm / Digital Signage",
+          "value": "signage"
+        },
+        {
+          "label": "Lichtsteuerung",
+          "value": "licht"
+        },
+        {
+          "label": "Audio",
+          "value": "audio"
+        },
+        {
+          "label": "Lead-Terminal / Besuchererfassung",
+          "value": "leadterminal"
+        },
+        {
+          "label": "Standbau / Mobiliar",
+          "value": "standbau"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ]
+    },
+    {
+      "label": "Priorität",
+      "type": "select",
+      "key": "prioritaet",
+      "id": "Field_service_ut05_ferndiagnose_8",
+      "readonly": true,
+      "values": [
+        {
+          "label": "Hoch",
+          "value": "hoch"
+        },
+        {
+          "label": "Mittel",
+          "value": "mittel"
+        },
+        {
+          "label": "Niedrig",
+          "value": "niedrig"
+        }
+      ]
+    },
+    {
+      "label": "Beschreibung der Störung",
+      "type": "textarea",
+      "key": "beschreibung",
+      "id": "Field_service_ut05_ferndiagnose_9",
+      "readonly": true
+    },
+    {
+      "label": "Ansprechpartner am Stand",
+      "type": "textfield",
+      "key": "ansprechpartner",
+      "id": "Field_service_ut05_ferndiagnose_10",
+      "readonly": true
+    },
+    {
+      "label": "Telefon (mobil)",
+      "type": "textfield",
+      "key": "telefon",
+      "id": "Field_service_ut05_ferndiagnose_11",
+      "readonly": true
+    },
+    {
+      "label": "Slack-Alarm",
+      "type": "textfield",
+      "key": "slackStatus",
+      "id": "Field_service_ut05_ferndiagnose_12",
+      "readonly": true
+    },
+    {
+      "type": "text",
+      "text": "#### Ihre Eingabe",
+      "id": "Text_service_ut05_ferndiagnose_13"
+    },
+    {
+      "label": "Ergebnis der Diagnose",
+      "type": "textarea",
+      "key": "diagnose",
+      "id": "Field_service_ut05_ferndiagnose_14",
+      "validate": {
+        "required": true,
+        "minLength": 10,
+        "maxLength": 1000
+      }
+    },
+    {
+      "label": "Fernbehebung möglich",
+      "type": "checkbox",
+      "key": "fernbehebungMoeglich",
+      "id": "Field_service_ut05_ferndiagnose_15",
+      "defaultValue": false
+    }
+  ],
+  "type": "default",
+  "id": "service_ut05_ferndiagnose",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}
