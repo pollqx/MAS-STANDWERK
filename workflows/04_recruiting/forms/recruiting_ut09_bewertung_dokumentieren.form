@@ -1,0 +1,87 @@
+{
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.31.0"
+  },
+  "schemaVersion": 16,
+  "id": "recruiting_ut09_bewertung_dokumentieren",
+  "type": "default",
+  "components": [
+    {
+      "type": "text",
+      "text": "# Bewertung dokumentieren\n\n**Aufgabenbeschreibung:** Dokumentieren Sie Ihre Bewertung. Eignung und Bewertung werden an den Hauptprozess zurückgegeben und dort für die Einstellungsentscheidung verwendet.",
+      "id": "Text_1"
+    },
+    {
+      "type": "textfield",
+      "key": "bewerbungId",
+      "label": "Bewerbung",
+      "id": "Info_bewerbungId_2",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "bewerberName",
+      "label": "Bewerber/in",
+      "id": "Info_bewerberName_3",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "stellenbezeichnung",
+      "label": "Stelle",
+      "id": "Info_stellenbezeichnung_4",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "bereich",
+      "label": "Bereich",
+      "id": "Info_bereich_5",
+      "disabled": true
+    },
+    {
+      "type": "textarea",
+      "key": "gespraechsnotizen",
+      "label": "Gesprächsnotizen",
+      "id": "Info_gespraechsnotizen_6",
+      "disabled": true
+    },
+    {
+      "type": "separator",
+      "id": "Separator_7"
+    },
+    {
+      "type": "number",
+      "key": "bewertung",
+      "label": "Bewertung (1–5)",
+      "id": "Field_bewertung_8",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 1,
+        "max": 5
+      }
+    },
+    {
+      "type": "checkbox",
+      "key": "geeignet",
+      "label": "Bewerber geeignet",
+      "id": "Field_geeignet_9",
+      "defaultValue": false
+    },
+    {
+      "type": "textarea",
+      "key": "begruendungBewertung",
+      "label": "Begründung",
+      "id": "Field_begruendungBewertung_10",
+      "validate": {
+        "required": true,
+        "maxLength": 1000
+      },
+      "description": "max. 1000 Zeichen"
+    }
+  ]
+}

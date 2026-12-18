@@ -1,73 +1,124 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Def_Personal_rekrutieren" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.31.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
   <bpmn:collaboration id="Collab_Personal_rekrutieren"><bpmn:participant id="Participant_Personal_rekrutieren" name="STANDWERK – Personal rekrutieren" processRef="Personal_rekrutieren" /></bpmn:collaboration>
-  <bpmn:process id="Personal_rekrutieren" name="Personal rekrutieren" isExecutable="true" camunda:historyTimeToLive="30">
+  <bpmn:process id="Personal_rekrutieren" camunda:versionTag="1.0.0" name="Personal rekrutieren" isExecutable="true" camunda:historyTimeToLive="30">
     <bpmn:laneSet id="LaneSet_Personal_rekrutieren">
       <bpmn:lane id="Lane_Abteilungsleitung" name="Abteilungsleitung"><bpmn:flowNodeRef>StartEvent_Personalanforderung</bpmn:flowNodeRef></bpmn:lane>
       <bpmn:lane id="Lane_Personalabteilung" name="Personalabteilung"><bpmn:flowNodeRef>Task_AnforderungPruefen</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_Genehmigt</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_AblehnungSenden</bpmn:flowNodeRef><bpmn:flowNodeRef>EndEvent_Abgelehnt</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_StellenanzeigeErstellen</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_StellenanzeigeVeroeffentlichen</bpmn:flowNodeRef><bpmn:flowNodeRef>Timer_Bewerbungsfrist</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_BewerbungenAbrufen</bpmn:flowNodeRef><bpmn:flowNodeRef>Timer_Antwortfrist</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_VertragErstellen</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_RueckmeldungErfassen</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_Angenommen</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_MitarbeiterAnlegen</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_TeamInformieren</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_BesetzungMelden</bpmn:flowNodeRef><bpmn:flowNodeRef>EndEvent_Besetzt</bpmn:flowNodeRef></bpmn:lane>
       <bpmn:lane id="Lane_Fachabteilung" name="Fachabteilung"><bpmn:flowNodeRef>CallActivity_BewerbungPruefen</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_MergeKandidat</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Entscheidung</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_Ausgewaehlt</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_NichtbesetzungMelden</bpmn:flowNodeRef><bpmn:flowNodeRef>EndEvent_NichtBesetzt</bpmn:flowNodeRef></bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="StartEvent_Personalanforderung" name="Personalanforderung eingegangen" camunda:formKey="embedded:app:forms/personalanforderung.html" camunda:initiator="initiatorId"><bpmn:outgoing>F1</bpmn:outgoing></bpmn:startEvent>
-    <bpmn:userTask id="Task_AnforderungPruefen" name="Anforderung prüfen" camunda:candidateGroups="personalabteilung"><bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing></bpmn:userTask>
+    <bpmn:startEvent id="StartEvent_Personalanforderung" camunda:formRef="recruiting_start" camunda:formRefBinding="latest" name="Personalanforderung eingegangen" camunda:initiator="initiatorId"><bpmn:documentation>Abteilungsleitung erfasst den Personalbedarf (Stelle, Bereich, Zeitraum, Qualifikationen, Begründung).</bpmn:documentation><bpmn:outgoing>F1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:userTask id="Task_AnforderungPruefen" camunda:formRef="recruiting_ut01_anforderung_pruefen" camunda:formRefBinding="latest" name="Anforderung prüfen" camunda:candidateGroups="personalabteilung"><bpmn:documentation>Personalanforderung auf Vollständigkeit und Budget prüfen und genehmigen oder ablehnen.</bpmn:documentation><bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing></bpmn:userTask>
     <bpmn:exclusiveGateway id="Gateway_Genehmigt" name="Anforderung genehmigt?"><bpmn:incoming>F2</bpmn:incoming><bpmn:outgoing>F3</bpmn:outgoing><bpmn:outgoing>F4</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Task_AblehnungSenden" name="Ablehnung per E-Mail senden" camunda:type="external" camunda:topic="ablehnungSenden"><bpmn:incoming>F4</bpmn:incoming><bpmn:outgoing>F5</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="EndEvent_Abgelehnt" name="Anforderung abgelehnt"><bpmn:incoming>F5</bpmn:incoming></bpmn:endEvent>
-    <bpmn:userTask id="Task_StellenanzeigeErstellen" name="Stellenanzeige erstellen" camunda:candidateGroups="personalabteilung"><bpmn:incoming>F3</bpmn:incoming><bpmn:outgoing>F6</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_StellenanzeigeErstellen" camunda:formRef="recruiting_ut02_stellenanzeige_erstellen" camunda:formRefBinding="latest" name="Stellenanzeige erstellen" camunda:candidateGroups="personalabteilung"><bpmn:documentation>Text der Stellenanzeige und Bewerbungsfrist festlegen. Ein RPA-Bot veröffentlicht die Anzeige auf LinkedIn.</bpmn:documentation><bpmn:incoming>F3</bpmn:incoming><bpmn:outgoing>F6</bpmn:outgoing></bpmn:userTask>
     <bpmn:serviceTask id="Task_StellenanzeigeVeroeffentlichen" name="Stellenanzeige veröffentlichen" camunda:type="external" camunda:topic="stellenanzeigeVeroeffentlichen"><bpmn:incoming>F6</bpmn:incoming><bpmn:outgoing>F7</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:intermediateCatchEvent id="Timer_Bewerbungsfrist" name="Bewerbungsfrist abgelaufen"><bpmn:incoming>F7</bpmn:incoming><bpmn:outgoing>F7b</bpmn:outgoing><bpmn:timerEventDefinition id="TimerDef_Bewerbungsfrist"><bpmn:timeDate xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${bewerbungsfrist}</bpmn:timeDate></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>
-    <bpmn:scriptTask id="Task_BewerbungenAbrufen" name="Bewerbungen aus Personio abrufen" scriptFormat="javascript"><bpmn:incoming>F7b</bpmn:incoming><bpmn:outgoing>F8</bpmn:outgoing><bpmn:script>// REST-Anbindung Personio Recruiting API: Bewerbungen zur Stelle abrufen
-var http = org.camunda.connect.Connectors.getConnector("http-connector");
-var response = http.createRequest()
-  .get()
-  .url("https://api.personio.de/v1/recruiting/applications")
-  .header("Authorization", "Bearer " + execution.getVariable("personioToken"))
-  .header("Accept", "application/json")
-  .execute();
-var daten = JSON.parse(response.getResponse());
-response.close();
+    <bpmn:scriptTask id="Task_BewerbungenAbrufen" name="Bewerbungen aus Personio abrufen" scriptFormat="javascript"><bpmn:incoming>F7b</bpmn:incoming><bpmn:outgoing>F8</bpmn:outgoing><bpmn:script><![CDATA[// REST-Anbindung Personio Recruiting API: Bewerbungen zur Stelle abrufen (Java HttpClient, wie Service)
+// Das Token steht NICHT im Modell (GitHub ist öffentlich), sondern in der Umgebungsvariable
+// STANDWERK_PERSONIO_TOKEN des Rechners, auf dem Camunda Run läuft.
+var Logger       = Java.type('org.slf4j.LoggerFactory').getLogger('STANDWERK.Recruiting');
+var HttpClient   = Java.type('java.net.http.HttpClient');
+var HttpRequest  = Java.type('java.net.http.HttpRequest');
+var BodyHandlers = Java.type('java.net.http.HttpResponse$BodyHandlers');
+var URI          = Java.type('java.net.URI');
+var Duration     = Java.type('java.time.Duration');
+var JSystem      = Java.type('java.lang.System');
 
-var stelle = execution.getVariable("stellenbezeichnung");
+var stelle = String(execution.getVariable('stellenbezeichnung'));
 var bewerbungen = [];
-for (var i = 0; i &lt; daten.data.length; i++) {
-  var a = daten.data[i];
-  if (a.job_position_name == stelle) {
-    bewerbungen.push({
-      bewerbungId: String(a.id),
-      bewerberName: a.first_name + " " + a.last_name,
-      bewerberEmail: a.email,
-      lebenslaufUrl: a.cv_url
-    });
+var quelle;
+var token = JSystem.getenv('STANDWERK_PERSONIO_TOKEN');
+
+if (token === null || String(token).trim() === '') {
+  // Demo-Modus ohne Zugangsdaten: zwei Test-Bewerbungen, damit der Prozess testbar bleibt
+  quelle = 'Demo-Daten (Umgebungsvariable STANDWERK_PERSONIO_TOKEN fehlt)';
+  bewerbungen.push({ bewerbungId: 'DEMO-001', bewerberName: 'Jonas Weber',
+    bewerberEmail: 'jonas.weber@example.com', lebenslaufUrl: 'https://example.com/cv/jonas-weber.pdf' });
+  bewerbungen.push({ bewerbungId: 'DEMO-002', bewerberName: 'Lea Schmidt',
+    bewerberEmail: 'lea.schmidt@example.com', lebenslaufUrl: 'https://example.com/cv/lea-schmidt.pdf' });
+  Logger.warn('Personio: ' + quelle);
+} else {
+  var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+  var request = HttpRequest.newBuilder()
+      .uri(URI.create('https://api.personio.de/v1/recruiting/applications'))
+      .timeout(Duration.ofSeconds(15))
+      .header('Authorization', 'Bearer ' + String(token).trim())
+      .header('Accept', 'application/json')
+      .GET()
+      .build();
+  var response = client.send(request, BodyHandlers.ofString());
+  if (response.statusCode() !== 200) {
+    // Fehler bewusst werfen: Camunda erzeugt einen Incident, der im Cockpit wiederholt werden kann
+    throw new Error('Personio antwortet mit HTTP ' + response.statusCode() + ': ' + response.body());
   }
+  var daten = JSON.parse(String(response.body()));
+  for (var i = 0; i < daten.data.length; i++) {
+    var a = daten.data[i];
+    if (a.job_position_name == stelle) {
+      bewerbungen.push({ bewerbungId: String(a.id), bewerberName: a.first_name + ' ' + a.last_name,
+        bewerberEmail: a.email, lebenslaufUrl: a.cv_url });
+    }
+  }
+  quelle = 'Personio API (HTTP 200)';
+  Logger.info('Personio: ' + bewerbungen.length + ' Bewerbung(en) für "' + stelle + '"');
 }
-execution.setVariable("bewerbungen", S(JSON.stringify(bewerbungen)));
-</bpmn:script></bpmn:scriptTask>
+execution.setVariable('bewerbungenQuelle', quelle);
+execution.setVariable('bewerbungen', S(JSON.stringify(bewerbungen)));
+]]></bpmn:script></bpmn:scriptTask>
     <bpmn:callActivity id="CallActivity_BewerbungPruefen" name="Bewerbung prüfen" calledElement="Bewerbung_pruefen"><bpmn:extensionElements><camunda:in sourceExpression="${bewerbung.prop(&#34;bewerbungId&#34;).stringValue()}" target="bewerbungId" /><camunda:in sourceExpression="${bewerbung.prop(&#34;bewerberName&#34;).stringValue()}" target="bewerberName" /><camunda:in sourceExpression="${bewerbung.prop(&#34;bewerberEmail&#34;).stringValue()}" target="bewerberEmail" /><camunda:in sourceExpression="${bewerbung.prop(&#34;lebenslaufUrl&#34;).stringValue()}" target="lebenslaufUrl" /><camunda:in source="stellenbezeichnung" target="stellenbezeichnung" /><camunda:in source="bereich" target="bereich" /><camunda:in source="qualifikationen" target="qualifikationen" /><camunda:out source="geeignet" target="geeignet" /><camunda:out source="bewertung" target="bewertung" /></bpmn:extensionElements><bpmn:incoming>F8</bpmn:incoming><bpmn:outgoing>F9</bpmn:outgoing><bpmn:multiInstanceLoopCharacteristics isSequential="true" camunda:collection="${bewerbungen.elements()}" camunda:elementVariable="bewerbung" /></bpmn:callActivity>
     <bpmn:exclusiveGateway id="Gateway_MergeKandidat" name=""><bpmn:incoming>F9</bpmn:incoming><bpmn:incoming>F15</bpmn:incoming><bpmn:incoming>F13b</bpmn:incoming><bpmn:outgoing>F10</bpmn:outgoing></bpmn:exclusiveGateway>
-    <bpmn:userTask id="Task_Entscheidung" name="Über Einstellung entscheiden" camunda:candidateGroups="fachabteilung,personalabteilung"><bpmn:incoming>F10</bpmn:incoming><bpmn:outgoing>F11</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_Entscheidung" camunda:formRef="recruiting_ut03_einstellung_entscheiden" camunda:formRefBinding="latest" name="Über Einstellung entscheiden" camunda:candidateGroups="fachabteilung,personalabteilung"><bpmn:documentation>Anhand der Bewertungen entscheiden, welcher geeignete Bewerber eingestellt wird.</bpmn:documentation><bpmn:incoming>F10</bpmn:incoming><bpmn:outgoing>F11</bpmn:outgoing></bpmn:userTask>
     <bpmn:exclusiveGateway id="Gateway_Ausgewaehlt" name="Bewerber ausgewählt?"><bpmn:incoming>F11</bpmn:incoming><bpmn:outgoing>F11a</bpmn:outgoing><bpmn:outgoing>F11b</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Task_NichtbesetzungMelden" name="Nichtbesetzung melden" camunda:type="external" camunda:topic="nichtbesetzungMelden"><bpmn:incoming>F11b</bpmn:incoming><bpmn:outgoing>F11c</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="EndEvent_NichtBesetzt" name="Stelle nicht besetzt"><bpmn:incoming>F11c</bpmn:incoming></bpmn:endEvent>
-    <bpmn:userTask id="Task_VertragErstellen" name="Arbeitsvertrag erstellen" camunda:candidateGroups="personalabteilung"><bpmn:incoming>F11a</bpmn:incoming><bpmn:outgoing>F12</bpmn:outgoing></bpmn:userTask>
-    <bpmn:userTask id="Task_RueckmeldungErfassen" name="Rückmeldung erfassen" camunda:candidateGroups="personalabteilung"><bpmn:incoming>F12</bpmn:incoming><bpmn:outgoing>F13</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_VertragErstellen" camunda:formRef="recruiting_ut04_arbeitsvertrag_erstellen" camunda:formRefBinding="latest" name="Arbeitsvertrag erstellen" camunda:candidateGroups="personalabteilung"><bpmn:documentation>Arbeitsvertrag für den ausgewählten Bewerber erstellen und eine Antwortfrist setzen.</bpmn:documentation><bpmn:incoming>F11a</bpmn:incoming><bpmn:outgoing>F12</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Task_RueckmeldungErfassen" camunda:formRef="recruiting_ut05_rueckmeldung_erfassen" camunda:formRefBinding="latest" name="Rückmeldung erfassen" camunda:candidateGroups="personalabteilung"><bpmn:documentation>Erfassen, ob der Bewerber den Vertrag angenommen hat.</bpmn:documentation><bpmn:incoming>F12</bpmn:incoming><bpmn:outgoing>F13</bpmn:outgoing></bpmn:userTask>
     <bpmn:boundaryEvent id="Timer_Antwortfrist" name="Antwortfrist abgelaufen" attachedToRef="Task_RueckmeldungErfassen"><bpmn:outgoing>F13b</bpmn:outgoing><bpmn:timerEventDefinition id="TimerDef_Antwortfrist"><bpmn:timeDate xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${antwortBis}</bpmn:timeDate></bpmn:timerEventDefinition></bpmn:boundaryEvent>
     <bpmn:exclusiveGateway id="Gateway_Angenommen" name="Vertrag angenommen?"><bpmn:incoming>F13</bpmn:incoming><bpmn:outgoing>F14</bpmn:outgoing><bpmn:outgoing>F15</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Task_MitarbeiterAnlegen" name="Mitarbeiter im Personalsystem anlegen" camunda:type="external" camunda:topic="mitarbeiterAnlegen"><bpmn:incoming>F14</bpmn:incoming><bpmn:outgoing>F16</bpmn:outgoing></bpmn:serviceTask>
-    <bpmn:scriptTask id="Task_TeamInformieren" name="Team per Slack informieren" scriptFormat="javascript"><bpmn:incoming>F16</bpmn:incoming><bpmn:outgoing>F17</bpmn:outgoing><bpmn:script>// REST-Anbindung Slack (Incoming Webhook): Team über neuen Mitarbeiter informieren
-var http = org.camunda.connect.Connectors.getConnector("http-connector");
-var nachricht = {
-  text: "Neu im Team " + execution.getVariable("bereich") + ": "
-      + execution.getVariable("ausgewaehlterBewerber")
-      + " startet am " + execution.getVariable("eintrittsdatum")
-      + " als " + execution.getVariable("stellenbezeichnung") + "."
-};
-var response = http.createRequest()
-  .post()
-  .url(execution.getVariable("slackWebhookUrl"))
-  .contentType("application/json")
-  .payload(JSON.stringify(nachricht))
-  .execute();
-response.close();
-</bpmn:script></bpmn:scriptTask>
+    <bpmn:scriptTask id="Task_TeamInformieren" name="Team per Slack informieren" scriptFormat="javascript"><bpmn:incoming>F16</bpmn:incoming><bpmn:outgoing>F17</bpmn:outgoing><bpmn:script><![CDATA[// REST-Anbindung Slack (Incoming Webhook): Team über neuen Mitarbeiter informieren (Java HttpClient, wie Service)
+// Die Webhook-URL steht NICHT im Modell (Slack sperrt sie sonst auf GitHub), sondern in der
+// Umgebungsvariable STANDWERK_SLACK_WEBHOOK des Rechners, auf dem Camunda Run läuft.
+var Logger         = Java.type('org.slf4j.LoggerFactory').getLogger('STANDWERK.Recruiting');
+var HttpClient     = Java.type('java.net.http.HttpClient');
+var HttpRequest    = Java.type('java.net.http.HttpRequest');
+var BodyPublishers = Java.type('java.net.http.HttpRequest$BodyPublishers');
+var BodyHandlers   = Java.type('java.net.http.HttpResponse$BodyHandlers');
+var URI            = Java.type('java.net.URI');
+var Duration       = Java.type('java.time.Duration');
+var JSystem        = Java.type('java.lang.System');
+function v(name) { var x = execution.getVariable(name); return (x === null || x === undefined) ? '' : String(x); }
+
+var nachricht = { text: ':tada: Neu im Team ' + v('bereich') + ': ' + v('ausgewaehlterBewerber')
+    + ' startet am ' + v('eintrittsdatum') + ' als ' + v('stellenbezeichnung') + '.' };
+var payload = JSON.stringify(nachricht);
+
+var status;
+var webhook = JSystem.getenv('STANDWERK_SLACK_WEBHOOK');
+if (webhook === null || String(webhook).trim() === '') {
+  status = 'nicht gesendet: Umgebungsvariable STANDWERK_SLACK_WEBHOOK fehlt';
+  Logger.warn('Slack: ' + status + '. Nachricht wäre gewesen: ' + payload);
+} else {
+  try {
+    var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    var request = HttpRequest.newBuilder()
+        .uri(URI.create(String(webhook).trim()))
+        .timeout(Duration.ofSeconds(10))
+        .header('Content-Type', 'application/json; charset=utf-8')
+        .POST(BodyPublishers.ofString(payload))
+        .build();
+    var response = client.send(request, BodyHandlers.ofString());
+    status = (response.statusCode() === 200) ? 'gesendet (HTTP 200)' : 'Fehler HTTP ' + response.statusCode() + ': ' + response.body();
+  } catch (e) {
+    status = 'Fehler: ' + e;
+  }
+  Logger.info('Slack: ' + status);
+}
+// Die Info an das Team darf die Einstellung nie blockieren: Ergebnis nur festhalten.
+execution.setVariable('slackStatus', status);
+]]></bpmn:script></bpmn:scriptTask>
     <bpmn:serviceTask id="Task_BesetzungMelden" name="Besetzung bestätigen" camunda:type="external" camunda:topic="besetzungMelden"><bpmn:incoming>F17</bpmn:incoming><bpmn:outgoing>F18</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="EndEvent_Besetzt" name="Stelle besetzt"><bpmn:incoming>F18</bpmn:incoming></bpmn:endEvent>
     <bpmn:sequenceFlow id="F1" sourceRef="StartEvent_Personalanforderung" targetRef="Task_AnforderungPruefen"></bpmn:sequenceFlow>

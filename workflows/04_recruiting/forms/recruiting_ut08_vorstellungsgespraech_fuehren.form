@@ -1,0 +1,82 @@
+{
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.31.0"
+  },
+  "schemaVersion": 16,
+  "id": "recruiting_ut08_vorstellungsgespraech_fuehren",
+  "type": "default",
+  "components": [
+    {
+      "type": "text",
+      "text": "# Vorstellungsgespräch führen\n\n**Aufgabenbeschreibung:** Führen Sie das Vorstellungsgespräch und halten Sie die wichtigsten Eindrücke fest. Die Notizen sind die Grundlage für die Bewertung.",
+      "id": "Text_1"
+    },
+    {
+      "type": "textfield",
+      "key": "bewerberName",
+      "label": "Bewerber/in",
+      "id": "Info_bewerberName_2",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "stellenbezeichnung",
+      "label": "Stelle",
+      "id": "Info_stellenbezeichnung_3",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "gespraechstermin",
+      "label": "Gesprächstermin",
+      "id": "Info_gespraechstermin_4",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "uhrzeit",
+      "label": "Uhrzeit",
+      "id": "Info_uhrzeit_5",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "gespraechsform",
+      "label": "Gesprächsform",
+      "id": "Info_gespraechsform_6",
+      "disabled": true
+    },
+    {
+      "type": "textarea",
+      "key": "qualifikationen",
+      "label": "Erforderliche Qualifikationen",
+      "id": "Info_qualifikationen_7",
+      "disabled": true
+    },
+    {
+      "type": "separator",
+      "id": "Separator_8"
+    },
+    {
+      "type": "checkbox",
+      "key": "gespraechStattgefunden",
+      "label": "Gespräch hat stattgefunden",
+      "id": "Field_gespraechStattgefunden_9",
+      "defaultValue": false
+    },
+    {
+      "type": "textarea",
+      "key": "gespraechsnotizen",
+      "label": "Gesprächsnotizen",
+      "id": "Field_gespraechsnotizen_10",
+      "validate": {
+        "required": true,
+        "maxLength": 2000
+      },
+      "description": "max. 2000 Zeichen"
+    }
+  ]
+}

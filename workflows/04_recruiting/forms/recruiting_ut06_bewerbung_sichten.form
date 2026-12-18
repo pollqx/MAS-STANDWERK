@@ -1,0 +1,88 @@
+{
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.31.0"
+  },
+  "schemaVersion": 16,
+  "id": "recruiting_ut06_bewerbung_sichten",
+  "type": "default",
+  "components": [
+    {
+      "type": "text",
+      "text": "# Bewerbung sichten\n\n**Aufgabenbeschreibung:** Sichten Sie die Bewerbungsunterlagen und prüfen Sie, ob die Qualifikationen zur Stelle passen. Ist der Bewerber nicht geeignet, wird automatisch eine Absage versendet.",
+      "id": "Text_1"
+    },
+    {
+      "type": "textfield",
+      "key": "bewerbungId",
+      "label": "Bewerbung",
+      "id": "Info_bewerbungId_2",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "bewerberName",
+      "label": "Bewerber/in",
+      "id": "Info_bewerberName_3",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "stellenbezeichnung",
+      "label": "Stelle",
+      "id": "Info_stellenbezeichnung_4",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "bereich",
+      "label": "Bereich",
+      "id": "Info_bereich_5",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "lebenslaufUrl",
+      "label": "Lebenslauf (Link)",
+      "id": "Info_lebenslaufUrl_6",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "bewerberEmail",
+      "label": "E-Mail",
+      "id": "Info_bewerberEmail_7",
+      "disabled": true
+    },
+    {
+      "type": "textarea",
+      "key": "qualifikationen",
+      "label": "Erforderliche Qualifikationen",
+      "id": "Info_qualifikationen_8",
+      "disabled": true
+    },
+    {
+      "type": "separator",
+      "id": "Separator_9"
+    },
+    {
+      "type": "checkbox",
+      "key": "geeignet",
+      "label": "Bewerber geeignet",
+      "id": "Field_geeignet_10",
+      "defaultValue": false
+    },
+    {
+      "type": "textarea",
+      "key": "kommentarSichtung",
+      "label": "Kommentar zur Sichtung",
+      "id": "Field_kommentarSichtung_11",
+      "validate": {
+        "maxLength": 1000
+      },
+      "description": "max. 1000 Zeichen"
+    }
+  ]
+}

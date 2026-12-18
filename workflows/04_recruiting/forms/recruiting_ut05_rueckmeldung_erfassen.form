@@ -1,0 +1,77 @@
+{
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.31.0"
+  },
+  "schemaVersion": 16,
+  "id": "recruiting_ut05_rueckmeldung_erfassen",
+  "type": "default",
+  "components": [
+    {
+      "type": "text",
+      "text": "# Rückmeldung erfassen\n\n**Aufgabenbeschreibung:** Tragen Sie ein, ob der Bewerber den Vertrag angenommen hat. Bei Ablehnung wird automatisch der nächste geeignete Bewerber berücksichtigt.",
+      "id": "Text_1"
+    },
+    {
+      "type": "textfield",
+      "key": "ausgewaehlterBewerber",
+      "label": "Bewerber/in",
+      "id": "Info_ausgewaehlterBewerber_2",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "stellenbezeichnung",
+      "label": "Stelle",
+      "id": "Info_stellenbezeichnung_3",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "eintrittsdatum",
+      "label": "Eintrittsdatum",
+      "id": "Info_eintrittsdatum_4",
+      "disabled": true
+    },
+    {
+      "type": "textfield",
+      "key": "antwortBis",
+      "label": "Antwort bis",
+      "id": "Info_antwortBis_5",
+      "disabled": true
+    },
+    {
+      "type": "separator",
+      "id": "Separator_6"
+    },
+    {
+      "type": "checkbox",
+      "key": "vertragAngenommen",
+      "label": "Vertrag angenommen",
+      "id": "Field_vertragAngenommen_7",
+      "defaultValue": false
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Rückmeldung am",
+      "key": "rueckmeldungAm",
+      "id": "Field_rueckmeldungAm_8",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "type": "textarea",
+      "key": "anmerkung",
+      "label": "Anmerkung",
+      "id": "Field_anmerkung_9",
+      "validate": {
+        "maxLength": 1000
+      },
+      "description": "max. 1000 Zeichen"
+    }
+  ]
+}
