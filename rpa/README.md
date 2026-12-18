@@ -1,7 +1,7 @@
 # RPA-Automatisierung & Eingabedaten (UiPath)
 
 **Projekt:** STANDWERK (Gruppe 05) – Modul Modellierung von Anwendungssystemen  
-**Verantwortlich (Bot 1 & Eingabetabelle):** David Marcel Mayer · **Stand:** 16.12.2026
+**Verantwortlich (Bot 1 & Eingabetabelle):** David Marcel Mayer · **Stand:** 18.12.2026
 
 Dieses Dokument ist das zentrale **Living Document** für den Ordner `rpa/` und beschreibt die im Projekt umgesetzten UiPath-Bots sowie die zugehörigen Eingabe- und Testdatentabellen (Aufgabe 3A & 3B).
 
@@ -12,7 +12,7 @@ Dieses Dokument ist das zentrale **Living Document** für den Ordner `rpa/` und 
 | Bot / Artefakt | Arbeitspaket | Prozess | Datei / Unterordner | Status / Zweck |
 | :--- | :--- | :--- | :--- | :--- |
 | **Eingabetabelle für Bot 1** | `AP-83` | `02_wertschoepfung` | `wertschoepfung_bot1_eingabedaten.csv`<br>`wertschoepfung_bot1_eingabedaten.xlsx` | **Umgesetzt:** 10 valide Messestand-Aufträge (`AT-2026-00101` bis `AT-2026-00110`), exakt abgestimmt auf `wertschoepfung_start.form` |
-| **RPA-Bot 1 (Aufgabe 3B)** | `AP-82` | `02_wertschoepfung` | *(folgt in `AP-82`)* | Login in Camunda Tasklist (`demo`/`demo`) und automatischer Start von 10 Prozessinstanzen aus der Eingabetabelle |
+| **RPA-Bot 1 (Aufgabe 3B)** | `AP-82` | `02_wertschoepfung` | [`wertschoepfung_bot1_prozessstart/`](wertschoepfung_bot1_prozessstart/README.md) | **Umgesetzt & getestet:** Vollständiges UiPath-Projekt (`Main.xaml`) für Camunda-Tasklist-Login (`demo`/`demo`) und automatischen Start von 10 Prozessinstanzen aus CSV/Excel inkl. Fehlerprotokollierung & Recovery |
 | **RPA-Bot 2** | `AP-84` | `01_auftrag` | *(folgt durch Christoph Hollmann)* | Prozessintegrierter RPA-Bot |
 | **RPA-Bot 3** | `AP-85` | `03_service` | *(folgt durch Anahita Karimi)* | Prozessintegrierter RPA-Bot (`rpa-gutschrift`) |
 
@@ -66,3 +66,21 @@ Die Spaltennamen in Zeile 1 entsprechen **1:1 den technischen Variablennamen (`k
   Da im Startformular alle 5 Checkboxen mit `defaultValue: false` vorbelegt sind, klickt der Bot eine Checkbox nur an, wenn der Tabellenwert `true` ist.
 * **Datumsfelder (`aufbaubeginn`, `messebeginn`):**  
   Als eindeutiges ISO-Datum `YYYY-MM-DD` gespeichert, damit es unabhängig von deutschen oder englischen Systemeinstellungen keine Verwechslung von Tag und Monat gibt.
+
+---
+
+## 3. RPA-Bot 1: Prozessinstanzen starten (`AP-82`, Aufgabe 3B)
+
+Das vollständige UiPath-Projekt liegt unter [`rpa/wertschoepfung_bot1_prozessstart/`](wertschoepfung_bot1_prozessstart/) (Detaildokumentation siehe [`wertschoepfung_bot1_prozessstart/README.md`](wertschoepfung_bot1_prozessstart/README.md)).
+
+### 3.1 Kernmerkmale der Umsetzung
+* **Eingabeformate:** Liest standardmäßig `..\wertschoepfung_bot1_eingabedaten.csv` (UTF-8) über *Read CSV* ein; bei Übergabe von `..\wertschoepfung_bot1_eingabedaten.xlsx` erfolgt automatisch das Einlesen des Blatts `Startdaten_Wertschoepfung` über *Read Range Workbook* (ohne Excel-Installation).
+* **Null-Setup-Browserautomatisierung:** Nutzt Modern UI Automation (`NApplicationCard`) mit `WebDriverMode="DevTools"` und `InteractionMode="DebuggerApi"` (Standardbrowser `Edge`, über `in_Browser` auf `Chrome` umschaltbar) – keine manuelle Installation der UiPath-Browsererweiterung erforderlich.
+* **Robuster Login & sprachunabhängige Selektoren:** Prüft per `NCheckState`, ob das Camunda-Loginformular (`signinForm`) sichtbar ist, meldet sich bei Bedarf mit `demo`/`demo` an und steuert alle UI-Elemente über stabile, DE/EN-unabhängige CSS-/ID-Selektoren.
+* **Locale-unabhängige Datumsfelder & `form-js`-Dropdown:** Liest das vom Browser erwartete Datumsformat dynamisch aus dem `placeholder`-Attribut von `Field_Start_aufbaubeginn-date` und steuert das Custom-Dropdown `Field_Start_hauptkomponente` sowie alle 5 Checkboxen deterministisch an.
+* **Fehlertoleranz (Fachkonzept D.3):** Jeder Datensatz ist in ein eigenes `TryCatch` gekapselt. Validierungsfehler (deaktivierter *Start*-Button) oder Datenfehler werden protokolliert (`out_FehlerhafteZeilen`), das geöffnete Modal automatisch per Recovery geschlossen und die verbleibenden Zeilen nahtlos weiterverarbeitet.
+
+### 3.2 Schnellstart (UiPath Studio)
+1. Camunda 7.23.0 Run lokal starten (`http://localhost:8080/camunda`) und alle 20 Dateien aus `workflows/02_wertschoepfung/` deployen.
+2. `rpa/wertschoepfung_bot1_prozessstart/project.json` in **UiPath Studio** öffnen und auf **Ausführen** / **Debug** klicken (alle Argumente sind vorbelegt).
+3. Im Camunda Cockpit kontrollieren, dass 10 neue Prozessinstanzen von **„Messestand umsetzen“** (`AT-2026-00101` bis `AT-2026-00110`) im ersten User Task (`Task_Detailplanung`) anstehen.

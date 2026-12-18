@@ -1,0 +1,6 @@
+{
+  "Name": "wertschoepfung_bot1_prozessstart",
+  "ProjectType": "Process",
+  "Description": "STANDWERK AP-82 RPA-Bot 1 (Aufgabe 3B): Login in Camunda 7 Tasklist und automatischer Start von 10 Prozessinstanzen fuer Messestand umsetzen.",
+  "MainFile": "Main.xaml"
+}

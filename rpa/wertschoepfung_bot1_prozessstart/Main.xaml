@@ -1,0 +1,852 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main"
+  this:Main.in_TasklistUrl="http://localhost:8080/camunda/app/tasklist/default/"
+  this:Main.in_Benutzername="demo"
+  this:Main.in_Passwort="demo"
+  this:Main.in_EingabedateiPfad="..\wertschoepfung_bot1_eingabedaten.csv"
+  this:Main.in_ExcelBlattName="Startdaten_Wertschoepfung"
+  this:Main.in_ProzessName="Messestand umsetzen"
+  this:Main.in_Browser="Edge"
+  VisualBasic.Settings="{x:Null}"
+  sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+  xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+  xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+  xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+  xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+  xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common"
+  xmlns:this="clr-namespace:"
+  xmlns:ucas="clr-namespace:UiPath.CSV.Activities;assembly=UiPath.Excel.Activities"
+  xmlns:uea="clr-namespace:UiPath.Excel.Activities;assembly=UiPath.Excel.Activities"
+  xmlns:ui="http://schemas.uipath.com/workflow/activities"
+  xmlns:uix="http://schemas.uipath.com/workflow/activities/uix"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_TasklistUrl" Type="InArgument(x:String)" />
+    <x:Property Name="in_Benutzername" Type="InArgument(x:String)" />
+    <x:Property Name="in_Passwort" Type="InArgument(x:String)" />
+    <x:Property Name="in_EingabedateiPfad" Type="InArgument(x:String)" />
+    <x:Property Name="in_ExcelBlattName" Type="InArgument(x:String)" />
+    <x:Property Name="in_ProzessName" Type="InArgument(x:String)" />
+    <x:Property Name="in_Browser" Type="InArgument(x:String)" />
+    <x:Property Name="out_GestarteteInstanzen" Type="OutArgument(x:Int32)" />
+    <x:Property Name="out_FehlerhafteZeilen" Type="OutArgument(x:Int32)" />
+  </x:Members>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>System.Activities.Validation</x:String>
+      <x:String>System.Activities.XamlIntegration</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.ComponentModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Diagnostics</x:String>
+      <x:String>System.Drawing</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Linq.Expressions</x:String>
+      <x:String>System.Reflection</x:String>
+      <x:String>System.Runtime.Serialization</x:String>
+      <x:String>System.Xml</x:String>
+      <x:String>System.Xml.Linq</x:String>
+      <x:String>System.Xml.Serialization</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.CSV</x:String>
+      <x:String>UiPath.CSV.Activities</x:String>
+      <x:String>UiPath.Excel</x:String>
+      <x:String>UiPath.Excel.Activities</x:String>
+      <x:String>UiPath.UIAutomationCore.Contracts</x:String>
+      <x:String>UiPath.UIAutomationNext</x:String>
+      <x:String>UiPath.UIAutomationNext.Activities</x:String>
+      <x:String>UiPath.UIAutomationNext.Enums</x:String>
+      <x:String>System.Windows.Markup</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>PresentationCore</AssemblyReference>
+      <AssemblyReference>PresentationFramework</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
+      <AssemblyReference>System.ComponentModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.EventBasedAsync</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.Primitives</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Drawing</AssemblyReference>
+      <AssemblyReference>System.Drawing.Common</AssemblyReference>
+      <AssemblyReference>System.Drawing.Primitives</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Linq.Expressions</AssemblyReference>
+      <AssemblyReference>System.Memory</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Private.Uri</AssemblyReference>
+      <AssemblyReference>System.Private.Xml</AssemblyReference>
+      <AssemblyReference>System.Reflection.DispatchProxy</AssemblyReference>
+      <AssemblyReference>System.Reflection.Metadata</AssemblyReference>
+      <AssemblyReference>System.Reflection.TypeExtensions</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Primitives</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Xml.Linq</AssemblyReference>
+      <AssemblyReference>UiPath.Excel</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
+      <AssemblyReference>UiPath.Studio.Constants</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationCore</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationNext</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationNext.Activities</AssemblyReference>
+      <AssemblyReference>WindowsBase</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+
+  <Sequence DisplayName="RPA-Bot 1: Prozessinstanzen starten (AP-82 / Aufgabe 3B)"
+            sap2010:Annotation.AnnotationText="STANDWERK Gruppe 05 – AP-82 (Aufgabe 3B, Prozess 02_wertschoepfung).&#xA;1. Liest die Eingabetabelle (CSV oder Excel) mit 10 Messestand-Auftraegen ein.&#xA;2. Oeffnet die Camunda 7 Tasklist im Browser und meldet sich an (demo/demo).&#xA;3. Startet pro Zeile eine neue Prozessinstanz fuer 'Messestand umsetzen'.&#xA;4. Protokolliert fehlerhafte Zeilen, schliesst ggf. das offene Modal und faehrt mit der naechsten Zeile fort."
+            sap2010:WorkflowViewState.IdRef="Sequence_Main">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="eingabePfad" />
+      <Variable x:TypeArguments="x:String" Name="dateiEndung" />
+      <Variable x:TypeArguments="sd:DataTable" Name="dtEingabedaten" />
+      <Variable x:TypeArguments="x:String" Name="browserExe" />
+      <Variable x:TypeArguments="x:String" Name="windowSelector" />
+      <Variable x:TypeArguments="x:Int32" Name="zeilenIndex" />
+      <Variable x:TypeArguments="x:String" Name="aktAuftragsnummer" />
+      <Variable x:TypeArguments="x:String" Name="aktKundenname" />
+      <Variable x:TypeArguments="x:String" Name="aktMessename" />
+      <Variable x:TypeArguments="x:String" Name="aktMesseort" />
+      <Variable x:TypeArguments="x:String" Name="aktStandnummer" />
+      <Variable x:TypeArguments="x:String" Name="aktStandflaecheQm" />
+      <Variable x:TypeArguments="x:String" Name="aktAufbaubeginnIso" />
+      <Variable x:TypeArguments="x:String" Name="aktMessebeginnIso" />
+      <Variable x:TypeArguments="x:String" Name="aktAufbaubeginnFormatiert" />
+      <Variable x:TypeArguments="x:String" Name="aktMessebeginnFormatiert" />
+      <Variable x:TypeArguments="x:String" Name="aktProjektleitung" />
+      <Variable x:TypeArguments="x:String" Name="aktHauptkomponenteCode" />
+      <Variable x:TypeArguments="x:String" Name="aktHauptkomponenteLabel" />
+      <Variable x:TypeArguments="x:Boolean" Name="aktDigitalSignage" />
+      <Variable x:TypeArguments="x:Boolean" Name="aktLichtsteuerung" />
+      <Variable x:TypeArguments="x:Boolean" Name="aktAudioSystem" />
+      <Variable x:TypeArguments="x:Boolean" Name="aktLeadTerminal" />
+      <Variable x:TypeArguments="x:Boolean" Name="aktKundeninhalteBereitgestellt" />
+      <Variable x:TypeArguments="x:String" Name="aktSonderanforderungen" />
+      <Variable x:TypeArguments="x:String" Name="aktAnsprechpartner" />
+      <Variable x:TypeArguments="x:String" Name="aktTelefon" />
+      <Variable x:TypeArguments="x:String" Name="aktEmail" />
+      <Variable x:TypeArguments="x:String" Name="datumPlatzhalter" />
+      <Variable x:TypeArguments="x:Boolean" Name="startButtonDeaktiviert" />
+      <Variable x:TypeArguments="x:Boolean" Name="loginVorhanden" />
+      <Variable x:TypeArguments="x:Boolean" Name="modalNochOffen" />
+      <Variable x:TypeArguments="x:Boolean" Name="modalGeschlossen" />
+    </Sequence.Variables>
+
+    <!-- 1. Initialisierung & Eingabedatei pruefen -->
+    <ui:LogMessage DisplayName="Log: Start RPA-Bot 1" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info"
+                   Message="[&quot;[AP-82] RPA-Bot 1 gestartet | Tasklist: &quot; &amp; in_TasklistUrl &amp; &quot; | Prozess: &quot; &amp; in_ProzessName &amp; &quot; | Browser: &quot; &amp; in_Browser]" />
+
+    <Assign DisplayName="Zähler GestarteteInstanzen initialisieren" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To><OutArgument x:TypeArguments="x:Int32">[out_GestarteteInstanzen]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:Int32">0</InArgument></Assign.Value>
+    </Assign>
+
+    <Assign DisplayName="Zähler FehlerhafteZeilen initialisieren" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To><OutArgument x:TypeArguments="x:Int32">[out_FehlerhafteZeilen]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:Int32">0</InArgument></Assign.Value>
+    </Assign>
+
+    <Assign DisplayName="Pfad zur Eingabedatei auflösen" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[eingabePfad]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[System.IO.Path.GetFullPath(in_EingabedateiPfad)]</InArgument></Assign.Value>
+    </Assign>
+
+    <If Condition="[Not System.IO.File.Exists(eingabePfad)]" DisplayName="Prüfen: Eingabedatei vorhanden?" sap2010:WorkflowViewState.IdRef="If_FileCheck">
+      <If.Then>
+        <Throw DisplayName="Fehler: Eingabedatei fehlt" Exception="[New System.IO.FileNotFoundException(&quot;Eingabedatei nicht gefunden: &quot; &amp; eingabePfad)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+      </If.Then>
+    </If>
+
+    <Assign DisplayName="Dateiendung bestimmen" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[dateiEndung]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[System.IO.Path.GetExtension(eingabePfad).ToLowerInvariant()]</InArgument></Assign.Value>
+    </Assign>
+
+    <Assign DisplayName="Browser-Prozessname bestimmen" sap2010:WorkflowViewState.IdRef="Assign_5">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[browserExe]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[If(in_Browser.Trim().Equals("Chrome", StringComparison.OrdinalIgnoreCase), "chrome.exe", If(in_Browser.Trim().Equals("Firefox", StringComparison.OrdinalIgnoreCase), "firefox.exe", "msedge.exe"))]</InArgument></Assign.Value>
+    </Assign>
+
+    <Assign DisplayName="Fenster-Selektor für Camunda-Tab erstellen" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[windowSelector]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[String.Format("&lt;html app='{0}' url='*camunda*' /&gt;", browserExe)]</InArgument></Assign.Value>
+    </Assign>
+
+    <!-- 2. Eingabetabelle einlesen (CSV oder XLSX) -->
+    <If Condition="[dateiEndung = &quot;.xlsx&quot; OrElse dateiEndung = &quot;.xls&quot;]"
+        DisplayName="Eingabedatei einlesen (Excel oder CSV)"
+        sap2010:Annotation.AnnotationText="Unterstuetzt sowohl wertschoepfung_bot1_eingabedaten.csv (Standard, ohne Excel-Abhaengigkeit) als auch wertschoepfung_bot1_eingabedaten.xlsx (Workbook Read Range)."
+        sap2010:WorkflowViewState.IdRef="If_ReadSource">
+      <If.Then>
+        <uea:ReadRange AddHeaders="True" DataTable="[dtEingabedaten]" DisplayName="Excel-Eingabetabelle einlesen"
+                       Range="[&quot;&quot;]" SheetName="[in_ExcelBlattName]" WorkbookPath="[eingabePfad]"
+                       sap2010:WorkflowViewState.IdRef="ReadRange_1" />
+      </If.Then>
+      <If.Else>
+        <ucas:ReadCsvFile DataTable="[dtEingabedaten]" DelimitatorForViewModel="Comma" DisplayName="CSV-Eingabetabelle einlesen (UTF-8)"
+                          Encoding="utf-8" FilePath="[eingabePfad]" IncludeColumnNames="True"
+                          sap2010:WorkflowViewState.IdRef="ReadCsvFile_1" />
+      </If.Else>
+    </If>
+
+    <ui:LogMessage DisplayName="Log: Eingabedaten geladen" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info"
+                   Message="[&quot;[AP-82] &quot; &amp; dtEingabedaten.Rows.Count.ToString() &amp; &quot; Datensätze aus '&quot; &amp; eingabePfad &amp; &quot;' geladen.&quot;]" />
+
+    <If Condition="[dtEingabedaten.Rows.Count = 0]" DisplayName="Prüfen: Mindestens ein Datensatz vorhanden?" sap2010:WorkflowViewState.IdRef="If_EmptyData">
+      <If.Then>
+        <Throw DisplayName="Fehler: Tabelle leer" Exception="[New System.Exception(&quot;Die Eingabetabelle enthält keine Datensätze.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+      </If.Then>
+    </If>
+
+    <!-- 3. Laufzeit-Browser setzen und Camunda Tasklist oeffnen -->
+    <uix:NSetRuntimeBrowser BrowserType="[UiPath.UIAutomationNext.Enums.NBrowserTypeFactory.From(in_Browser)]"
+                            DisplayName="Zielbrowser zur Laufzeit setzen"
+                            sap2010:WorkflowViewState.IdRef="NSetRuntimeBrowser_1" />
+
+    <uix:NApplicationCard AttachMode="ByInstance"
+                          CloseMode="IfOpenedByAppBrowser"
+                          DisplayName="Camunda Tasklist im Browser öffnen"
+                          HealingAgentBehavior="Disabled"
+                          InteractionMode="DebuggerApi"
+                          OpenMode="Always"
+                          ScopeGuid="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                          Version="V2"
+                          WebDriverMode="DevTools"
+                          sap2010:Annotation.AnnotationText="Oeffnet die lokale Camunda 7 Tasklist, fuehrt bei Bedarf den Login durch und startet fuer jede Tabellenzeile eine Instanz von 'Messestand umsetzen'."
+                          sap2010:WorkflowViewState.IdRef="NApplicationCard_1">
+      <uix:NApplicationCard.TargetApp>
+        <uix:TargetApp Selector="[windowSelector]" Url="[in_TasklistUrl]" Version="V3" />
+      </uix:NApplicationCard.TargetApp>
+      <uix:NApplicationCard.Body>
+        <ActivityAction x:TypeArguments="x:Object">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:Object" Name="WSSessionData" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Login und Prozessstarts ausführen" sap2010:WorkflowViewState.IdRef="Sequence_BrowserBody">
+
+            <!-- 3a. Pruefen, ob Login-Formular angezeigt wird -->
+            <uix:NCheckState CheckVisibility="True"
+                             DisplayName="Prüfen: Camunda-Login erforderlich?"
+                             Exists="[loginVorhanden]"
+                             HealingAgentBehavior="SameAsCard"
+                             Mode="WaitAppear"
+                             ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                             Timeout="8"
+                             Version="V4"
+                             sap2010:WorkflowViewState.IdRef="NCheckState_1">
+              <uix:NCheckState.Target>
+                <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' css-selector='form[name=signinForm] input[type=text]' /&gt;"
+                                      ScopeSelectorArgument="[windowSelector]"
+                                      SearchSteps="Selector"
+                                      Version="V6"
+                                      WaitForReadyArgument="Interactive" />
+              </uix:NCheckState.Target>
+              <uix:NCheckState.IfExists>
+                <Sequence DisplayName="Anmeldung in Camunda Tasklist durchführen" sap2010:WorkflowViewState.IdRef="Sequence_Login">
+                  <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.1" DelayBefore="0.1"
+                                 DisplayName="Benutzername eingeben" EmptyFieldMode="SingleLine"
+                                 HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                 ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                 Text="[in_Benutzername]" Version="V5"
+                                 sap2010:WorkflowViewState.IdRef="NTypeInto_LoginUser">
+                    <uix:NTypeInto.Target>
+                      <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' css-selector='form[name=signinForm] input[type=text]' /&gt;"
+                                            ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                    </uix:NTypeInto.Target>
+                  </uix:NTypeInto>
+
+                  <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.1" DelayBefore="0.1"
+                                 DisplayName="Passwort eingeben" EmptyFieldMode="SingleLine"
+                                 HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                 ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                 Text="[in_Passwort]" Version="V5"
+                                 sap2010:WorkflowViewState.IdRef="NTypeInto_LoginPass">
+                    <uix:NTypeInto.Target>
+                      <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' css-selector='form[name=signinForm] input[type=password]' /&gt;"
+                                            ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                    </uix:NTypeInto.Target>
+                  </uix:NTypeInto>
+
+                  <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="0.5" DelayBefore="0.1"
+                              DisplayName="Anmelden klicken" HealingAgentBehavior="SameAsCard"
+                              InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left"
+                              ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Version="V5"
+                              sap2010:WorkflowViewState.IdRef="NClick_LoginSubmit">
+                    <uix:NClick.Target>
+                      <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='BUTTON' css-selector='form[name=signinForm] button[type=submit]' /&gt;"
+                                            ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                    </uix:NClick.Target>
+                  </uix:NClick>
+
+                  <ui:LogMessage DisplayName="Log: Login ausgeführt" sap2010:WorkflowViewState.IdRef="LogMessage_LoginOk" Level="Info"
+                                 Message="[&quot;[AP-82] Anmeldung in Camunda Tasklist als '&quot; &amp; in_Benutzername &amp; &quot;' erfolgreich abgesendet.&quot;]" />
+                </Sequence>
+              </uix:NCheckState.IfExists>
+              <uix:NCheckState.IfNotExists>
+                <Sequence DisplayName="Login überspringen (bereits angemeldet)" sap2010:WorkflowViewState.IdRef="Sequence_AlreadyLoggedIn">
+                  <ui:LogMessage DisplayName="Log: Bereits angemeldet" sap2010:WorkflowViewState.IdRef="LogMessage_AlreadyLoggedIn" Level="Info"
+                                 Message="[&quot;[AP-82] Bestehende Camunda-Sitzung erkannt – Login übersprungen.&quot;]" />
+                </Sequence>
+              </uix:NCheckState.IfNotExists>
+            </uix:NCheckState>
+
+            <!-- 4. Schleife ueber alle Datensaetze der Eingabetabelle -->
+            <ui:ForEachRow CurrentIndex="[zeilenIndex]" DataTable="[dtEingabedaten]"
+                           DisplayName="Für jeden Datensatz eine Prozessinstanz starten"
+                           sap2010:WorkflowViewState.IdRef="ForEachRow_1">
+              <ui:ForEachRow.Body>
+                <ActivityAction x:TypeArguments="sd:DataRow">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="sd:DataRow" Name="CurrentRow" />
+                  </ActivityAction.Argument>
+                  <Sequence DisplayName="Datensatz verarbeiten" sap2010:WorkflowViewState.IdRef="Sequence_RowWrapper">
+                    <TryCatch DisplayName="Fehlerbehandlung pro Datensatz (bei Fehler weiter mit nächster Zeile)" sap2010:WorkflowViewState.IdRef="TryCatch_Row">
+                      <TryCatch.Try>
+                        <Sequence DisplayName="Startformular ausfüllen und Prozess starten" sap2010:WorkflowViewState.IdRef="Sequence_RowTry">
+
+                          <!-- 4a. Alle 19 Felder aus der aktuellen Zeile extrahieren -->
+                          <Assign DisplayName="Feld: auftragsnummer" sap2010:WorkflowViewState.IdRef="Assign_R01">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktAuftragsnummer]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("auftragsnummer") IsNot Nothing, CurrentRow("auftragsnummer").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: kundenname" sap2010:WorkflowViewState.IdRef="Assign_R02">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktKundenname]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("kundenname") IsNot Nothing, CurrentRow("kundenname").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: messename" sap2010:WorkflowViewState.IdRef="Assign_R03">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktMessename]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("messename") IsNot Nothing, CurrentRow("messename").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: messeort" sap2010:WorkflowViewState.IdRef="Assign_R04">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktMesseort]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("messeort") IsNot Nothing, CurrentRow("messeort").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: standnummer" sap2010:WorkflowViewState.IdRef="Assign_R05">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktStandnummer]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("standnummer") IsNot Nothing, CurrentRow("standnummer").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: standflaecheQm" sap2010:WorkflowViewState.IdRef="Assign_R06">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktStandflaecheQm]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("standflaecheQm") IsNot Nothing, CurrentRow("standflaecheQm").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: aufbaubeginn (ISO)" sap2010:WorkflowViewState.IdRef="Assign_R07">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktAufbaubeginnIso]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("aufbaubeginn") IsNot Nothing, CurrentRow("aufbaubeginn").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: messebeginn (ISO)" sap2010:WorkflowViewState.IdRef="Assign_R08">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktMessebeginnIso]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("messebeginn") IsNot Nothing, CurrentRow("messebeginn").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: projektleitung" sap2010:WorkflowViewState.IdRef="Assign_R09">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktProjektleitung]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("projektleitung") IsNot Nothing, CurrentRow("projektleitung").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: hauptkomponente (Code)" sap2010:WorkflowViewState.IdRef="Assign_R10">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktHauptkomponenteCode]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("hauptkomponente") IsNot Nothing, CurrentRow("hauptkomponente").ToString().Trim().ToLowerInvariant(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Mapping: hauptkomponente Code → Auswahltext" sap2010:WorkflowViewState.IdRef="Assign_R10Map">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktHauptkomponenteLabel]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(aktHauptkomponenteCode = "digital_signage" OrElse aktHauptkomponenteCode = "digital signage", "Digital Signage", If(aktHauptkomponenteCode = "licht", "Licht", If(aktHauptkomponenteCode = "audio", "Audio", If(aktHauptkomponenteCode = "lead_terminal" OrElse aktHauptkomponenteCode = "lead-terminal", "Lead-Terminal", If(aktHauptkomponenteCode = "komplettpaket", "Komplettpaket", "")))))]</InArgument></Assign.Value>
+                          </Assign>
+                          <If Condition="[String.IsNullOrEmpty(aktHauptkomponenteLabel)]" DisplayName="Prüfen: gültiger Schwerpunkt Medientechnik?" sap2010:WorkflowViewState.IdRef="If_CheckHaupt">
+                            <If.Then>
+                              <Throw DisplayName="Fehler: unbekannte Hauptkomponente" Exception="[New System.Exception(&quot;Ungültiger Wert für hauptkomponente: '&quot; &amp; aktHauptkomponenteCode &amp; &quot;'&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_Haupt" />
+                            </If.Then>
+                          </If>
+                          <Assign DisplayName="Feld: digitalSignage" sap2010:WorkflowViewState.IdRef="Assign_R11">
+                            <Assign.To><OutArgument x:TypeArguments="x:Boolean">[aktDigitalSignage]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:Boolean">[CurrentRow("digitalSignage") IsNot Nothing AndAlso (CurrentRow("digitalSignage").ToString().Trim().Equals("true", StringComparison.OrdinalIgnoreCase) OrElse CurrentRow("digitalSignage").ToString().Trim().Equals("ja", StringComparison.OrdinalIgnoreCase) OrElse CurrentRow("digitalSignage").ToString().Trim() = "1")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: lichtsteuerung" sap2010:WorkflowViewState.IdRef="Assign_R12">
+                            <Assign.To><OutArgument x:TypeArguments="x:Boolean">[aktLichtsteuerung]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:Boolean">[CurrentRow("lichtsteuerung") IsNot Nothing AndAlso (CurrentRow("lichtsteuerung").ToString().Trim().Equals("true", StringComparison.OrdinalIgnoreCase) OrElse CurrentRow("lichtsteuerung").ToString().Trim().Equals("ja", StringComparison.OrdinalIgnoreCase) OrElse CurrentRow("lichtsteuerung").ToString().Trim() = "1")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: audioSystem" sap2010:WorkflowViewState.IdRef="Assign_R13">
+                            <Assign.To><OutArgument x:TypeArguments="x:Boolean">[aktAudioSystem]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:Boolean">[CurrentRow("audioSystem") IsNot Nothing AndAlso (CurrentRow("audioSystem").ToString().Trim().Equals("true", StringComparison.OrdinalIgnoreCase) OrElse CurrentRow("audioSystem").ToString().Trim().Equals("ja", StringComparison.OrdinalIgnoreCase) OrElse CurrentRow("audioSystem").ToString().Trim() = "1")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: leadTerminal" sap2010:WorkflowViewState.IdRef="Assign_R14">
+                            <Assign.To><OutArgument x:TypeArguments="x:Boolean">[aktLeadTerminal]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:Boolean">[CurrentRow("leadTerminal") IsNot Nothing AndAlso (CurrentRow("leadTerminal").ToString().Trim().Equals("true", StringComparison.OrdinalIgnoreCase) OrElse CurrentRow("leadTerminal").ToString().Trim().Equals("ja", StringComparison.OrdinalIgnoreCase) OrElse CurrentRow("leadTerminal").ToString().Trim() = "1")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: kundeninhalteBereitgestellt" sap2010:WorkflowViewState.IdRef="Assign_R15">
+                            <Assign.To><OutArgument x:TypeArguments="x:Boolean">[aktKundeninhalteBereitgestellt]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:Boolean">[CurrentRow("kundeninhalteBereitgestellt") IsNot Nothing AndAlso (CurrentRow("kundeninhalteBereitgestellt").ToString().Trim().Equals("true", StringComparison.OrdinalIgnoreCase) OrElse CurrentRow("kundeninhalteBereitgestellt").ToString().Trim().Equals("ja", StringComparison.OrdinalIgnoreCase) OrElse CurrentRow("kundeninhalteBereitgestellt").ToString().Trim() = "1")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: sonderanforderungen" sap2010:WorkflowViewState.IdRef="Assign_R16">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktSonderanforderungen]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("sonderanforderungen") IsNot Nothing, CurrentRow("sonderanforderungen").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: ansprechpartner" sap2010:WorkflowViewState.IdRef="Assign_R17">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktAnsprechpartner]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("ansprechpartner") IsNot Nothing, CurrentRow("ansprechpartner").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: telefon" sap2010:WorkflowViewState.IdRef="Assign_R18">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktTelefon]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("telefon") IsNot Nothing, CurrentRow("telefon").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+                          <Assign DisplayName="Feld: email" sap2010:WorkflowViewState.IdRef="Assign_R19">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktEmail]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(CurrentRow("email") IsNot Nothing, CurrentRow("email").ToString().Trim(), "")]</InArgument></Assign.Value>
+                          </Assign>
+
+                          <!-- 4b. Start-Process-Modal oeffnen und Prozess auswaehlen -->
+                          <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="0.2" DelayBefore="0.2"
+                                      DisplayName="Klick: Start process (Navbar)" HealingAgentBehavior="SameAsCard"
+                                      InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left"
+                                      ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Timeout="20" Version="V5"
+                                      sap2010:WorkflowViewState.IdRef="NClick_StartProcessNav">
+                            <uix:NClick.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='A' css-selector='.start-process-action a' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NClick.Target>
+                          </uix:NClick>
+
+                          <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="0.4" DelayBefore="0.2"
+                                      DisplayName="Klick: Prozess 'Messestand umsetzen' auswählen" HealingAgentBehavior="SameAsCard"
+                                      InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left"
+                                      ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Timeout="15" Version="V5"
+                                      sap2010:WorkflowViewState.IdRef="NClick_SelectProcess">
+                            <uix:NClick.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="[String.Format(&quot;&lt;webctrl tag='A' css-selector='.modal-body ul.processes a' aaname='*{0}*' /&gt;&quot;, in_ProzessName)]"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NClick.Target>
+                          </uix:NClick>
+
+                          <!-- 4c. Erwartetes Browser-Datumsformat aus placeholder lesen und ISO-Daten formatieren -->
+                          <uix:NGetAttributeGeneric x:TypeArguments="x:String" Attribute="placeholder"
+                                                    DelayAfter="0.05" DelayBefore="0.2"
+                                                    DisplayName="Datumsformat aus Formularfeld (placeholder) ermitteln"
+                                                    HealingAgentBehavior="SameAsCard" Result="[datumPlatzhalter]"
+                                                    ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Timeout="15" Version="V5"
+                                                    sap2010:WorkflowViewState.IdRef="NGetAttribute_DatePlaceholder">
+                            <uix:NGetAttributeGeneric.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_aufbaubeginn-date' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NGetAttributeGeneric.Target>
+                          </uix:NGetAttributeGeneric>
+
+                          <Assign DisplayName="Aufbaubeginn in Browser-Format umwandeln" sap2010:WorkflowViewState.IdRef="Assign_FmtAufbau">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktAufbaubeginnFormatiert]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(datumPlatzhalter), "dd.mm.yyyy", datumPlatzhalter.Trim().ToLowerInvariant()).Replace("yyyy", DateTime.ParseExact(aktAufbaubeginnIso, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyy")).Replace("mm", DateTime.ParseExact(aktAufbaubeginnIso, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).ToString("MM")).Replace("dd", DateTime.ParseExact(aktAufbaubeginnIso, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).ToString("dd"))]</InArgument></Assign.Value>
+                          </Assign>
+
+                          <Assign DisplayName="Messebeginn in Browser-Format umwandeln" sap2010:WorkflowViewState.IdRef="Assign_FmtMesse">
+                            <Assign.To><OutArgument x:TypeArguments="x:String">[aktMessebeginnFormatiert]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(datumPlatzhalter), "dd.mm.yyyy", datumPlatzhalter.Trim().ToLowerInvariant()).Replace("yyyy", DateTime.ParseExact(aktMessebeginnIso, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyy")).Replace("mm", DateTime.ParseExact(aktMessebeginnIso, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).ToString("MM")).Replace("dd", DateTime.ParseExact(aktMessebeginnIso, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).ToString("dd"))]</InArgument></Assign.Value>
+                          </Assign>
+
+                          <!-- 4d. Auftrags- und Messedaten eingeben -->
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.05" DelayBefore="0.05"
+                                         DisplayName="Eingabe: Auftragsnummer" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktAuftragsnummer]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_01">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_auftragsnummer' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.05" DelayBefore="0.05"
+                                         DisplayName="Eingabe: Kunde (Firma)" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktKundenname]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_02">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_kundenname' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.05" DelayBefore="0.05"
+                                         DisplayName="Eingabe: Messe" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktMessename]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_03">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_messename' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.05" DelayBefore="0.05"
+                                         DisplayName="Eingabe: Veranstaltungsort" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktMesseort]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_04">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_messeort' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.05" DelayBefore="0.05"
+                                         DisplayName="Eingabe: Hallen- und Standnummer" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktStandnummer]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_05">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_standnummer' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.05" DelayBefore="0.05"
+                                         DisplayName="Eingabe: Standfläche (m²)" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktStandflaecheQm]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_06">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_standflaecheQm' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <!-- Datumsfelder (ohne Enter, DeselectAfter/naechster Klick loest flatpickr onBlur->change aus) -->
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.1" DelayBefore="0.05"
+                                         DeselectAfter="True" DisplayName="Eingabe: Bestätigter Aufbaubeginn" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktAufbaubeginnFormatiert]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_07">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_aufbaubeginn-date' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.1" DelayBefore="0.05"
+                                         DeselectAfter="True" DisplayName="Eingabe: Messebeginn" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktMessebeginnFormatiert]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_08">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_messebeginn-date' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.05" DelayBefore="0.05"
+                                         DisplayName="Eingabe: Verantwortliche Projektleitung" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktProjektleitung]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_09">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_projektleitung' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <!-- 4e. Beauftragte Medientechnik: Dropdown (form-js Custom Select) -->
+                          <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="0.2" DelayBefore="0.05"
+                                      DisplayName="Dropdown öffnen: Schwerpunkt Medientechnik" HealingAgentBehavior="SameAsCard"
+                                      InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left"
+                                      ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Version="V5"
+                                      sap2010:WorkflowViewState.IdRef="NClick_SelectOpen">
+                            <uix:NClick.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='DIV' id='*Field_Start_hauptkomponente-display' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NClick.Target>
+                          </uix:NClick>
+
+                          <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="0.1" DelayBefore="0.1"
+                                      DisplayName="Dropdown-Option wählen: Schwerpunkt Medientechnik" HealingAgentBehavior="SameAsCard"
+                                      InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left"
+                                      ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Version="V5"
+                                      sap2010:WorkflowViewState.IdRef="NClick_SelectOption">
+                            <uix:NClick.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="[String.Format(&quot;&lt;webctrl tag='DIV' css-selector='.fjs-dropdownlist-item' aaname='{0}' /&gt;&quot;, aktHauptkomponenteLabel)]"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NClick.Target>
+                          </uix:NClick>
+
+                          <!-- 4f. 5 Checkboxen (im Startformular standardmaessig false -> nur bei true anhaken) -->
+                          <If Condition="[aktDigitalSignage]" DisplayName="Checkbox: Digital Signage" sap2010:WorkflowViewState.IdRef="If_Cb1">
+                            <If.Then>
+                              <uix:NCheck Action="Check" DelayAfter="0.05" DelayBefore="0.05" DisplayName="Anhaken: Digital Signage"
+                                          HealingAgentBehavior="SameAsCard" ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                          Version="V5" sap2010:WorkflowViewState.IdRef="NCheck_1">
+                                <uix:NCheck.Target>
+                                  <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_digitalSignage' /&gt;"
+                                                        ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                                </uix:NCheck.Target>
+                              </uix:NCheck>
+                            </If.Then>
+                          </If>
+
+                          <If Condition="[aktLichtsteuerung]" DisplayName="Checkbox: Lichtsteuerung" sap2010:WorkflowViewState.IdRef="If_Cb2">
+                            <If.Then>
+                              <uix:NCheck Action="Check" DelayAfter="0.05" DelayBefore="0.05" DisplayName="Anhaken: Vernetzte Lichtsteuerung"
+                                          HealingAgentBehavior="SameAsCard" ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                          Version="V5" sap2010:WorkflowViewState.IdRef="NCheck_2">
+                                <uix:NCheck.Target>
+                                  <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_lichtsteuerung' /&gt;"
+                                                        ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                                </uix:NCheck.Target>
+                              </uix:NCheck>
+                            </If.Then>
+                          </If>
+
+                          <If Condition="[aktAudioSystem]" DisplayName="Checkbox: Audiosystem" sap2010:WorkflowViewState.IdRef="If_Cb3">
+                            <If.Then>
+                              <uix:NCheck Action="Check" DelayAfter="0.05" DelayBefore="0.05" DisplayName="Anhaken: Audiosystem"
+                                          HealingAgentBehavior="SameAsCard" ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                          Version="V5" sap2010:WorkflowViewState.IdRef="NCheck_3">
+                                <uix:NCheck.Target>
+                                  <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_audioSystem' /&gt;"
+                                                        ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                                </uix:NCheck.Target>
+                              </uix:NCheck>
+                            </If.Then>
+                          </If>
+
+                          <If Condition="[aktLeadTerminal]" DisplayName="Checkbox: Lead-Terminal" sap2010:WorkflowViewState.IdRef="If_Cb4">
+                            <If.Then>
+                              <uix:NCheck Action="Check" DelayAfter="0.05" DelayBefore="0.05" DisplayName="Anhaken: Lead-Terminal"
+                                          HealingAgentBehavior="SameAsCard" ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                          Version="V5" sap2010:WorkflowViewState.IdRef="NCheck_4">
+                                <uix:NCheck.Target>
+                                  <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_leadTerminal' /&gt;"
+                                                        ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                                </uix:NCheck.Target>
+                              </uix:NCheck>
+                            </If.Then>
+                          </If>
+
+                          <If Condition="[aktKundeninhalteBereitgestellt]" DisplayName="Checkbox: Kundeninhalte bereitgestellt" sap2010:WorkflowViewState.IdRef="If_Cb5">
+                            <If.Then>
+                              <uix:NCheck Action="Check" DelayAfter="0.05" DelayBefore="0.05" DisplayName="Anhaken: Medieninhalte vom Kunden geliefert"
+                                          HealingAgentBehavior="SameAsCard" ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                          Version="V5" sap2010:WorkflowViewState.IdRef="NCheck_5">
+                                <uix:NCheck.Target>
+                                  <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_kundeninhalteBereitgestellt' /&gt;"
+                                                        ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                                </uix:NCheck.Target>
+                              </uix:NCheck>
+                            </If.Then>
+                          </If>
+
+                          <!-- 4g. Sonderanforderungen (Textarea, optional) -->
+                          <If Condition="[Not String.IsNullOrEmpty(aktSonderanforderungen)]" DisplayName="Optional: Sonderanforderungen eintragen" sap2010:WorkflowViewState.IdRef="If_Sonder">
+                            <If.Then>
+                              <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.05" DelayBefore="0.05"
+                                             DisplayName="Eingabe: Sonderanforderungen" EmptyFieldMode="MultiLine"
+                                             HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                             ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                             Text="[aktSonderanforderungen]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_10">
+                                <uix:NTypeInto.Target>
+                                  <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='TEXTAREA' id='*Field_Start_sonderanforderungen' /&gt;"
+                                                        ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                                </uix:NTypeInto.Target>
+                              </uix:NTypeInto>
+                            </If.Then>
+                          </If>
+
+                          <!-- 4h. Ansprechpartner beim Kunden -->
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.05" DelayBefore="0.05"
+                                         DisplayName="Eingabe: Ansprechpartner" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktAnsprechpartner]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_11">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_ansprechpartner' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.05" DelayBefore="0.05"
+                                         DisplayName="Eingabe: Telefon (mobil)" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktTelefon]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_12">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_telefon' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DelayAfter="0.1" DelayBefore="0.05"
+                                         DeselectAfter="True" DisplayName="Eingabe: E-Mail" EmptyFieldMode="SingleLine"
+                                         HealingAgentBehavior="SameAsCard" InteractionMode="SameAsCard"
+                                         ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                         Text="[aktEmail]" Version="V5" sap2010:WorkflowViewState.IdRef="NTypeInto_13">
+                            <uix:NTypeInto.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='INPUT' id='*Field_Start_email' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NTypeInto.Target>
+                          </uix:NTypeInto>
+
+                          <!-- 4i. Pruefen, ob Start-Button nach Formularvalidierung aktiv ist, dann absenden -->
+                          <uix:NGetAttributeGeneric x:TypeArguments="x:Boolean" Attribute="disabled"
+                                                    DelayAfter="0.05" DelayBefore="0.5"
+                                                    DisplayName="Prüfen: Ist Start-Button durch Validierung gesperrt?"
+                                                    HealingAgentBehavior="SameAsCard" Result="[startButtonDeaktiviert]"
+                                                    ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Timeout="10" Version="V5"
+                                                    sap2010:WorkflowViewState.IdRef="NGetAttribute_StartDisabled">
+                            <uix:NGetAttributeGeneric.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='BUTTON' css-selector='.modal-footer button[type=submit]' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NGetAttributeGeneric.Target>
+                          </uix:NGetAttributeGeneric>
+
+                          <If Condition="[startButtonDeaktiviert]" DisplayName="Bei Formular-Validierungsfehler abbrechen" sap2010:WorkflowViewState.IdRef="If_StartDisabled">
+                            <If.Then>
+                              <Throw DisplayName="Fehler: Validierung fehlgeschlagen"
+                                     Exception="[New System.Exception(&quot;Startformular-Validierung fehlgeschlagen (Start-Button deaktiviert) für Auftrag '&quot; &amp; aktAuftragsnummer &amp; &quot;'.&quot;)]"
+                                     sap2010:WorkflowViewState.IdRef="Throw_Validation" />
+                            </If.Then>
+                          </If>
+
+                          <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="0.2" DelayBefore="0.1"
+                                      DisplayName="Klick: Start (Prozessinstanz starten)" HealingAgentBehavior="SameAsCard"
+                                      InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left"
+                                      ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Version="V5"
+                                      sap2010:WorkflowViewState.IdRef="NClick_StartSubmit">
+                            <uix:NClick.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='BUTTON' css-selector='.modal-footer button[type=submit]' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NClick.Target>
+                          </uix:NClick>
+
+                          <!-- Warten, bis das Start-Modal nach erfolgreichem Start verschwindet -->
+                          <uix:NCheckState CheckVisibility="True"
+                                           DisplayName="Bestätigen: Start-Modal geschlossen"
+                                           Exists="[modalGeschlossen]"
+                                           HealingAgentBehavior="SameAsCard"
+                                           Mode="WaitDisappear"
+                                           ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                           Timeout="15"
+                                           Version="V4"
+                                           sap2010:WorkflowViewState.IdRef="NCheckState_WaitClose">
+                            <uix:NCheckState.Target>
+                              <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='BUTTON' css-selector='.modal-footer button[type=submit]' /&gt;"
+                                                    ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                            </uix:NCheckState.Target>
+                            <uix:NCheckState.IfNotExists>
+                              <Throw DisplayName="Fehler: Modal blieb offen"
+                                     Exception="[New System.Exception(&quot;Prozessstart wurde von Camunda nicht bestätigt (Start-Modal blieb nach Klick auf Start geöffnet).&quot;)]"
+                                     sap2010:WorkflowViewState.IdRef="Throw_NotClosed" />
+                            </uix:NCheckState.IfNotExists>
+                          </uix:NCheckState>
+
+                          <Assign DisplayName="Zähler GestarteteInstanzen erhöhen" sap2010:WorkflowViewState.IdRef="Assign_IncOk">
+                            <Assign.To><OutArgument x:TypeArguments="x:Int32">[out_GestarteteInstanzen]</OutArgument></Assign.To>
+                            <Assign.Value><InArgument x:TypeArguments="x:Int32">[out_GestarteteInstanzen + 1]</InArgument></Assign.Value>
+                          </Assign>
+
+                          <ui:LogMessage DisplayName="Log: Prozessinstanz gestartet" sap2010:WorkflowViewState.IdRef="LogMessage_RowOk" Level="Info"
+                                         Message="[&quot;[AP-82][OK] Zeile &quot; &amp; (zeilenIndex + 1).ToString() &amp; &quot;/&quot; &amp; dtEingabedaten.Rows.Count.ToString() &amp; &quot;: Prozessinstanz für Auftrag &quot; &amp; aktAuftragsnummer &amp; &quot; (&quot; &amp; aktKundenname &amp; &quot;) erfolgreich gestartet.&quot;]" />
+                        </Sequence>
+                      </TryCatch.Try>
+                      <TryCatch.Catches>
+                        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_RowError">
+                          <ActivityAction x:TypeArguments="s:Exception">
+                            <ActivityAction.Argument>
+                              <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                            </ActivityAction.Argument>
+                            <Sequence DisplayName="Fehlerhafte Zeile protokollieren und Modal schließen" sap2010:WorkflowViewState.IdRef="Sequence_RowCatch">
+                              <Assign DisplayName="Zähler FehlerhafteZeilen erhöhen" sap2010:WorkflowViewState.IdRef="Assign_IncErr">
+                                <Assign.To><OutArgument x:TypeArguments="x:Int32">[out_FehlerhafteZeilen]</OutArgument></Assign.To>
+                                <Assign.Value><InArgument x:TypeArguments="x:Int32">[out_FehlerhafteZeilen + 1]</InArgument></Assign.Value>
+                              </Assign>
+                              <ui:LogMessage DisplayName="Log: Fehlerhafte Zeile" sap2010:WorkflowViewState.IdRef="LogMessage_RowErr" Level="Error"
+                                             Message="[&quot;[AP-82][FEHLER] Zeile &quot; &amp; (zeilenIndex + 1).ToString() &amp; &quot; (Auftrag '&quot; &amp; aktAuftragsnummer &amp; &quot;') übersprungen: &quot; &amp; exception.Message]" />
+
+                              <!-- UI-Recovery: Offenes Start-Modal zuverlaessig schliessen bzw. Tasklist zuruecksetzen -->
+                              <uix:NCheckState CheckVisibility="False"
+                                               DisplayName="Recovery: Ist Startformular-Modal noch geöffnet?"
+                                               Exists="[modalNochOffen]"
+                                               HealingAgentBehavior="SameAsCard"
+                                               Mode="WaitAppear"
+                                               ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                               Timeout="2"
+                                               Version="V4"
+                                               sap2010:WorkflowViewState.IdRef="NCheckState_Recovery">
+                                <uix:NCheckState.Target>
+                                  <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='BUTTON' css-selector='.modal-footer .col-xs-8 button.btn-link' /&gt;"
+                                                        ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                                </uix:NCheckState.Target>
+                                <uix:NCheckState.IfExists>
+                                  <Sequence DisplayName="Modal schließen und Schließen abwarten" sap2010:WorkflowViewState.IdRef="Sequence_RecoveryClose">
+                                    <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="0.3" DelayBefore="0.1"
+                                                DisplayName="Recovery: Schließen klicken" HealingAgentBehavior="SameAsCard"
+                                                InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left"
+                                                ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Timeout="5" Version="V5"
+                                                sap2010:WorkflowViewState.IdRef="NClick_RecoveryClose">
+                                      <uix:NClick.Target>
+                                        <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='BUTTON' css-selector='.modal-footer .col-xs-8 button.btn-link' /&gt;"
+                                                              ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                                      </uix:NClick.Target>
+                                    </uix:NClick>
+                                    <uix:NCheckState CheckVisibility="False"
+                                                     DisplayName="Recovery: Warten bis Modal geschlossen"
+                                                     HealingAgentBehavior="SameAsCard"
+                                                     Mode="WaitDisappear"
+                                                     ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
+                                                     Timeout="5"
+                                                     Version="V4"
+                                                     sap2010:WorkflowViewState.IdRef="NCheckState_RecoveryClosed">
+                                      <uix:NCheckState.Target>
+                                        <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='BUTTON' css-selector='.modal-footer button[type=submit]' /&gt;"
+                                                              ScopeSelectorArgument="[windowSelector]" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
+                                      </uix:NCheckState.Target>
+                                    </uix:NCheckState>
+                                  </Sequence>
+                                </uix:NCheckState.IfExists>
+                                <uix:NCheckState.IfNotExists>
+                                  <uix:NGoToUrl ContinueOnError="True" DelayAfter="0.5" DelayBefore="0.1"
+                                                DisplayName="Recovery: Tasklist-URL neu laden"
+                                                Url="[in_TasklistUrl]"
+                                                sap2010:WorkflowViewState.IdRef="NGoToUrl_Recovery" />
+                                </uix:NCheckState.IfNotExists>
+                              </uix:NCheckState>
+                            </Sequence>
+                          </ActivityAction>
+                        </Catch>
+                      </TryCatch.Catches>
+                    </TryCatch>
+                  </Sequence>
+                </ActivityAction>
+              </ui:ForEachRow.Body>
+            </ui:ForEachRow>
+          </Sequence>
+        </ActivityAction>
+      </uix:NApplicationCard.Body>
+    </uix:NApplicationCard>
+
+    <!-- 5. Abschlusszusammenfassung -->
+    <ui:LogMessage DisplayName="Log: Zusammenfassung" sap2010:WorkflowViewState.IdRef="LogMessage_Done" Level="Info"
+                   Message="[&quot;[AP-82] Durchlauf beendet: &quot; &amp; out_GestarteteInstanzen.ToString() &amp; &quot; Prozessinstanzen erfolgreich gestartet, &quot; &amp; out_FehlerhafteZeilen.ToString() &amp; &quot; fehlerhafte Zeilen protokolliert.&quot;]" />
+  </Sequence>
+</Activity>
