@@ -1,20 +1,22 @@
 # RPA-Automatisierung & Eingabedaten (UiPath)
 
 **Projekt:** STANDWERK (Gruppe 05) – Modul Modellierung von Anwendungssystemen  
-**Verantwortlich (Bot 1 & Eingabetabelle):** David Marcel Mayer · **Stand:** 18.12.2026
+**Redaktion & Bot 1:** David Marcel Mayer · **Stand:** 18.12.2026
 
-Dieses Dokument ist das zentrale **Living Document** für den Ordner `rpa/` und beschreibt die im Projekt umgesetzten UiPath-Bots sowie die zugehörigen Eingabe- und Testdatentabellen (Aufgabe 3A & 3B).
+Dieses Dokument ist das zentrale **Living Document** für den Ordner `rpa/` und beschreibt alle im Projekt umgesetzten UiPath-Bots sowie die zugehörigen Eingabe- und Testdatentabellen (Aufgabe 3A & 3B).
 
 ---
 
 ## 1. Übersicht der RPA-Artefakte im Ordner `rpa/`
 
-| Bot / Artefakt | Arbeitspaket | Prozess | Datei / Unterordner | Status / Zweck |
-| :--- | :--- | :--- | :--- | :--- |
-| **Eingabetabelle für Bot 1** | `AP-83` | `02_wertschoepfung` | `wertschoepfung_bot1_eingabedaten.csv`<br>`wertschoepfung_bot1_eingabedaten.xlsx` | **Umgesetzt:** 10 valide Messestand-Aufträge (`AT-2026-00101` bis `AT-2026-00110`), exakt abgestimmt auf `wertschoepfung_start.form` |
-| **RPA-Bot 1 (Aufgabe 3B)** | `AP-82` | `02_wertschoepfung` | [`wertschoepfung_bot1_prozessstart/`](wertschoepfung_bot1_prozessstart/README.md) | **Umgesetzt & getestet:** Vollständiges UiPath-Projekt (`Main.xaml`) für Camunda-Tasklist-Login (`demo`/`demo`) und automatischen Start von 10 Prozessinstanzen aus CSV/Excel inkl. Fehlerprotokollierung & Recovery |
-| **RPA-Bot 2** | `AP-84` | `01_auftrag` | *(folgt durch Christoph Hollmann)* | Prozessintegrierter RPA-Bot |
-| **RPA-Bot 3** | `AP-85` | `03_service` | *(folgt durch Anahita Karimi)* | Prozessintegrierter RPA-Bot (`rpa-gutschrift`) |
+| Bot / Artefakt | Arbeitspaket | Prozess | Datei / Unterordner | Topic / Auslöser | Status / Zweck |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Eingabetabelle für Bot 1** | `AP-83` | `02_wertschoepfung` | `wertschoepfung_bot1_eingabedaten.csv`<br>`wertschoepfung_bot1_eingabedaten.xlsx` | Eingabe für Bot 1 | **Umgesetzt & getestet:** 10 valide Messestand-Aufträge (`AT-2026-00101` bis `AT-2026-00110`), 1:1 abgestimmt auf `wertschoepfung_start.form` |
+| **RPA-Bot 1 (Aufgabe 3B)** | `AP-82` | `02_wertschoepfung` | [`wertschoepfung_bot1_prozessstart/`](wertschoepfung_bot1_prozessstart/README.md) | Manueller Start (Tasklist UI) | **Umgesetzt & live getestet:** Vollständiges UiPath-Projekt (`Main.xaml`) für Camunda-Login (`demo`/`demo`) und Start von 10 Prozessinstanzen aus CSV/Excel inkl. Fehler-Recovery |
+| **RPA-Bot 2 (Buchhaltung)** | `AP-84` | `01_auftrag` | `RPA_Bot2_Buchhaltung/`<br>`Buchhaltung_STANDWERK.xlsx` | `auftrag-erfassen` | **Entwurf / ungetestet (Christoph Hollmann):** External-Task-Bot zum Eintragen von Aufträgen in `Buchhaltung_STANDWERK.xlsx` (im Partnertest manuell per REST abschließbar, siehe [`workflows/01_auftrag/README.md`](../workflows/01_auftrag/README.md)) |
+| **Recruiting-Bot: Stellenanzeige** | Recruiting RPA | `04_recruiting` | [`Recruiting_Bot_Stellenanzeige/`](Recruiting_Bot_Stellenanzeige/README.md) | `stellenanzeigeVeroeffentlichen` | **Umgesetzt (Candela Romina Orellana):** External-Task-Bot zur Veröffentlichung der Stellenanzeige in lokaler LinkedIn-Simulation |
+| **Recruiting-Bot: Mitarbeiter anlegen** | Recruiting RPA | `04_recruiting` | [`Recruiting_Bot_MitarbeiterAnlegen/`](Recruiting_Bot_MitarbeiterAnlegen/README.md) | `mitarbeiterAnlegen` | **Umgesetzt (Candela Romina Orellana):** External-Task-Bot zur Anlage neuer Mitarbeitender in lokaler Personalsystem-Simulation |
+| **RPA-Bot Service (Gutschrift)** | `AP-85` | `03_service` | *(in Arbeit auf Feature-Branch durch Anahita Karimi)* | `rpa-gutschrift` | Prozessintegrierter External-Task-Bot (im Partnertest per PowerShell/curl abschließbar, siehe [`workflows/03_service/README.md`](../workflows/03_service/README.md)) |
 
 ---
 
@@ -84,3 +86,17 @@ Das vollständige UiPath-Projekt liegt unter [`rpa/wertschoepfung_bot1_prozessst
 1. Camunda 7.23.0 Run lokal starten (`http://localhost:8080/camunda`) und alle 20 Dateien aus `workflows/02_wertschoepfung/` deployen.
 2. `rpa/wertschoepfung_bot1_prozessstart/project.json` in **UiPath Studio** öffnen und auf **Ausführen** / **Debug** klicken (alle Argumente sind vorbelegt).
 3. Im Camunda Cockpit kontrollieren, dass 10 neue Prozessinstanzen von **„Messestand umsetzen“** (`AT-2026-00101` bis `AT-2026-00110`) im ersten User Task (`Task_Detailplanung`) anstehen.
+
+---
+
+## 4. Weitere prozessintegrierte RPA-Bots (External Tasks)
+
+### 4.1 Recruiting-Bots (`04_recruiting`, Candela Romina Orellana)
+* **[`Recruiting_Bot_Stellenanzeige/`](Recruiting_Bot_Stellenanzeige/README.md):** Holt offene External Tasks vom Topic `stellenanzeigeVeroeffentlichen` ab, veröffentlicht die Stellenanzeige in der lokalen Simulation `Ressourcen/JobPortal_LinkedIn_Simulation.html` und meldet `stellenanzeigeId` sowie `stellenanzeigeVeroeffentlichtAm` an Camunda zurück.
+* **[`Recruiting_Bot_MitarbeiterAnlegen/`](Recruiting_Bot_MitarbeiterAnlegen/README.md):** Holt offene External Tasks vom Topic `mitarbeiterAnlegen` ab, legt den neuen Mitarbeitenden in `Ressourcen/Personalsystem_Simulation.html` an und gibt `personalnummer` an Camunda zurück.
+* **Voraussetzung:** UiPath Studio (Windows), Google Chrome mit UiPath-Erweiterung (*„Zugriff auf Datei-URLs zulassen“* aktiv). Beim Test des Bots darf der Mock-Worker `workflows/04_recruiting/scripts/mock_external_tasks.js` nicht parallel dasselbe Topic abholen.
+
+### 4.2 RPA-Bot 2 – Buchhaltung (`AP-84`, `01_auftrag`, Christoph Hollmann)
+* **Ordner & Zieldatei:** `rpa/RPA_Bot2_Buchhaltung/` und `rpa/Buchhaltung_STANDWERK.xlsx` (External-Task-Topic `auftrag-erfassen`).
+* **Aktueller Stand (18.12.2026):** Erster Arbeitsentwurf (*ungetestet*, u. a. mit lokalem Dateipfad in `Main.xaml`). Für den Partnertest kann der External Task `auftrag-erfassen` direkt per PowerShell/curl abgeschlossen werden – siehe [`workflows/01_auftrag/README.md`](../workflows/01_auftrag/README.md).
+

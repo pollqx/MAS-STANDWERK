@@ -241,13 +241,13 @@ camunda.bpm:
    - **Webapps (Cockpit, Tasklist, Admin):** `http://localhost:8080/camunda`
    - **REST-API:** `http://localhost:8080/engine-rest`
 2. Mit **`demo` / `demo`** anmelden.
-3. **Einmalige Gruppen-Einrichtung (Pflicht für unsere BPMN-Modelle):**
-   Oben rechts über das App-Menü in **Admin** wechseln → **Groups** → **Create new group**. Folgende Gruppen anlegen und jeweils den Benutzer **`demo`** über *Users → Add user* hinzufügen:
-   - `technische_planung` (Wertschöpfung / Auftrag)
-   - `technik` (Wertschöpfung / Service)
-   - `vertrieb` (Auftrag)
-   - `service_desk` und `kundenmanagement` (Service)
-   - `personal` und `fachabteilung` (Recruiting)
+3. **Einmalige Gruppen-Einrichtung (oder Filter *All tasks* im Partnertest):**
+   - **Tipp für den schnellen Partnertest:** In der Tasklist links den Filter **All tasks** wählen – dann sind alle Aufgaben ohne vorherige Gruppenanlage sichtbar (jeden Task vor dem Ausfüllen über **Claim** übernehmen).
+   - **Vollständige Gruppen-Einrichtung:** Oben rechts über das App-Menü in **Admin** wechseln → **Groups** → **Create new group**. Folgende exakte Gruppen-IDs anlegen und jeweils den Benutzer **`demo`** über *Users → Add user* hinzufügen:
+     - `vertrieb` und `technischePlanung` (`01_auftrag`)
+     - `technische_planung` und `technik` (`02_wertschoepfung`)
+     - `service_desk`, `kundenmanagement` und `technik` (`03_service`)
+     - `personalabteilung` und `fachabteilung` (`04_recruiting`)
 
 ---
 
