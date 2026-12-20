@@ -1,7 +1,7 @@
 {
   "name": "RPA_Bot2_Buchhaltung",
   "projectId": "8b8e545a-1dca-47ee-a95c-b4e5f5587b20",
-  "description": "Leerer Prozess",
+  "description": "STANDWERK AP-84 RPA-Bot 2 (01_auftrag): Ruft External Tasks (Topic auftrag-erfassen) aus Camunda ab, erfasst den Auftrag in Buchhaltung_STANDWERK.xlsx (inkl. Verifikation & 3x Retry) und meldet Abschluss oder Fehler an Camunda zurück.",
   "main": "Main.xaml",
   "dependencies": {
     "UiPath.Excel.Activities": "[3.8.1]",

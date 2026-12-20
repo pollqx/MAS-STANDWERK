@@ -1,4 +1,13 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="Main" VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uwah="clr-namespace:UiPath.Web.Activities.Http;assembly=UiPath.Web.Activities" xmlns:uwahm="clr-namespace:UiPath.Web.Activities.Http.Models;assembly=UiPath.Web.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" this:Main.in_CamundaBaseUrl="http://localhost:8080/engine-rest" this:Main.in_ExcelPfad="" this:Main.in_SheetName="Tabellenblatt1" this:Main.in_WorkerId="uipath-bot-2" this:Main.in_MaxVersuche="3" VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:this="clr-namespace:" xmlns:uea="clr-namespace:UiPath.Excel.Activities;assembly=UiPath.Excel.Activities" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uwah="clr-namespace:UiPath.Web.Activities.Http;assembly=UiPath.Web.Activities" xmlns:uwahm="clr-namespace:UiPath.Web.Activities.Http.Models;assembly=UiPath.Web.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_CamundaBaseUrl" Type="InArgument(x:String)" />
+    <x:Property Name="in_ExcelPfad" Type="InArgument(x:String)" />
+    <x:Property Name="in_SheetName" Type="InArgument(x:String)" />
+    <x:Property Name="in_WorkerId" Type="InArgument(x:String)" />
+    <x:Property Name="in_MaxVersuche" Type="InArgument(x:Int32)" />
+    <x:Property Name="out_VerarbeiteteAuftragsnummer" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Status" Type="OutArgument(x:String)" />
+  </x:Members>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
       <x:String>System.Activities</x:String>
@@ -119,9 +128,10 @@
       <AssemblyReference>UiPath.Excel</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Main Sequence" sap:VirtualizedContainerService.HintSize="897.2,2436.8" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="RPA-Bot 2: Auftrag in Buchhaltung erfassen" sap2010:Annotation.AnnotationText="STANDWERK Gruppe 05 – AP-84 (Prozess 01_auftrag, Topic auftrag-erfassen).&#xA;1. Ruft offene External Tasks aus Camunda Platform Run ab (fetchAndLock).&#xA;2. Schreibt die Auftragsdaten in Buchhaltung_STANDWERK.xlsx (Tabellenblatt1) und verifiziert den Eintrag (bis zu 3 Versuche).&#xA;3. Meldet den Abschluss (buchhaltungErfasst = true) bzw. nach 3 Fehlversuchen einen Failure-Incident an Camunda zurück." sap:VirtualizedContainerService.HintSize="897.2,2800" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
-      <Variable x:TypeArguments="sd:DataTable" Name="dtBuchhaltung" />
+      <Variable x:TypeArguments="sd:DataTable" Name="dt_Buchhaltung" />
+      <Variable x:TypeArguments="sd:DataTable" Name="dt_Pruefung" />
       <Variable x:TypeArguments="x:String" Name="angebotssumme" />
       <Variable x:TypeArguments="x:String" Name="messename" />
       <Variable x:TypeArguments="x:String" Name="ansprechpartner" />
@@ -133,27 +143,82 @@
       <Variable x:TypeArguments="x:String" Name="responseBody" />
       <Variable x:TypeArguments="uwahm:HttpResponseSummary" Name="fetchResponse" />
       <Variable x:TypeArguments="uwahm:HttpResponseSummary" Name="completeResponse" />
+      <Variable x:TypeArguments="uwahm:HttpResponseSummary" Name="failureResponse" />
       <Variable x:TypeArguments="x:String" Name="excelPfad" />
+      <Variable x:TypeArguments="x:String" Name="camundaBaseUrl" />
+      <Variable x:TypeArguments="x:String" Name="fetchPayload" />
+      <Variable x:TypeArguments="x:String" Name="completePayload" />
+      <Variable x:TypeArguments="x:String" Name="failurePayload" />
+      <Variable x:TypeArguments="x:Int32" Name="versuch" />
+      <Variable x:TypeArguments="x:Int32" Name="maxVersuche" />
+      <Variable x:TypeArguments="x:Boolean" Name="excelErfolgreich" />
+      <Variable x:TypeArguments="x:String" Name="letzterFehler" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <Assign DisplayName="Excel-Pfad relativ auflösen" sap2010:WorkflowViewState.IdRef="Assign_ExcelPfad">
-      <Assign.To>
-        <OutArgument x:TypeArguments="x:String">[excelPfad]</OutArgument>
-      </Assign.To>
-      <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[If(System.IO.File.Exists(System.IO.Path.GetFullPath("..\Buchhaltung_STANDWERK.xlsx")), System.IO.Path.GetFullPath("..\Buchhaltung_STANDWERK.xlsx"), System.IO.Path.GetFullPath("Buchhaltung_STANDWERK.xlsx"))]</InArgument>
-      </Assign.Value>
-    </Assign>
+    <ui:MultipleAssign DisplayName="Konfiguration und Pfade initialisieren" sap2010:WorkflowViewState.IdRef="MultipleAssign_Init">
+      <ui:MultipleAssign.AssignOperations>
+        <scg:List x:TypeArguments="ui:AssignOperation" Capacity="8">
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOp_BaseUrl">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:String">[camundaBaseUrl]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(in_CamundaBaseUrl), "http://localhost:8080/engine-rest", in_CamundaBaseUrl.TrimEnd("/"c))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOp_MaxVersuche">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:Int32">[maxVersuche]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:Int32">[If(in_MaxVersuche &gt; 0, in_MaxVersuche, 3)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOp_ExcelPfad">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:String">[excelPfad]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:String">[If(Not String.IsNullOrWhiteSpace(in_ExcelPfad), System.IO.Path.GetFullPath(in_ExcelPfad), If(System.IO.File.Exists(System.IO.Path.GetFullPath("..\Buchhaltung_STANDWERK.xlsx")), System.IO.Path.GetFullPath("..\Buchhaltung_STANDWERK.xlsx"), System.IO.Path.GetFullPath("Buchhaltung_STANDWERK.xlsx")))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOp_FetchPayload">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:String">[fetchPayload]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:String">[New Newtonsoft.Json.Linq.JObject(New Newtonsoft.Json.Linq.JProperty("workerId", If(String.IsNullOrWhiteSpace(in_WorkerId), "uipath-bot-2", in_WorkerId)), New Newtonsoft.Json.Linq.JProperty("maxTasks", 1), New Newtonsoft.Json.Linq.JProperty("topics", New Newtonsoft.Json.Linq.JArray(New Newtonsoft.Json.Linq.JObject(New Newtonsoft.Json.Linq.JProperty("topicName", "auftrag-erfassen"), New Newtonsoft.Json.Linq.JProperty("lockDuration", 60000))))).ToString(Newtonsoft.Json.Formatting.None)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOp_OutStatusInit">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:String">[out_Status]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:String">["GESTARTET"]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOp_OutAuftragInit">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:String">[out_VerarbeiteteAuftragsnummer]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:String">[""]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+        </scg:List>
+      </ui:MultipleAssign.AssignOperations>
+    </ui:MultipleAssign>
     <If Condition="[Not System.IO.File.Exists(excelPfad)]" DisplayName="Prüfen: Excel-Datei vorhanden?" sap2010:WorkflowViewState.IdRef="If_ExcelExists">
       <If.Then>
-        <Throw DisplayName="Fehler: Buchhaltung_STANDWERK.xlsx fehlt" Exception="[New System.IO.FileNotFoundException(&quot;Excel-Datei Buchhaltung_STANDWERK.xlsx nicht gefunden. Erwartet im Ordner rpa\ oder im Projektordner RPA_Bot2_Buchhaltung\.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_ExcelMissing" />
+        <Throw DisplayName="Fehler: Buchhaltung_STANDWERK.xlsx fehlt" Exception="[New System.IO.FileNotFoundException(&quot;Excel-Datei Buchhaltung_STANDWERK.xlsx nicht gefunden unter: &quot; &amp; excelPfad &amp; &quot;. Erwartet im Ordner rpa\, im Projektordner RPA_Bot2_Buchhaltung\ oder via Argument in_ExcelPfad.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_ExcelMissing" />
       </If.Then>
     </If>
-    <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" Headers="{x:Null}" LocalFiles="{x:Null}" OAuthToken="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" AuthenticationType="None" ContinueOnError="False" DisableSslVerification="False" DisplayName="HTTP Request: External Task abrufen (fetchAndLock)" EnableCookies="True" FileOverwrite="AutoRename" FollowRedirects="True" FormDataParts="[New List (Of FormDataPart) From _&#xD;&#xA;{&#xD;&#xA;&#x9;New FileFormDataPart(),&#xD;&#xA;&#x9;New BinaryFormDataPart(),&#xD;&#xA;&#x9;New TextFormDataPart()&#xD;&#xA;}]" sap:VirtualizedContainerService.HintSize="513.6,432.8" sap2010:WorkflowViewState.IdRef="NetHttpRequest_1" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="POST" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="Text" RequestUrl="http://localhost:8080/engine-rest/external-task/fetchAndLock" Result="[fetchResponse]" RetryCount="3" RetryStatusCodes="[New List (Of System.Net.HttpStatusCode) From _&#xD;&#xA;{&#xD;&#xA;&#x9;System.Net.HttpStatusCode.RequestTimeout,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.TooManyRequests,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.InternalServerError,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.BadGateway,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.ServiceUnavailable,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.GatewayTimeout&#xD;&#xA;}]" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayload="{}{&quot;workerId&quot;:&quot;uipath-bot-2&quot;,&quot;maxTasks&quot;:1,&quot;topics&quot;:[{&quot;topicName&quot;:&quot;auftrag-erfassen&quot;,&quot;lockDuration&quot;:60000}]}" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True">
+    <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" Headers="{x:Null}" LocalFiles="{x:Null}" OAuthToken="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" AuthenticationType="None" ContinueOnError="False" DisableSslVerification="False" DisplayName="HTTP Request: External Task abrufen (fetchAndLock)" EnableCookies="True" FileOverwrite="AutoRename" FollowRedirects="True" FormDataParts="[New List (Of FormDataPart) From _&#xD;&#xA;{&#xD;&#xA;&#x9;New FileFormDataPart(),&#xD;&#xA;&#x9;New BinaryFormDataPart(),&#xD;&#xA;&#x9;New TextFormDataPart()&#xD;&#xA;}]" sap:VirtualizedContainerService.HintSize="513.6,432.8" sap2010:WorkflowViewState.IdRef="NetHttpRequest_1" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="POST" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="Text" RequestUrl="[camundaBaseUrl &amp; &quot;/external-task/fetchAndLock&quot;]" Result="[fetchResponse]" RetryCount="3" RetryStatusCodes="[New List (Of System.Net.HttpStatusCode) From _&#xD;&#xA;{&#xD;&#xA;&#x9;System.Net.HttpStatusCode.RequestTimeout,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.TooManyRequests,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.InternalServerError,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.BadGateway,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.ServiceUnavailable,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.GatewayTimeout&#xD;&#xA;}]" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayload="[fetchPayload]" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True">
       <uwah:NetHttpRequest.TimeoutInMiliseconds>
         <InArgument x:TypeArguments="s:Nullable(x:Int32)">
           <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="10000" />
@@ -173,18 +238,18 @@
         <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(fetchResponse.TextContent), "[]", fetchResponse.TextContent)]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:DeserializeJsonArray DisplayName="Deserialize JSON Array" sap:VirtualizedContainerService.HintSize="513.6,92" sap2010:WorkflowViewState.IdRef="DeserializeJsonArray_1" JsonArray="[tasksArray]" JsonString="[responseBody]" />
-    <If Condition="[tasksArray IsNot Nothing AndAlso tasksArray.Count &gt; 0]" sap:VirtualizedContainerService.HintSize="513.6,1888.8" sap2010:WorkflowViewState.IdRef="If_1">
+    <ui:DeserializeJsonArray DisplayName="JSON-Taskliste deserialisieren" sap:VirtualizedContainerService.HintSize="513.6,92" sap2010:WorkflowViewState.IdRef="DeserializeJsonArray_1" JsonArray="[tasksArray]" JsonString="[responseBody]" />
+    <If Condition="[tasksArray IsNot Nothing AndAlso tasksArray.Count &gt; 0]" DisplayName="Prüfen: Offener External Task vorhanden?" sap:VirtualizedContainerService.HintSize="513.6,1888.8" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
-        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="512,1533.6" sap2010:WorkflowViewState.IdRef="Sequence_2">
+        <Sequence DisplayName="External Task verarbeiten" sap:VirtualizedContainerService.HintSize="512,1533.6" sap2010:WorkflowViewState.IdRef="Sequence_2">
           <sap:WorkflowViewStateService.ViewState>
             <scg:Dictionary x:TypeArguments="x:String, x:Object">
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <ui:MultipleAssign DisplayName="Multiple Assign" sap:VirtualizedContainerService.HintSize="478.4,336.8" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+          <ui:MultipleAssign DisplayName="Auftragsdaten aus Camunda-Variablen auslesen" sap:VirtualizedContainerService.HintSize="478.4,336.8" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
             <ui:MultipleAssign.AssignOperations>
-              <scg:List x:TypeArguments="ui:AssignOperation" Capacity="8">
+              <scg:List x:TypeArguments="ui:AssignOperation" Capacity="16">
                 <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
                   <ui:AssignOperation.To>
                     <OutArgument x:TypeArguments="njl:JObject">[taskObj]</OutArgument>
@@ -241,13 +306,133 @@
                     <InArgument x:TypeArguments="x:String">[If(taskObj("variables") IsNot Nothing AndAlso taskObj("variables")("angebotssumme") IsNot Nothing AndAlso taskObj("variables")("angebotssumme")("value") IsNot Nothing, taskObj("variables")("angebotssumme")("value").ToString, "")]</InArgument>
                   </ui:AssignOperation.Value>
                 </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_RetryInit1">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:Int32">[versuch]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:Int32">[1]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_RetryInit2">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:Boolean">[excelErfolgreich]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:Boolean">[False]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_RetryInit3">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:String">[letzterFehler]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:String">[""]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
               </scg:List>
             </ui:MultipleAssign.AssignOperations>
           </ui:MultipleAssign>
-          <ui:BuildDataTable DataTable="[dtBuchhaltung]" DisplayName="Build Data Table" sap:VirtualizedContainerService.HintSize="478.4,92" sap2010:WorkflowViewState.IdRef="BuildDataTable_1" TableInfo="&lt;NewDataSet&gt;&#xD;&#xA;  &lt;xs:schema id=&quot;NewDataSet&quot; xmlns=&quot;&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:msdata=&quot;urn:schemas-microsoft-com:xml-msdata&quot;&gt;&#xD;&#xA;    &lt;xs:element name=&quot;NewDataSet&quot; msdata:IsDataSet=&quot;true&quot; msdata:MainDataTable=&quot;TableName&quot; msdata:UseCurrentLocale=&quot;true&quot;&gt;&#xD;&#xA;      &lt;xs:complexType&gt;&#xD;&#xA;        &lt;xs:choice minOccurs=&quot;0&quot; maxOccurs=&quot;unbounded&quot;&gt;&#xD;&#xA;          &lt;xs:element name=&quot;TableName&quot;&gt;&#xD;&#xA;            &lt;xs:complexType&gt;&#xD;&#xA;              &lt;xs:sequence&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Auftragsnummer&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;1000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Kundenname&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;1000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Ansprechpartner&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;1000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Messe&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;100&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Auftragswert_EUR&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;10000000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Anzahlungsrechnung_Status&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;10000000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Erfassungsdatum&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;100000000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;              &lt;/xs:sequence&gt;&#xD;&#xA;            &lt;/xs:complexType&gt;&#xD;&#xA;          &lt;/xs:element&gt;&#xD;&#xA;        &lt;/xs:choice&gt;&#xD;&#xA;      &lt;/xs:complexType&gt;&#xD;&#xA;    &lt;/xs:element&gt;&#xD;&#xA;  &lt;/xs:schema&gt;&#xD;&#xA;&lt;/NewDataSet&gt;" />
-          <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[{auftragsnummer, kundenname, ansprechpartner, messename, angebotssumme, &quot;angelegt&quot;, Now.ToString(&quot;dd.MM.yyyy&quot;)}]" DataTable="[dtBuchhaltung]" DisplayName="Add Data Row" sap:VirtualizedContainerService.HintSize="478.4,220" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
-          <ui:AppendRange DataTable="[dtBuchhaltung]" DisplayName="Append Range Workbook" sap:VirtualizedContainerService.HintSize="478.4,226.4" sap2010:WorkflowViewState.IdRef="AppendRange_1" SheetName="Tabellenblatt1" WorkbookPath="[excelPfad]" />
-          <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" Headers="{x:Null}" LocalFiles="{x:Null}" OAuthToken="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" AuthenticationType="None" ContinueOnError="False" DisableSslVerification="False" DisplayName="HTTP Request: External Task abschließen (complete)" EnableCookies="True" FileOverwrite="AutoRename" FollowRedirects="True" FormDataParts="[New List (Of FormDataPart) From _&#xD;&#xA;{&#xD;&#xA;&#x9;New FileFormDataPart(),&#xD;&#xA;&#x9;New BinaryFormDataPart(),&#xD;&#xA;&#x9;New TextFormDataPart()&#xD;&#xA;}]" sap:VirtualizedContainerService.HintSize="478.4,432.8" sap2010:WorkflowViewState.IdRef="NetHttpRequest_2" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="POST" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="Text" RequestUrl="[&quot;http://localhost:8080/engine-rest/external-task/&quot; &amp; taskId &amp; &quot;/complete&quot;]" Result="[completeResponse]" RetryCount="3" RetryStatusCodes="[New List (Of System.Net.HttpStatusCode) From _&#xD;&#xA;{&#xD;&#xA;&#x9;System.Net.HttpStatusCode.RequestTimeout,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.TooManyRequests,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.InternalServerError,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.BadGateway,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.ServiceUnavailable,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.GatewayTimeout&#xD;&#xA;}]" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayload="{}{&quot;workerId&quot;:&quot;uipath-bot-2&quot;,&quot;variables&quot;:{&quot;buchhaltungErfasst&quot;:{&quot;value&quot;:true,&quot;type&quot;:&quot;Boolean&quot;}}}" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True">
+          <ui:BuildDataTable DataTable="[dt_Buchhaltung]" DisplayName="Buchhaltungs-DataTable aufbauen" sap:VirtualizedContainerService.HintSize="478.4,92" sap2010:WorkflowViewState.IdRef="BuildDataTable_1" TableInfo="&lt;NewDataSet&gt;&#xD;&#xA;  &lt;xs:schema id=&quot;NewDataSet&quot; xmlns=&quot;&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:msdata=&quot;urn:schemas-microsoft-com:xml-msdata&quot;&gt;&#xD;&#xA;    &lt;xs:element name=&quot;NewDataSet&quot; msdata:IsDataSet=&quot;true&quot; msdata:MainDataTable=&quot;TableName&quot; msdata:UseCurrentLocale=&quot;true&quot;&gt;&#xD;&#xA;      &lt;xs:complexType&gt;&#xD;&#xA;        &lt;xs:choice minOccurs=&quot;0&quot; maxOccurs=&quot;unbounded&quot;&gt;&#xD;&#xA;          &lt;xs:element name=&quot;TableName&quot;&gt;&#xD;&#xA;            &lt;xs:complexType&gt;&#xD;&#xA;              &lt;xs:sequence&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Auftragsnummer&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;1000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Kundenname&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;1000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Ansprechpartner&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;1000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Messe&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;100&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Auftragswert_EUR&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;10000000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Anzahlungsrechnung_Status&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;10000000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;                &lt;xs:element name=&quot;Erfassungsdatum&quot; msdata:Caption=&quot;&quot; minOccurs=&quot;0&quot;&gt;&#xD;&#xA;                  &lt;xs:simpleType&gt;&#xD;&#xA;                    &lt;xs:restriction base=&quot;xs:string&quot;&gt;&#xD;&#xA;                      &lt;xs:maxLength value=&quot;100000000&quot; /&gt;&#xD;&#xA;                    &lt;/xs:restriction&gt;&#xD;&#xA;                  &lt;/xs:simpleType&gt;&#xD;&#xA;                &lt;/xs:element&gt;&#xD;&#xA;              &lt;/xs:sequence&gt;&#xD;&#xA;            &lt;/xs:complexType&gt;&#xD;&#xA;          &lt;/xs:element&gt;&#xD;&#xA;        &lt;/xs:choice&gt;&#xD;&#xA;      &lt;/xs:complexType&gt;&#xD;&#xA;    &lt;/xs:element&gt;&#xD;&#xA;  &lt;/xs:schema&gt;&#xD;&#xA;&lt;/NewDataSet&gt;" />
+          <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[{auftragsnummer, kundenname, ansprechpartner, messename, angebotssumme, &quot;angelegt&quot;, Now.ToString(&quot;dd.MM.yyyy&quot;)}]" DataTable="[dt_Buchhaltung]" DisplayName="Auftragszeile zu DataTable hinzufügen" sap:VirtualizedContainerService.HintSize="478.4,220" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
+          <ui:InterruptibleWhile CurrentIndex="{x:Null}" Condition="[Not excelErfolgreich AndAlso versuch &lt;= maxVersuche]" DisplayName="Excel-Eintrag mit bis zu 3 Versuchen schreiben und prüfen" sap2010:WorkflowViewState.IdRef="While_ExcelRetry">
+            <ui:InterruptibleWhile.Body>
+              <TryCatch DisplayName="TryCatch: Excel schreiben und verifizieren" sap2010:WorkflowViewState.IdRef="TryCatch_Excel">
+                <TryCatch.Try>
+                  <Sequence DisplayName="In Excel schreiben und Eintrag prüfen" sap2010:WorkflowViewState.IdRef="Sequence_ExcelTry">
+                    <ui:AppendRange DataTable="[dt_Buchhaltung]" DisplayName="Auftragszeile an Buchhaltungstabelle anhängen" sap:VirtualizedContainerService.HintSize="478.4,226.4" sap2010:WorkflowViewState.IdRef="AppendRange_1" SheetName="[in_SheetName]" WorkbookPath="[excelPfad]" />
+                    <uea:ReadRange AddHeaders="True" DataTable="[dt_Pruefung]" DisplayName="Buchhaltungstabelle zur Verifikation lesen" Range="[&quot;&quot;]" SheetName="[in_SheetName]" WorkbookPath="[excelPfad]" sap2010:WorkflowViewState.IdRef="ReadRange_Verify" />
+                    <If Condition="[dt_Pruefung Is Nothing OrElse dt_Pruefung.Rows.Count = 0 OrElse Not String.Equals(dt_Pruefung.Rows(dt_Pruefung.Rows.Count - 1)(&quot;Auftragsnummer&quot;).ToString.Trim, auftragsnummer.Trim, StringComparison.Ordinal)]" DisplayName="Prüfen: Wurde Auftrag korrekt gespeichert?" sap2010:WorkflowViewState.IdRef="If_VerifyRow">
+                      <If.Then>
+                        <Throw DisplayName="Fehler: Verifikation in Excel fehlgeschlagen" Exception="[New System.Exception(&quot;Verifikation fehlgeschlagen: Auftragsnummer '&quot; &amp; auftragsnummer &amp; &quot;' wurde nicht als letzte Zeile in '&quot; &amp; in_SheetName &amp; &quot;' gefunden.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_VerifyFailed" />
+                      </If.Then>
+                    </If>
+                    <Assign DisplayName="Excel-Erfassung als erfolgreich markieren" sap2010:WorkflowViewState.IdRef="Assign_ExcelOk">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:Boolean">[excelErfolgreich]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:Boolean">[True]</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                  </Sequence>
+                </TryCatch.Try>
+                <TryCatch.Catches>
+                  <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_ExcelError">
+                    <ActivityAction x:TypeArguments="s:Exception">
+                      <ActivityAction.Argument>
+                        <DelegateInArgument x:TypeArguments="s:Exception" Name="ex" />
+                      </ActivityAction.Argument>
+                      <Sequence DisplayName="Fehler bei Excel-Zugriff protokollieren und Retry vorbereiten" sap2010:WorkflowViewState.IdRef="Sequence_ExcelCatch">
+                        <Assign DisplayName="Letzte Fehlermeldung merken" sap2010:WorkflowViewState.IdRef="Assign_LastError">
+                          <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[letzterFehler]</OutArgument>
+                          </Assign.To>
+                          <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[ex.Message]</InArgument>
+                          </Assign.Value>
+                        </Assign>
+                        <ui:LogMessage DisplayName="Log: Excel-Versuch fehlgeschlagen" Level="Warn" Message="[&quot;[AP-84] Versuch &quot; &amp; versuch.ToString &amp; &quot;/&quot; &amp; maxVersuche.ToString &amp; &quot; fuer Auftrag '&quot; &amp; auftragsnummer &amp; &quot;' fehlgeschlagen: &quot; &amp; ex.Message]" sap2010:WorkflowViewState.IdRef="LogMessage_RetryWarn" />
+                        <Assign DisplayName="Versuchszähler erhöhen" sap2010:WorkflowViewState.IdRef="Assign_IncRetry">
+                          <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[versuch]</OutArgument>
+                          </Assign.To>
+                          <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[versuch + 1]</InArgument>
+                          </Assign.Value>
+                        </Assign>
+                        <If Condition="[versuch &lt;= maxVersuche]" DisplayName="Prüfen: Weiterer Versuch ausstehend?" sap2010:WorkflowViewState.IdRef="If_DelayBeforeRetry">
+                          <If.Then>
+                            <Delay DisplayName="Wartezeit vor erneutem Versuch (2s)" Duration="00:00:02" sap2010:WorkflowViewState.IdRef="Delay_Retry" />
+                          </If.Then>
+                        </If>
+                      </Sequence>
+                    </ActivityAction>
+                  </Catch>
+                </TryCatch.Catches>
+              </TryCatch>
+            </ui:InterruptibleWhile.Body>
+          </ui:InterruptibleWhile>
+          <If Condition="[Not excelErfolgreich]" DisplayName="Prüfen: Excel-Erfassung endgültig fehlgeschlagen?" sap2010:WorkflowViewState.IdRef="If_ExcelFailed">
+            <If.Then>
+              <Sequence DisplayName="Failure an Camunda melden und abbrechen" sap2010:WorkflowViewState.IdRef="Sequence_ReportFailure">
+                <Assign DisplayName="Failure-JSON für Camunda erstellen" sap2010:WorkflowViewState.IdRef="Assign_FailurePayload">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[failurePayload]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">[New Newtonsoft.Json.Linq.JObject(New Newtonsoft.Json.Linq.JProperty("workerId", If(String.IsNullOrWhiteSpace(in_WorkerId), "uipath-bot-2", in_WorkerId)), New Newtonsoft.Json.Linq.JProperty("errorMessage", If(letzterFehler.Length &gt; 600, letzterFehler.Substring(0, 600), letzterFehler)), New Newtonsoft.Json.Linq.JProperty("retries", 0), New Newtonsoft.Json.Linq.JProperty("retryTimeout", 0)).ToString(Newtonsoft.Json.Formatting.None)]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" Headers="{x:Null}" LocalFiles="{x:Null}" OAuthToken="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" AuthenticationType="None" ContinueOnError="True" DisableSslVerification="False" DisplayName="HTTP Request: Fehler an Camunda melden (failure)" EnableCookies="True" FileOverwrite="AutoRename" FollowRedirects="True" FormDataParts="[New List (Of FormDataPart) From _&#xD;&#xA;{&#xD;&#xA;&#x9;New FileFormDataPart(),&#xD;&#xA;&#x9;New BinaryFormDataPart(),&#xD;&#xA;&#x9;New TextFormDataPart()&#xD;&#xA;}]" sap2010:WorkflowViewState.IdRef="NetHttpRequest_Failure" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="POST" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="Text" RequestUrl="[camundaBaseUrl &amp; &quot;/external-task/&quot; &amp; taskId &amp; &quot;/failure&quot;]" Result="[failureResponse]" RetryCount="1" RetryStatusCodes="[New List (Of System.Net.HttpStatusCode) From _&#xD;&#xA;{&#xD;&#xA;&#x9;System.Net.HttpStatusCode.RequestTimeout,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.InternalServerError,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.ServiceUnavailable&#xD;&#xA;}]" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayload="[failurePayload]" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True">
+                  <uwah:NetHttpRequest.TimeoutInMiliseconds>
+                    <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+                      <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="10000" />
+                    </InArgument>
+                  </uwah:NetHttpRequest.TimeoutInMiliseconds>
+                </uwah:NetHttpRequest>
+                <Assign DisplayName="Ausgabestatus auf FEHLGESCHLAGEN setzen" sap2010:WorkflowViewState.IdRef="Assign_StatusFailed">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[out_Status]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">["FEHLGESCHLAGEN"]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <ui:LogMessage DisplayName="Log: Endgültiger Fehler gemeldet" Level="Error" Message="[&quot;[AP-84] Auftrag '&quot; &amp; auftragsnummer &amp; &quot;' konnte nach &quot; &amp; maxVersuche.ToString &amp; &quot; Versuchen nicht in Buchhaltung erfasst werden. Incident an Camunda gemeldet: &quot; &amp; letzterFehler]" sap2010:WorkflowViewState.IdRef="LogMessage_FinalError" />
+                <Throw DisplayName="Fehler: Buchhaltungserfassung nach 3 Versuchen fehlgeschlagen" Exception="[New System.Exception(&quot;Buchhaltungserfassung fuer Auftrag '&quot; &amp; auftragsnummer &amp; &quot;' nach &quot; &amp; maxVersuche.ToString &amp; &quot; Versuchen fehlgeschlagen: &quot; &amp; letzterFehler)]" sap2010:WorkflowViewState.IdRef="Throw_ExcelFinalFailed" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <Assign DisplayName="Complete-JSON für Camunda erstellen" sap2010:WorkflowViewState.IdRef="Assign_CompletePayload">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[completePayload]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[New Newtonsoft.Json.Linq.JObject(New Newtonsoft.Json.Linq.JProperty("workerId", If(String.IsNullOrWhiteSpace(in_WorkerId), "uipath-bot-2", in_WorkerId)), New Newtonsoft.Json.Linq.JProperty("variables", New Newtonsoft.Json.Linq.JObject(New Newtonsoft.Json.Linq.JProperty("buchhaltungErfasst", New Newtonsoft.Json.Linq.JObject(New Newtonsoft.Json.Linq.JProperty("value", True), New Newtonsoft.Json.Linq.JProperty("type", "Boolean")))))).ToString(Newtonsoft.Json.Formatting.None)]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" Headers="{x:Null}" LocalFiles="{x:Null}" OAuthToken="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" AuthenticationType="None" ContinueOnError="False" DisableSslVerification="False" DisplayName="HTTP Request: External Task abschließen (complete)" EnableCookies="True" FileOverwrite="AutoRename" FollowRedirects="True" FormDataParts="[New List (Of FormDataPart) From _&#xD;&#xA;{&#xD;&#xA;&#x9;New FileFormDataPart(),&#xD;&#xA;&#x9;New BinaryFormDataPart(),&#xD;&#xA;&#x9;New TextFormDataPart()&#xD;&#xA;}]" sap:VirtualizedContainerService.HintSize="478.4,432.8" sap2010:WorkflowViewState.IdRef="NetHttpRequest_2" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="POST" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="Text" RequestUrl="[camundaBaseUrl &amp; &quot;/external-task/&quot; &amp; taskId &amp; &quot;/complete&quot;]" Result="[completeResponse]" RetryCount="3" RetryStatusCodes="[New List (Of System.Net.HttpStatusCode) From _&#xD;&#xA;{&#xD;&#xA;&#x9;System.Net.HttpStatusCode.RequestTimeout,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.TooManyRequests,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.InternalServerError,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.BadGateway,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.ServiceUnavailable,&#xD;&#xA;&#x9;System.Net.HttpStatusCode.GatewayTimeout&#xD;&#xA;}]" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayload="[completePayload]" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True">
             <uwah:NetHttpRequest.TimeoutInMiliseconds>
               <InArgument x:TypeArguments="s:Nullable(x:Int32)">
                 <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="10000" />
@@ -259,17 +444,47 @@
               <Throw DisplayName="Fehler: Camunda complete fehlgeschlagen" Exception="[New System.Exception(&quot;Camunda complete fehlgeschlagen fuer Task &quot; &amp; taskId &amp; &quot;: HTTP &quot; &amp; If(completeResponse IsNot Nothing, CInt(completeResponse.StatusCode).ToString &amp; &quot; - &quot; &amp; completeResponse.TextContent, &quot;keine Antwort&quot;))]" sap2010:WorkflowViewState.IdRef="Throw_CompleteFailed" />
             </If.Then>
           </If>
-          <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="478.4,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Auftrag &quot; &amp; auftragsnummer &amp; &quot; in Buchhaltung erfasst (&quot; &amp; excelPfad &amp; &quot;).&quot;]" />
+          <ui:MultipleAssign DisplayName="Erfolgreiche Ausgabe-Argumente setzen" sap2010:WorkflowViewState.IdRef="MultipleAssign_SuccessOut">
+            <ui:MultipleAssign.AssignOperations>
+              <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOp_OutAuftragOk">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:String">[out_VerarbeiteteAuftragsnummer]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:String">[auftragsnummer]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOp_OutStatusOk">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:String">[out_Status]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:String">["ERFASST"]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+              </scg:List>
+            </ui:MultipleAssign.AssignOperations>
+          </ui:MultipleAssign>
+          <ui:LogMessage DisplayName="Log: Auftrag erfolgreich in Buchhaltung erfasst" Level="Info" sap:VirtualizedContainerService.HintSize="478.4,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;[AP-84] Auftrag &quot; &amp; auftragsnummer &amp; &quot; in Buchhaltung erfasst und verifiziert (&quot; &amp; excelPfad &amp; &quot;).&quot;]" />
         </Sequence>
       </If.Then>
       <If.Else>
-        <Sequence DisplayName="Else" sap:VirtualizedContainerService.HintSize="512,225.6" sap2010:WorkflowViewState.IdRef="Sequence_3">
+        <Sequence DisplayName="Kein offener Task vorhanden" sap:VirtualizedContainerService.HintSize="512,225.6" sap2010:WorkflowViewState.IdRef="Sequence_3">
           <sap:WorkflowViewStateService.ViewState>
             <scg:Dictionary x:TypeArguments="x:String, x:Object">
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="478.4,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Kein offener Task fuer topic 'auftrag-erfassen' vorhanden.&quot;]" />
+          <Assign DisplayName="Ausgabestatus auf KEIN_TASK setzen" sap2010:WorkflowViewState.IdRef="Assign_StatusNoTask">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[out_Status]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">["KEIN_TASK"]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <ui:LogMessage DisplayName="Log: Kein offener Task vorhanden" Level="Info" sap:VirtualizedContainerService.HintSize="478.4,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;[AP-84] Kein offener Task fuer topic 'auftrag-erfassen' vorhanden.&quot;]" />
         </Sequence>
       </If.Else>
     </If>
