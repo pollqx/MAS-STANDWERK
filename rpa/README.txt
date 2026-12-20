@@ -38,9 +38,9 @@ Falls eines fehlt: Oben auf **Pakete verwalten → Alle Pakete** gehen, nach dem
 
 ## 4. Excel-Datei prüfen
 
-Stelle sicher, dass im Projektordner **`RPA_Bot2_Buchhaltung`** (auf derselben Ebene wie `Main.xaml`) die Datei **`Buchhaltung_STANDWERK.xlsx`** liegt:
+Die Datei **`Buchhaltung_STANDWERK.xlsx`** liegt im Ordner **`rpa/`** (eine Ebene über `RPA_Bot2_Buchhaltung`, relativer Pfad `..\Buchhaltung_STANDWERK.xlsx`). Alternativ erkennt der Bot die Datei auch direkt im Projektordner `RPA_Bot2_Buchhaltung\`:
 
-* **Tabellenblattname:** `Tabelle1`
+* **Tabellenblattname:** `Tabellenblatt1`
 * **Spaltenüberschriften in Zeile 1 (Reihenfolge beachten):**
   1. `Auftragsnummer`
   2. `Kundenname`
@@ -59,3 +59,10 @@ Stelle sicher, dass im Projektordner **`RPA_Bot2_Buchhaltung`** (auf derselben E
 1. **Camunda Run mit REST-API starten:**
    ```cmd
    start.bat --rest
+   ```
+2. **Prozess `Auftrag / Bestellung` in der Camunda Tasklist durchlaufen**, bis die Prozessinstanz am External Task `Auftrag in Buchhaltung erfassen (RPA-Bot)` (Topic `auftrag-erfassen`) steht.
+3. **In UiPath Studio `Main.xaml` ausführen** (*Ausführen / Debuggen*).
+4. **Ergebnis prüfen:**
+   * Im UiPath-Ausgabeprotokoll erscheint `Auftrag AT-... in Buchhaltung erfasst (...)`.
+   * In `rpa/Buchhaltung_STANDWERK.xlsx` (Blatt `Tabellenblatt1`) wurde eine neue Zeile mit den Auftragsdaten angehängt.
+   * Im Camunda Cockpit ist die Prozessinstanz bis zum Endereignis `Auftrag erfasst` durchgelaufen (`buchhaltungErfasst = true`).
