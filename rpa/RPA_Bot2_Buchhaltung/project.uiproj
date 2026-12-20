@@ -1,6 +1,6 @@
 {
   "Name": "RPA_Bot2_Buchhaltung",
   "ProjectType": "Process",
-  "Description": "Leerer Prozess",
+  "Description": "STANDWERK AP-84 RPA-Bot 2 (01_auftrag): Auftrag in Buchhaltung erfassen (Topic auftrag-erfassen)",
   "MainFile": "Main.xaml"
 }
