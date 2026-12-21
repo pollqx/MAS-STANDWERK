@@ -1,6 +1,6 @@
 # Service: Servicemeldung bearbeiten
 
-STANDWERK · Gruppe 05 · Verantwortlich: Anahita Karimi · Version 1.3 · Stand 17.12.2026
+STANDWERK · Gruppe 05 · Verantwortlich: Anahita Karimi · Version 1.4 · Stand 18.12.2026
 
 ---
 
@@ -22,15 +22,15 @@ Zum Schluss erhält der Kunde in allen drei Fällen eine Abschlussmeldung per E-
 
 | Datei / Ordner | Inhalt |
 |---|---|
-| `01_Prozess/bpmn/Service_Hauptprozess_STANDWERK.bpmn` | Hauptprozess „Servicemeldung bearbeiten“ (Prozess-ID `Process_Service`) |
-| `01_Prozess/bpmn/Service_Subprozess_StoerungBeheben.bpmn` | Subprozess „Störung beheben“ (Prozess-ID `Process_StoerungBeheben`), aufgerufen per Call Activity |
-| `01_Prozess/forms/service_start.form` | Startformular |
-| `01_Prozess/forms/service_ut01_meldung_pruefen.form` bis `service_ut04_ablehnung_begruenden.form` | Formulare der User Tasks im **Hauptprozess** (ut01–ut04) |
-| `01_Prozess/forms/service_ut05_ferndiagnose.form` bis `service_ut10_bestaetigen.form` | Formulare der User Tasks im **Subprozess** (ut05–ut10) |
-| `02_RPA_GutschriftErfassen/RPA_GutschriftErfassen.zip` | Vollständiges UiPath-Projekt des RPA-Bots „Gutschrift erfassen“ (`Main.xaml`, `project.json` usw.) |
-| `02_RPA_GutschriftErfassen/Buchhaltung_STANDWERK.xlsx` | Buchhaltungstabelle, in die der Bot schreibt (Testdaten, fiktiv) |
-| `03_Mockups/` | Skizzen der Benutzerformulare aus Aufgabe 2 |
-| `04_Testnachweise/` | Screenshots erfolgreicher Tests (Slack-Nachricht, Excel nach Bot-Lauf) |
+| `workflows/03_service/bpmn/Service_Hauptprozess_STANDWERK.bpmn` | Hauptprozess „Servicemeldung bearbeiten“ (Prozess-ID `Process_Service`) |
+| `workflows/03_service/bpmn/Service_Subprozess_StoerungBeheben.bpmn` | Subprozess „Störung beheben“ (Prozess-ID `Process_StoerungBeheben`), aufgerufen per Call Activity |
+| `workflows/03_service/forms/service_start.form` | Startformular |
+| `workflows/03_service/forms/service_ut01_meldung_pruefen.form` bis `service_ut04_ablehnung_begruenden.form` | Formulare der User Tasks im **Hauptprozess** (ut01–ut04) |
+| `workflows/03_service/forms/service_ut05_ferndiagnose.form` bis `service_ut10_bestaetigen.form` | Formulare der User Tasks im **Subprozess** (ut05–ut10) |
+| `rpa/RPA_GutschriftErfassen/` | Vollständiges UiPath-Projekt des RPA-Bots „Gutschrift erfassen“ (`Main.xaml`, `project.json` usw.) |
+| `rpa/Buchhaltungstabelle_bot3.xlsx` | Buchhaltungstabelle, in die der Bot schreibt (Testdaten, fiktiv) |
+
+Die Script-Tasks (Slack-Webhook, E-Mails) sind direkt im BPMN hinterlegt (Inline-JavaScript), daher bleibt `workflows/03_service/scripts/` leer. Mockups und Testnachweise (Screenshots) liegen im Google Drive unter *06_Fachkonzept Modelle / Service*.
 
 Die Formulare sind Camunda Forms. Jedes zeigt oben einen kurzen Bearbeitungshinweis, darunter die Falldaten (nur lesbar) und die Eingabefelder. Jede User Task hat außerdem eine Beschreibung, die in der Tasklist im Reiter **Description** erscheint.
 
@@ -58,7 +58,7 @@ Die Formulare sind mit Binding `deployment` verknüpft. Sie müssen deshalb **im
 
 ### 4.1 Variante A (empfohlen): über den Ordner `resources`
 
-1. Beide `.bpmn`-Dateien und **alle 11 `.form`-Dateien** (aus `01_Prozess/bpmn` und `01_Prozess/forms`) in den Ordner `camunda-bpm-run-7.23.0/configuration/resources` kopieren (direkt hinein, kein Unterordner).
+1. Beide `.bpmn`-Dateien und **alle 11 `.form`-Dateien** (aus `workflows/03_service/bpmn` und `workflows/03_service/forms`) in den Ordner `camunda-bpm-run-7.23.0/configuration/resources` kopieren (direkt hinein, kein Unterordner).
 2. Camunda Run starten bzw. neu starten (siehe 4.3). Beim Start wird alles automatisch in einem Deployment deployt.
 3. **Kontrolle im Log:** Die Zeile `Auto-Deploying resources: [...]` muss die Dateinamen enthalten. Steht dort `[]`, liegen die Dateien im falschen Ordner.
 
@@ -101,16 +101,14 @@ Der Schritt „Gutschrift in Buchhaltung erfassen“ ist ein External Task mit d
 
 1. **Aufgabe abholen:** HTTP POST an `/engine-rest/external-task/fetchAndLock` (Worker `uipath-bot`, Sperre 60 Sekunden). Dabei werden `auftragsnummer`, `gutschriftBetrag` und `gutschriftBegruendung` gelesen. Gibt es keine offene Aufgabe, meldet der Bot „Keine Gutschrift offen“ und endet.
 2. **Gutschriftnummer erzeugen:** `GS-` + Datum und Uhrzeit, z. B. `GS-20261216-235850`.
-3. **In Excel eintragen:** Der Bot öffnet `Buchhaltung_STANDWERK.xlsx`, Blatt `Tabelle1`, sucht die Zeile mit der Auftragsnummer und schreibt Gutschrift (Spalte D), Grund (E) und Gutschriftnummer (F). Danach speichert er die Datei.
+3. **In Excel eintragen:** Der Bot öffnet `Buchhaltungstabelle_bot3.xlsx`, Blatt `Tabelle1`, sucht die Zeile mit der Auftragsnummer und schreibt Gutschrift (Spalte D), Grund (E) und Gutschriftnummer (F). Danach speichert er die Datei.
 4. **Abschluss melden:** HTTP POST an `/engine-rest/external-task/{id}/complete` mit der Variable `gutschriftNummer`. Der Prozess läuft weiter zur Abschlussmeldung.
 
 ### 5.2 Einrichten
 
-1. `Buchhaltung_STANDWERK.xlsx` in einen beliebigen Ordner legen und **Excel schließen**. Spalten- und Blattnamen nicht ändern.
-2. `RPA_GutschriftErfassen.zip` entpacken (Rechtsklick → Alle extrahieren).
-3. UiPath Studio → **Lokales Projekt öffnen** → im entpackten Ordner `project.json` auswählen. Fehlende Pakete lädt Studio beim ersten Öffnen automatisch (u. a. `UiPath.WebAPI.Activities`, `UiPath.Excel.Activities`).
-4. In `Main.xaml` bei der Aktivität **Use Excel File** den **Arbeitsmappenpfad** auf den eigenen Speicherort ändern, in Anführungszeichen, z. B. `"C:\STANDWERK\Buchhaltung_STANDWERK.xlsx"`. Am einfachsten über das Ordner-Symbol neben dem Feld.
-5. **Strg + S**.
+1. Die Datei `rpa/Buchhaltungstabelle_bot3.xlsx` bleibt, wo sie ist, und muss geschlossen sein. Spalten- und Blattnamen nicht ändern.
+2. Den Ordner `rpa/RPA_GutschriftErfassen` in UiPath Studio öffnen: **Lokales Projekt öffnen** → `project.json`. Fehlende Pakete lädt Studio beim ersten Öffnen automatisch (u. a. `UiPath.WebAPI.Activities`, `UiPath.Excel.Activities`).
+3. Am Bot muss nichts angepasst werden. Der Excel-Pfad ist als Argument `in_ExcelPfad` mit dem Standardwert `"..\Buchhaltungstabelle_bot3.xlsx"` hinterlegt. UiPath startet im Projektordner, `..\` ist also der Ordner `rpa/`.
 
 Camunda Run muss auf **demselben Rechner** laufen, da der Bot `http://localhost:8080` anspricht.
 
@@ -194,7 +192,7 @@ Wenn ein Prozess bei „Gutschrift in Buchhaltung erfassen“ wartet (siehe Test
 3. Excel schließen und den Bot in UiPath Studio mit **F5** starten (siehe 5.3). Ohne UiPath den Schritt von Hand abschließen, siehe 7.1.
 
 **Erwartetes Ergebnis (mit Bot)**
-- In `Buchhaltung_STANDWERK.xlsx` stehen in der Zeile von AT-2026-00123: Gutschrift **450 €**, die Begründung und eine Gutschriftnummer `GS-JJJJMMTT-hhmmss`.
+- In `Buchhaltungstabelle_bot3.xlsx` stehen in der Zeile von AT-2026-00123: Gutschrift **450 €**, die Begründung und eine Gutschriftnummer `GS-JJJJMMTT-hhmmss`.
 - Im Cockpit ist die Instanz nicht mehr bei „Gutschrift in Buchhaltung erfassen“.
 - Die Abschlussmeldung im Log enthält „Gutschrift: 450 EUR (Gutschrift-Nr. GS-…)“ und die Begründung.
 
@@ -272,7 +270,8 @@ start.bat
 | `A Camunda Run instance is already in operation` | Camunda läuft noch, z. B. im Hintergrund nach `./start.sh` ohne Parameter | `./shutdown.sh` ausführen. Hilft das nicht, die Datei `internal/run.pid` löschen. Danach neu starten. |
 | Keine Slack-Nachricht, Log zeigt „Umgebungsvariable … fehlt“ | Variable nicht gesetzt oder Camunda nicht neu gestartet | Camunda beenden, Variable im selben Fenster setzen, neu starten (siehe 7.2) |
 | Prozess hängt bei „Gutschrift in Buchhaltung erfassen“ | Wartet auf den RPA-Bot | Bot starten (5.3) oder Schritt von Hand abschließen (7.1) |
-| UiPath: „Ordner … ist nicht vorhanden“ | Pfad in **Use Excel File** passt nicht zum Speicherort der Excel-Datei | Pfad anpassen (5.2, Schritt 4), mit Strg + S speichern |
+| UiPath: „Ordner … ist nicht vorhanden“ oder Datei nicht gefunden | `Buchhaltungstabelle_bot3.xlsx` liegt nicht eine Ebene über dem Projektordner | Datei neben den Ordner `RPA_GutschriftErfassen` legen (siehe 5.2) |
+| UiPath: Read Range mit Fehler `0x800AC472` | Excel ist blockiert, meist weil die Datei aus dem Internet heruntergeladen wurde (Geschützte Ansicht) oder Excel noch läuft | Rechtsklick auf die Datei → Eigenschaften → „Zulassen“ anhaken; Excel im Task-Manager beenden; 60 Sekunden warten und Bot neu starten |
 | Bot meldet „Keine Gutschrift offen“, obwohl ein Prozess wartet | Aufgabe ist noch von einem vorherigen Lauf gesperrt | 60 Sekunden warten und erneut starten |
 | Incident im Cockpit bei einem Script-Task | Fehler im Skript (Script-Tasks laufen asynchron) | Fehlermeldung unter **Incidents** ansehen, nach der Korrektur **Retry** klicken |
 
@@ -322,6 +321,7 @@ Die Script-Tasks sind asynchron (`asyncBefore`). Ein Fehler erscheint daher als 
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.4 | 18.12.2026 | Excel-Pfad im Bot als relatives Argument `in_ExcelPfad`, Tabelle heißt `Buchhaltungstabelle_bot3.xlsx`, kein Anpassen des Bots mehr nötig |
 | 1.3 | 17.12.2026 | RPA-Bot „Gutschrift erfassen“ fertig (UiPath-Projekt + Buchhaltungstabelle); Deployment über `configuration/resources`; Java-21-Hinweise für Windows; Testfall 4 mit Bot; Slack-Anbindung erfolgreich getestet (Start-Befehle für macOS, PowerShell und cmd); neue Einträge unter „Probleme und Lösungen“ |
 | 1.2 | 14.12.2026 | Umstellung auf Camunda Forms mit Bearbeitungshinweisen; Prüfung von Auftragsnummer, E-Mail und Telefon im Startformular |
 | 1.1 | 08.12.2026 | Script-Tasks für Slack und E-Mail, Andockstelle für den RPA-Bot, neue Felder |
