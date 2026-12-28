@@ -119,5 +119,4 @@ Voraussetzungen: Camunda 7 Run **7.23** (mit Java 17), Node.js 18+ für die Skri
 * Ablauf: `fetchAndLock` (1 Task) → kein Task: Log-Meldung und Ende → Browser-Formular ausfüllen → Ergebnis lesen → `complete`. Bei einem Fehler meldet der Bot `failure` mit 0 Retries → Incident im Cockpit.
 * **Wichtig beim Test von „Stellenanzeige veröffentlichen“:** Den Mock-Worker vorher beenden (Strg+C), sonst übernimmt der Mock diesen Task.
 * Details: `README.md` im jeweiligen Bot-Ordner.
-* **Status 17.12.2026:** Topics und Rückgabevariablen mit dem BPMN abgeglichen; der Bot-Code wurde gegen eine REST-Simulation geprüft. Ein Lauf in UiPath Studio auf Windows steht noch aus.
-
+* **Status 18.12.2026:** Beide Bots wurden in UiPath Studio auf Windows erfolgreich getestet (Ergebnisse: `JOB-20261218-1523` und `SW-1001`).
