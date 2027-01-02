@@ -39,6 +39,13 @@
       "readonly": true
     },
     {
+      "label": "Beanstandung aus Wareneingang (bei Nachlieferung)",
+      "type": "textarea",
+      "id": "Field_UT05_ro_wareneingangBeanstandung",
+      "key": "wareneingangBeanstandung",
+      "readonly": true
+    },
+    {
       "text": "### Bestell- / Mietdaten",
       "type": "text",
       "id": "Field_UT05_Sec_Eingabe"
@@ -58,6 +65,8 @@
       "type": "datetime",
       "id": "Field_UT05_lieferdatumGeplant",
       "key": "lieferdatumGeplant",
+      "description": "Darf nicht in der Vergangenheit liegen",
+      "disallowPassedDates": true,
       "validate": {
         "required": true
       }

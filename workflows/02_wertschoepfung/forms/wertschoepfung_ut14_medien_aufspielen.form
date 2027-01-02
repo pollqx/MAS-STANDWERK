@@ -122,7 +122,11 @@
       "type": "checkbox",
       "id": "Field_UT14_medienAufgespielt",
       "key": "medienAufgespielt",
-      "defaultValue": true
+      "description": "Pflichtbestätigung: Aufgabe kann erst abgeschlossen werden, wenn alle freigegebenen Kundeninhalte aufgespielt sind.",
+      "defaultValue": false,
+      "validate": {
+        "required": true
+      }
     }
   ],
   "type": "default",

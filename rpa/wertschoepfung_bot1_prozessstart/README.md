@@ -2,7 +2,7 @@
 
 **Projekt:** STANDWERK (Gruppe 05) – Modul Modellierung von Anwendungssystemen  
 **Prozess:** `02_wertschoepfung` (*Messestand umsetzen*, `Process_Wertschoepfung`)  
-**Verantwortlich:** David Marcel Mayer · **Stand:** 18.12.2026
+**Verantwortlich:** David Marcel Mayer · **Stand:** 02.01.2027
 
 Vollständiges UiPath-Projekt (Windows / VB.NET) zur Umsetzung von **Aufgabe 3B (`AP-82`)**: Der Bot meldet sich automatisch in der lokalen **Camunda Platform 7 Tasklist** an, liest die in `AP-83` bereitgestellte Eingabetabelle mit **10 validen Messestand-Aufträgen** (`AT-2026-00101` bis `AT-2026-00110`) ein, füllt für jede Zeile das Camunda-Startformular (`wertschoepfung_start.form`) aus und startet eine neue Prozessinstanz. Fehlerhafte Zeilen werden protokolliert und übersprungen, ohne den restlichen Durchlauf abzubrechen.
 
@@ -102,4 +102,5 @@ Alle Eingabeargumente besitzen funktionierende Standardwerte, sodass der Bot in 
 | :--- | :--- | :--- | :--- | :--- |
 | **`F-01`** | `Main.xaml` (`NApplicationCard`) | Erster Live-Lauf brach mit *„Erweiterung ist nicht installiert“* ab, da auf dem Testrechner die Edge-Erweiterung nicht im Browser aktiviert war (entspricht Sprint-5-Risiko `R4`). | `WebDriverMode="DevTools"` am `NApplicationCard` ergänzt; Edge/Chrome werden seither ohne manuelle Erweiterungsinstallation direkt per Chromium DevTools gesteuert. Verifiziert in `TF-RPA-02` bis `TF-RPA-04`. | **Behoben** |
 | **`F-02`** | `Main.xaml` (`TryCatch` / Recovery) | Im ersten Negativlauf wurde der Validierungsfehler in Zeile 2 korrekt erkannt, der Recovery-Selektor mit Komma-CSS-Liste und `CheckVisibility="True"` schloss jedoch das Formular-Modal nicht, wodurch Zeile 3 blockierte. | Recovery auf dedizierten Selektor `.modal-footer .col-xs-8 button.btn-link` (`CheckVisibility="False"`), anschließendes `WaitDisappear` und `NGoToUrl`-Fallback umgestellt. In `TF-RPA-03` erfolgreich verifiziert (`2` gestartet, `1` übersprungen). | **Behoben** |
+| **`F-03`** | `Main.xaml` (`NCheckState_1`, `NClick_LoginSubmit`, `NClick_StartProcessNav`) | **Peer-Review Team 12 (`AP-107` / 02.01.2027):** Beim ersten Kaltstart wurde der Login übersprungen, da `Timeout="8"` nicht reichte, bis das Login-Formular sichtbar war. | `NCheckState_1` (`Timeout`: `8` → `30` s), `NClick_LoginSubmit` (`DelayAfter`: `0.5` → `1.0` s) und `NClick_StartProcessNav` (`Timeout`: `20` → `30` s) erhöht. XAML/XML-Wohlgeformtheit, alle 10 CSV-Datensätze (`TF-04`) und sämtliche Tasklist-UI-Selektoren wurden live gegen Camunda 7.23.0 (Playwright) verifiziert. | **Behoben** *(einmaliger Kaltstart-Gegencheck in UiPath Studio unter Windows vor Abgabe empfohlen)* |
 

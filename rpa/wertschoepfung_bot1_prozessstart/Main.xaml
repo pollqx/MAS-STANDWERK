@@ -261,7 +261,7 @@
                              HealingAgentBehavior="SameAsCard"
                              Mode="WaitAppear"
                              ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930"
-                             Timeout="8"
+                             Timeout="30"
                              Version="V4"
                              sap2010:WorkflowViewState.IdRef="NCheckState_1">
               <uix:NCheckState.Target>
@@ -297,7 +297,7 @@
                     </uix:NTypeInto.Target>
                   </uix:NTypeInto>
 
-                  <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="0.5" DelayBefore="0.1"
+                  <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="1.0" DelayBefore="0.1"
                               DisplayName="Anmelden klicken" HealingAgentBehavior="SameAsCard"
                               InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left"
                               ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Version="V5"
@@ -425,7 +425,7 @@
                           <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="0.2" DelayBefore="0.2"
                                       DisplayName="Klick: Start process (Navbar)" HealingAgentBehavior="SameAsCard"
                                       InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left"
-                                      ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Timeout="20" Version="V5"
+                                      ScopeIdentifier="4d91a5c2-8b3e-41f0-9c74-2a6e8d51b930" Timeout="30" Version="V5"
                                       sap2010:WorkflowViewState.IdRef="NClick_StartProcessNav">
                             <uix:NClick.Target>
                               <uix:TargetAnchorable FullSelectorArgument="&lt;webctrl tag='A' css-selector='.start-process-action a' /&gt;"

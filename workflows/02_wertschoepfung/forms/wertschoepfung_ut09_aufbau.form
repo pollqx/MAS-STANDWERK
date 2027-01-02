@@ -76,7 +76,11 @@
       "type": "checkbox",
       "id": "Field_UT09_inbetriebnahmeAbgeschlossen",
       "key": "inbetriebnahmeAbgeschlossen",
-      "defaultValue": true
+      "description": "Pflichtbestätigung: Aufgabe kann erst abgeschlossen werden, wenn Aufbau und Inbetriebnahme vollständig erledigt sind.",
+      "defaultValue": false,
+      "validate": {
+        "required": true
+      }
     },
     {
       "label": "Hinweise vom Aufbau vor Ort",
