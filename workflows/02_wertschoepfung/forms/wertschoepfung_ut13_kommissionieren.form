@@ -136,7 +136,11 @@
       "type": "checkbox",
       "id": "Field_UT13_testaufbauBereit",
       "key": "testaufbauBereit",
-      "defaultValue": true
+      "description": "Pflichtbestätigung: Aufgabe kann erst abgeschlossen werden, wenn der Testaufbau vollständig errichtet ist.",
+      "defaultValue": false,
+      "validate": {
+        "required": true
+      }
     }
   ],
   "type": "default",

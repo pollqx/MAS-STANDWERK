@@ -12,8 +12,28 @@
                   exporterVersion="5.52.0"
                   modeler:executionPlatform="Camunda Platform"
                   modeler:executionPlatformVersion="7.23.0">
-  <bpmn:process id="Process_MedientechnikVorbereiten" name="Medientechnik vorkonfigurieren und testen" isExecutable="true" camunda:isStartableInTasklist="false" camunda:versionTag="1.0.0" camunda:historyTimeToLive="180">
+  <bpmn:collaboration id="Collaboration_MedientechnikVorbereiten">
+    <bpmn:participant id="Participant_MedientechnikVorbereiten" name="STANDWERK – Medientechnik vorkonfigurieren und testen" processRef="Process_MedientechnikVorbereiten" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_MedientechnikVorbereiten" name="Medientechnik vorkonfigurieren und testen" isExecutable="true" camunda:isStartableInTasklist="false" camunda:versionTag="1.1.0" camunda:historyTimeToLive="180">
     <bpmn:documentation>Subprozess des Wertschöpfungsprozesses. Wird ausschließlich über die Call Activity „Medientechnik vorkonfigurieren und testen“ aufgerufen (nicht separat in der Tasklist startbar). Eingang: auftragsnummer, kundenname, messename, standnummer, stuecklisteReferenz, detailkonzeptNotizen, lagerplatzProjekt, hauptkomponente, digitalSignage, lichtsteuerung, audioSystem, leadTerminal, sonderanforderungen. Ausgang: pruefprotokollId, seriennummernListe, softwareVersion, netzwerkProfil, versandbereitAm, funktionstestBestanden.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_MedientechnikVorbereiten">
+      <bpmn:lane id="Lane_Sub_Technikteam" name="Technikteam">
+        <bpmn:flowNodeRef>StartEvent_SubStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_HardwareKommissionieren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MedienAufspielen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_KomponentenVernetzen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_TestMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Funktionstest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_TestSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_FehlerBeheben</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sub_System" name="System / Automatisierung">
+        <bpmn:flowNodeRef>Task_GitHubStandakte</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_SubEnde</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
 
     <bpmn:startEvent id="StartEvent_SubStart" name="Vorinstallation gestartet">
       <bpmn:documentation>Wird automatisch beim Aufruf der Call Activity aus dem Hauptprozess ausgelöst und übernimmt die übergebenen Auftrags-, Stücklisten-, Lager- und Technikdaten.</bpmn:documentation>
@@ -88,100 +108,115 @@
   </bpmn:process>
 
   <bpmndi:BPMNDiagram id="BPMNDiagram_MedientechnikVorbereiten">
-    <bpmndi:BPMNPlane id="BPMNPlane_MedientechnikVorbereiten" bpmnElement="Process_MedientechnikVorbereiten">
+    <bpmndi:BPMNPlane id="BPMNPlane_MedientechnikVorbereiten" bpmnElement="Collaboration_MedientechnikVorbereiten">
+      <bpmndi:BPMNShape id="Participant_MedientechnikVorbereiten_di" bpmnElement="Participant_MedientechnikVorbereiten" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="1280" height="460" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sub_Technikteam_di" bpmnElement="Lane_Sub_Technikteam" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1250" height="310" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sub_System_di" bpmnElement="Lane_Sub_System" isHorizontal="true">
+        <dc:Bounds x="150" y="390" width="1250" height="150" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+
       <bpmndi:BPMNShape id="StartEvent_SubStart_di" bpmnElement="StartEvent_SubStart">
-        <dc:Bounds x="162" y="162" width="36" height="36" />
+        <dc:Bounds x="212" y="162" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="145" y="205" width="71" height="27" />
+          <dc:Bounds x="195" y="205" width="71" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_HardwareKommissionieren_di" bpmnElement="Task_HardwareKommissionieren">
-        <dc:Bounds x="250" y="140" width="100" height="80" />
+        <dc:Bounds x="300" y="140" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_MedienAufspielen_di" bpmnElement="Task_MedienAufspielen">
-        <dc:Bounds x="400" y="140" width="100" height="80" />
+        <dc:Bounds x="450" y="140" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_KomponentenVernetzen_di" bpmnElement="Task_KomponentenVernetzen">
-        <dc:Bounds x="550" y="140" width="100" height="80" />
+        <dc:Bounds x="600" y="140" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_TestMerge_di" bpmnElement="Gateway_TestMerge" isMarkerVisible="true">
-        <dc:Bounds x="705" y="155" width="50" height="50" />
+        <dc:Bounds x="755" y="155" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_Funktionstest_di" bpmnElement="Task_Funktionstest">
-        <dc:Bounds x="810" y="140" width="100" height="80" />
+        <dc:Bounds x="860" y="140" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_TestSplit_di" bpmnElement="Gateway_TestSplit" isMarkerVisible="true">
-        <dc:Bounds x="965" y="155" width="50" height="50" />
+        <dc:Bounds x="1015" y="155" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="956" y="118" width="68" height="27" />
+          <dc:Bounds x="1006" y="118" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_FehlerBeheben_di" bpmnElement="Task_FehlerBeheben">
-        <dc:Bounds x="810" y="280" width="100" height="80" />
+        <dc:Bounds x="860" y="280" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_GitHubStandakte_di" bpmnElement="Task_GitHubStandakte">
-        <dc:Bounds x="1080" y="140" width="100" height="80" />
+        <dc:Bounds x="1130" y="425" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="EndEvent_SubEnde_di" bpmnElement="EndEvent_SubEnde">
-        <dc:Bounds x="1242" y="162" width="36" height="36" />
+        <dc:Bounds x="1292" y="447" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1223" y="205" width="74" height="27" />
+          <dc:Bounds x="1273" y="490" width="74" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
 
       <bpmndi:BPMNEdge id="Flow_Sub01_di" bpmnElement="Flow_Sub01">
-        <di:waypoint x="198" y="180" />
-        <di:waypoint x="250" y="180" />
+        <di:waypoint x="248" y="180" />
+        <di:waypoint x="300" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Sub02_di" bpmnElement="Flow_Sub02">
-        <di:waypoint x="350" y="180" />
         <di:waypoint x="400" y="180" />
+        <di:waypoint x="450" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Sub03_di" bpmnElement="Flow_Sub03">
-        <di:waypoint x="500" y="180" />
         <di:waypoint x="550" y="180" />
+        <di:waypoint x="600" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Sub04_di" bpmnElement="Flow_Sub04">
-        <di:waypoint x="650" y="180" />
-        <di:waypoint x="705" y="180" />
+        <di:waypoint x="700" y="180" />
+        <di:waypoint x="755" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Sub05_di" bpmnElement="Flow_Sub05">
-        <di:waypoint x="755" y="180" />
-        <di:waypoint x="810" y="180" />
+        <di:waypoint x="805" y="180" />
+        <di:waypoint x="860" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Sub06_di" bpmnElement="Flow_Sub06">
-        <di:waypoint x="910" y="180" />
-        <di:waypoint x="965" y="180" />
+        <di:waypoint x="960" y="180" />
+        <di:waypoint x="1015" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_TestJa_di" bpmnElement="Flow_TestJa">
-        <di:waypoint x="1015" y="180" />
-        <di:waypoint x="1080" y="180" />
+        <di:waypoint x="1065" y="180" />
+        <di:waypoint x="1095" y="180" />
+        <di:waypoint x="1095" y="465" />
+        <di:waypoint x="1130" y="465" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1041" y="162" width="12" height="14" />
+          <dc:Bounds x="1072" y="162" width="12" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_TestNein_di" bpmnElement="Flow_TestNein">
-        <di:waypoint x="990" y="205" />
-        <di:waypoint x="990" y="320" />
-        <di:waypoint x="910" y="320" />
+        <di:waypoint x="1040" y="205" />
+        <di:waypoint x="1040" y="320" />
+        <di:waypoint x="960" y="320" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="996" y="255" width="23" height="14" />
+          <dc:Bounds x="1046" y="255" width="23" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_FehlerBehoben_di" bpmnElement="Flow_FehlerBehoben">
-        <di:waypoint x="810" y="320" />
-        <di:waypoint x="730" y="320" />
-        <di:waypoint x="730" y="205" />
+        <di:waypoint x="860" y="320" />
+        <di:waypoint x="780" y="320" />
+        <di:waypoint x="780" y="205" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Sub07_di" bpmnElement="Flow_Sub07">
-        <di:waypoint x="1180" y="180" />
-        <di:waypoint x="1242" y="180" />
+        <di:waypoint x="1230" y="465" />
+        <di:waypoint x="1292" y="465" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

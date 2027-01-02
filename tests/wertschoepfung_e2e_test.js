@@ -150,31 +150,198 @@ async function deployWorkflow() {
     assert(mainDef, "Hauptprozess Process_Wertschoepfung fehlt im Deployment");
     assert(subDef, "Subprozess Process_MedientechnikVorbereiten fehlt im Deployment");
     assert.strictEqual(mainDef.startableInTasklist, true, "Hauptprozess muss in Tasklist startbar sein");
+    assert.strictEqual(subDef.startableInTasklist, false, "Subprozess darf nicht einzeln in der Tasklist startbar sein");
+
+    // Strukturelle BPMN-Pruefungen (Peer-Review Team 12 / AP-107)
+    const mainXml = fs.readFileSync(path.join(bpmnDir, "Wertschoepfung_Hauptprozess_STANDWERK.bpmn"), "utf8");
+    const subXml = fs.readFileSync(path.join(bpmnDir, "Wertschoepfung_Subprozess_MedientechnikVorbereiten.bpmn"), "utf8");
+    assert(mainXml.includes('id="Gateway_BeschaffungMerge"'), "Hauptprozess muss Gateway_BeschaffungMerge enthalten");
+    assert(mainXml.includes('id="Gateway_WareneingangSplit"'), "Hauptprozess muss Gateway_WareneingangSplit enthalten");
+    assert(subXml.includes("<bpmn:collaboration"), "Subprozess muss <bpmn:collaboration> (Pool) enthalten");
+    assert(subXml.includes("<bpmn:laneSet"), "Subprozess muss <bpmn:laneSet> enthalten");
+    assert(subXml.includes('id="Lane_Sub_Technikteam"'), "Subprozess muss Lane_Sub_Technikteam enthalten");
+    assert(subXml.includes('id="Lane_Sub_System"'), "Subprozess muss Lane_Sub_System enthalten");
 
     console.log(`   [OK] Deployment '${dep.id}' erfolgreich (2 Prozesse, 18 Formulare)`);
-    console.log(`   [OK] Subprozess startableInTasklist = ${subDef.startableInTasklist}`);
+    console.log(`   [OK] Subprozess startableInTasklist = ${subDef.startableInTasklist}, Pool/Lanes vorhanden`);
+    console.log("   [OK] Hauptprozess Wareneingangs-Gateways (BeschaffungMerge / WareneingangSplit) vorhanden");
     return { deploymentId: dep.id, mainDef, subDef };
 }
 
+function assertCheckboxConfig(formPathOrObj, key, expectRequired, expectDefaultFalse) {
+    const formObj = typeof formPathOrObj === "string"
+        ? JSON.parse(fs.readFileSync(formPathOrObj, "utf8"))
+        : formPathOrObj;
+    const comp = formObj.components.find(c => c.key === key);
+    assert(comp, `Checkbox '${key}' nicht gefunden`);
+    const isReq = Boolean(comp.validate && comp.validate.required === true);
+    assert.strictEqual(isReq, expectRequired, `Checkbox '${key}': erwartet required=${expectRequired}, erhalten=${isReq}`);
+    if (expectDefaultFalse) {
+        assert.strictEqual(comp.defaultValue, false, `Checkbox '${key}': erwartet defaultValue=false, erhalten=${comp.defaultValue}`);
+    }
+}
+
 async function verifyStartFormValidations(mainDefId) {
-    console.log("\n[TF-03] Pruefung der Startformular-Validierungsregeln (deployed-start-form)");
+    console.log("\n[TF-03] Pruefung der Startformular-, Backend-Datums- und Pflicht-Haken-Regeln");
     const startForm = await api("GET", `/process-definition/${mainDefId}/deployed-start-form`);
     const byKey = Object.fromEntries(startForm.components.filter(c => c.key).map(c => [c.key, c]));
+    const byId = Object.fromEntries(startForm.components.filter(c => c.id).map(c => [c.id, c]));
 
     const auftragPattern = byKey.auftragsnummer.validate.pattern;
     const telPattern = byKey.telefon.validate.pattern;
+    const telMinLength = byKey.telefon.validate.minLength;
+    const emailPattern = byKey.email.validate.pattern;
+
     assert.strictEqual(auftragPattern, "^AT-[0-9]{4}-[0-9]{5}$", "Auftragsnummer muss validate.pattern nutzen");
-    assert.strictEqual(telPattern, "^[0-9 +]+$", "Telefon muss validate.pattern nutzen");
-    assert.strictEqual(byKey.email.validate.validationType, "email", "E-Mail muss validationType 'email' nutzen");
+    assert(telMinLength >= 7, `Telefon minLength muss >= 7 sein (erhalten: ${telMinLength})`);
+    assert.strictEqual(byKey.email.validate.validationType, undefined, "E-Mail darf nicht nur das lockere validationType='email' nutzen");
+    assert(typeof emailPattern === "string" && emailPattern.length > 0, "E-Mail muss strenges validate.pattern nutzen");
 
     const reAuftrag = new RegExp(auftragPattern);
     const reTel = new RegExp(telPattern);
+    const reEmail = new RegExp(emailPattern);
+
     assert.strictEqual(reAuftrag.test("AT-2026-00123"), true);
     assert.strictEqual(reAuftrag.test("123"), false);
     assert.strictEqual(reAuftrag.test("abc"), false);
+
     assert.strictEqual(reTel.test("+49 170 1234567"), true);
-    assert.strictEqual(reTel.test("abc"), false);
-    console.log("   [OK] Positiv- und Negativfaelle fuer Auftragsnummer, Telefon und E-Mail erfolgreich geprueft");
+    assert.strictEqual(reTel.test("030 123456"), true);
+    for (const badTel of ["1", "12345", "       ", "abc"]) {
+        const ok = badTel.length >= telMinLength && reTel.test(badTel);
+        assert.strictEqual(ok, false, `Telefon '${badTel}' haette abgewiesen werden muessen`);
+    }
+
+    assert.strictEqual(reEmail.test("l.lindqvist@nordictech.com"), true);
+    assert.strictEqual(reEmail.test("m.bergmann@velodrive-systems.de"), true);
+    for (const badMail of ["c.o@hg", "c.o@hg.", "c.o@hg.a", "test"]) {
+        assert.strictEqual(reEmail.test(badMail), false, `E-Mail '${badMail}' haette abgewiesen werden muessen`);
+    }
+
+    // Datumsfelder: Vergangenheit sperren + bedingter Hinweis zur Reihenfolge
+    assert.strictEqual(byKey.aufbaubeginn.disallowPassedDates, true, "aufbaubeginn muss disallowPassedDates=true setzen");
+    assert.strictEqual(byKey.messebeginn.disallowPassedDates, true, "messebeginn muss disallowPassedDates=true setzen");
+    assert(
+        byId.Field_Start_DateOrderWarning && byId.Field_Start_DateOrderWarning.conditional && byId.Field_Start_DateOrderWarning.conditional.hide,
+        "Field_Start_DateOrderWarning mit conditional.hide fehlt"
+    );
+    console.log("   [OK] Startformular-Felder (Auftragsnr., Telefon, E-Mail, Datum-Constraints & Hinweis) geprueft");
+
+    // Live-Backend-Datumspruefung am StartEvent (rollt Transaktion ohne Instanz/Incident zurueck)
+    const beforeCount = (await api("GET", `/process-instance?processDefinitionId=${mainDefId}`)).length;
+
+    // 1) Aufbaubeginn nach Messebeginn
+    let errOrder = null;
+    try {
+        await api("POST", `/process-definition/${mainDefId}/start`, {
+            businessKey: "AT-2026-99001",
+            variables: toCamundaVars({ ...buildStartPayload("AT-2026-99001"), aufbaubeginn: "2027-09-10", messebeginn: "2027-09-04" })
+        });
+    } catch (e) {
+        errOrder = e.message;
+    }
+    assert(errOrder && errOrder.includes("HTTP 500") && errOrder.includes("Aufbaubeginn"), `Erwartete HTTP 500 Ablehnung bei Aufbaubeginn > Messebeginn, erhalten: ${errOrder}`);
+
+    // 2) Datum in der Vergangenheit
+    let errPast = null;
+    try {
+        await api("POST", `/process-definition/${mainDefId}/start`, {
+            businessKey: "AT-2026-99002",
+            variables: toCamundaVars({ ...buildStartPayload("AT-2026-99002"), aufbaubeginn: "2020-01-01", messebeginn: "2027-09-04" })
+        });
+    } catch (e) {
+        errPast = e.message;
+    }
+    assert(errPast && errPast.includes("HTTP 500") && errPast.includes("Vergangenheit"), `Erwartete HTTP 500 Ablehnung bei Vergangenheitsdatum, erhalten: ${errPast}`);
+
+    const afterRejectCount = (await api("GET", `/process-instance?processDefinitionId=${mainDefId}`)).length;
+    assert.strictEqual(afterRejectCount, beforeCount, "Abgelehnte Starts duerfen keine Prozessinstanz hinterlassen");
+
+    // 3) Grenzfall: Aufbaubeginn == Messebeginn muss erlaubt sein
+    const sameDayPi = await api("POST", `/process-definition/${mainDefId}/start`, {
+        businessKey: "AT-2026-99003",
+        variables: toCamundaVars({ ...buildStartPayload("AT-2026-99003"), aufbaubeginn: "2027-09-04", messebeginn: "2027-09-04" })
+    });
+    assert(sameDayPi && sameDayPi.id, "Start mit aufbaubeginn == messebeginn muss funktionieren");
+    await api("DELETE", `/process-instance/${sameDayPi.id}?skipCustomListeners=true&skipIoMappings=true`);
+    console.log("   [OK] Backend-Datumspruefung (Reihenfolge, Vergangenheit, gleicher Tag) live verifiziert");
+
+    // Pflicht-Haken vs. Entscheidungs-Checkboxen in User-Task-Formularen
+    const formsDir = path.join(WORKFLOW_DIR, "forms");
+    assertCheckboxConfig(path.join(formsDir, "wertschoepfung_ut09_aufbau.form"), "inbetriebnahmeAbgeschlossen", true, true);
+    assertCheckboxConfig(path.join(formsDir, "wertschoepfung_ut13_kommissionieren.form"), "testaufbauBereit", true, true);
+    assertCheckboxConfig(path.join(formsDir, "wertschoepfung_ut14_medien_aufspielen.form"), "medienAufgespielt", true, true);
+
+    assertCheckboxConfig(path.join(formsDir, "wertschoepfung_ut02_kundenfreigabe.form"), "kundenfreigabeErteilt", false, true);
+    assertCheckboxConfig(path.join(formsDir, "wertschoepfung_ut04_lagerbestand.form"), "materialVollstaendig", false, false);
+    assertCheckboxConfig(path.join(formsDir, "wertschoepfung_ut06_wareneingang.form"), "wareneingangOk", false, true);
+    assertCheckboxConfig(path.join(formsDir, "wertschoepfung_ut10_abnahme.form"), "abnahmeMaengelfrei", false, true);
+    assertCheckboxConfig(path.join(formsDir, "wertschoepfung_ut16_funktionstest.form"), "funktionstestBestanden", false, true);
+
+    // ut05: Beanstandung readonly + lieferdatumGeplant disallowPassedDates
+    const ut05 = JSON.parse(fs.readFileSync(path.join(formsDir, "wertschoepfung_ut05_beschaffen.form"), "utf8"));
+    const ut05Beanst = ut05.components.find(c => c.key === "wareneingangBeanstandung");
+    const ut05Date = ut05.components.find(c => c.key === "lieferdatumGeplant");
+    assert(ut05Beanst && ut05Beanst.readonly === true, "ut05 muss readonly-Feld wareneingangBeanstandung enthalten");
+    assert(ut05Date && ut05Date.disallowPassedDates === true, "ut05 lieferdatumGeplant muss disallowPassedDates=true setzen");
+
+    console.log("   [OK] Pflicht-Haken (ut09/ut13/ut14), Entscheidungs-Checkboxen (ut02/ut04/ut06/ut10/ut16) & ut05 geprueft");
+
+    return { reAuftrag, reTel, reEmail, telMinLength, telMaxLength: byKey.telefon.validate.maxLength, emailMaxLength: byKey.email.validate.maxLength };
+}
+
+function parseCsvLine(line) {
+    const out = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+                cur += '"';
+                i++;
+            } else {
+                inQuotes = !inQuotes;
+            }
+        } else if (ch === "," && !inQuotes) {
+            out.push(cur);
+            cur = "";
+        } else {
+            cur += ch;
+        }
+    }
+    out.push(cur);
+    return out;
+}
+
+function verifyBot1CsvCompatibility(rules) {
+    console.log("\n[TF-04] Kompatibilitaetspruefung aller RPA-Bot-1-CSV-Datensaetze");
+    const csvPath = path.resolve(WORKFLOW_DIR, "..", "..", "rpa", "wertschoepfung_bot1_eingabedaten.csv");
+    assert(fs.existsSync(csvPath), `CSV-Datei fehlt: ${csvPath}`);
+    const lines = fs.readFileSync(csvPath, "utf8").split(/\r?\n/).filter(l => l.trim().length > 0);
+    const headers = parseCsvLine(lines[0]);
+    const rows = lines.slice(1).map(l => {
+        const cols = parseCsvLine(l);
+        return Object.fromEntries(headers.map((h, i) => [h, (cols[i] || "").trim()]));
+    });
+    assert.strictEqual(rows.length, 10, `Erwartet 10 CSV-Datensaetze, gefunden: ${rows.length}`);
+
+    const today = new Date().toISOString().slice(0, 10);
+    for (const [idx, r] of rows.entries()) {
+        assert(rules.reAuftrag.test(r.auftragsnummer), `Zeile ${idx + 1}: ungueltige Auftragsnummer '${r.auftragsnummer}'`);
+        assert(
+            r.telefon.length >= rules.telMinLength && r.telefon.length <= rules.telMaxLength && rules.reTel.test(r.telefon),
+            `Zeile ${idx + 1}: ungueltiges Telefon '${r.telefon}'`
+        );
+        assert(
+            r.email.length <= rules.emailMaxLength && rules.reEmail.test(r.email),
+            `Zeile ${idx + 1}: ungueltige E-Mail '${r.email}'`
+        );
+        assert(r.aufbaubeginn >= today, `Zeile ${idx + 1}: Aufbaubeginn '${r.aufbaubeginn}' liegt in der Vergangenheit`);
+        assert(r.messebeginn >= today, `Zeile ${idx + 1}: Messebeginn '${r.messebeginn}' liegt in der Vergangenheit`);
+        assert(r.aufbaubeginn <= r.messebeginn, `Zeile ${idx + 1}: Aufbaubeginn '${r.aufbaubeginn}' nach Messebeginn '${r.messebeginn}'`);
+    }
+    console.log("   [OK] Alle 10 CSV-Datensaetze (AT-2026-00101..00110) entsprechen den verschaerften Validierungsregeln");
 }
 
 async function runHappyPath(mainDefId) {
@@ -278,7 +445,7 @@ async function runHappyPath(mainDefId) {
 }
 
 async function runExceptionAndLoopsPath(mainDefId) {
-    console.log("\n[TF-02] Ausnahme- und Schleifenpfad (alle 3 Korrekturschleifen + externe Beschaffung)");
+    console.log("\n[TF-02] Ausnahme- und Schleifenpfad (alle 4 Korrekturschleifen inkl. Wareneingang-Nachlieferung)");
     const startVars = buildStartPayload("AT-2026-00999");
     const pi = await api("POST", `/process-definition/${mainDefId}/start`, {
         businessKey: startVars.auftragsnummer,
@@ -305,7 +472,7 @@ async function runExceptionAndLoopsPath(mainDefId) {
         aenderungswuensche: ""
     });
 
-    // Beschaffungspfad: Lager unvollstaendig -> extern beschaffen -> Wareneingang -> Reservieren
+    // Schleife 2 (neu, AP-107): Beschaffung -> Wareneingang nicht ok -> Nachlieferung -> Wareneingang ok -> Reservieren
     await completeUserTask(pi.id, "Task_LagerbestandPruefen", "technik", {
         materialVollstaendig: false,
         fehlendeKomponenten: "2x LED-Cabinet 500x500"
@@ -315,7 +482,24 @@ async function runExceptionAndLoopsPath(mainDefId) {
         lieferdatumGeplant: "2027-08-20"
     });
     await completeUserTask(pi.id, "Task_WareneingangPruefen", "technik", {
-        wareneingangOk: true
+        wareneingangOk: false,
+        wareneingangBeanstandung: "1x LED-Cabinet fehlt, Transportschaden"
+    });
+    const varsAfterReject = await api("GET", `/process-instance/${pi.id}/variables`);
+    assert.strictEqual(
+        varsAfterReject.wareneingangBeanstandung.value,
+        "1x LED-Cabinet fehlt, Transportschaden",
+        "wareneingangBeanstandung muss beim Ruecklauf zu Task_KomponentenBeschaffen erhalten bleiben"
+    );
+    console.log("   [OK] Wareneingang 'nicht ok' -> Ruecklauf zu Task_KomponentenBeschaffen inkl. Beanstandung verifiziert");
+
+    await completeUserTask(pi.id, "Task_KomponentenBeschaffen", "technische_planung", {
+        lieferant: "AV-Rent Berlin (Nachlieferung)",
+        lieferdatumGeplant: "2027-08-24"
+    });
+    await completeUserTask(pi.id, "Task_WareneingangPruefen", "technik", {
+        wareneingangOk: true,
+        wareneingangBeanstandung: ""
     });
     await completeUserTask(pi.id, "Task_MaterialReservieren", "technik", {
         lagerplatzProjekt: "Lagerzone A, Stellplatz 04"
@@ -335,7 +519,7 @@ async function runExceptionAndLoopsPath(mainDefId) {
         netzwerkProfil: "VLAN-Stand-20"
     });
 
-    // Schleife 2 im Subprozess: Funktionstest fehlgeschlagen -> Fehler beheben -> Funktionstest bestanden
+    // Schleife 3 im Subprozess: Funktionstest fehlgeschlagen -> Fehler beheben -> Funktionstest bestanden
     await completeUserTask(subId, "Task_Funktionstest", "technik", {
         funktionstestBestanden: false,
         versandbereitAm: "",
@@ -362,7 +546,7 @@ async function runExceptionAndLoopsPath(mainDefId) {
         aufbauNotizen: "Rigg montiert"
     });
 
-    // Schleife 3 vor Ort: Abnahme mit Mangel -> Mangel beheben -> Abnahme maengelfrei
+    // Schleife 4 vor Ort: Abnahme mit Mangel -> Mangel beheben -> Abnahme maengelfrei
     await completeUserTask(pi.id, "Task_TechnischeAbnahme", "technik", {
         abnahmeMaengelfrei: false,
         maengelbeschreibung: "LED-Modul unten links flackert"
@@ -384,14 +568,14 @@ async function runExceptionAndLoopsPath(mainDefId) {
 
     const hist = await api("GET", `/history/process-instance/${pi.id}`);
     assert.strictEqual(hist.state, "COMPLETED", `Erwartet COMPLETED nach allen Schleifen, erhalten: ${hist.state}`);
-    console.log("   [OK] Alle 3 Fehlerschleifen + Beschaffungspfad bis Prozessende COMPLETED durchlaufen!");
+    console.log("   [OK] Alle 4 Fehlerschleifen inkl. Wareneingang-Nachlieferung bis Prozessende COMPLETED durchlaufen!");
 }
 
 async function main() {
     console.log(`Starte E2E-Testsuite fuer 02_wertschoepfung gegen ${BASE_URL} ...`);
-    const { mainDef, subDef } = await deployWorkflow();
-    assert.strictEqual(subDef.startableInTasklist, false, "Subprozess darf nicht einzeln in der Tasklist startbar sein");
-    await verifyStartFormValidations(mainDef.id);
+    const { mainDef } = await deployWorkflow();
+    const rules = await verifyStartFormValidations(mainDef.id);
+    verifyBot1CsvCompatibility(rules);
     await runHappyPath(mainDef.id);
     await runExceptionAndLoopsPath(mainDef.id);
     console.log("\n========================================================");

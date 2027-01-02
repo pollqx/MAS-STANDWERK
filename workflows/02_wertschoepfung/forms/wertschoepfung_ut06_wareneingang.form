@@ -1,7 +1,7 @@
 {
   "components": [
     {
-      "text": "# Wareneingang prüfen\nPrüfen Sie die angelieferten externen Komponenten auf Vollständigkeit und Unversehrtheit und buchen Sie diese für das Projekt ein.",
+      "text": "# Wareneingang prüfen\nPrüfen Sie die angelieferten externen Komponenten auf Vollständigkeit und Unversehrtheit und buchen Sie diese für das Projekt ein. Ohne Haken wird der Vorgang zur Reklamation bzw. Nachlieferung an die Technische Planung zurückgegeben.",
       "type": "text",
       "id": "Field_UT06_Header"
     },
@@ -48,7 +48,15 @@
       "type": "checkbox",
       "id": "Field_UT06_wareneingangOk",
       "key": "wareneingangOk",
-      "defaultValue": true
+      "description": "Ohne Haken wechselt der Prozess zurück zur externen Beschaffung (Reklamation / Nachlieferung).",
+      "defaultValue": false
+    },
+    {
+      "label": "Festgestellte Mängel / Fehlmenge (falls nicht ok)",
+      "type": "textarea",
+      "id": "Field_UT06_wareneingangBeanstandung",
+      "key": "wareneingangBeanstandung",
+      "description": "Bei unvollständiger oder beschädigter Lieferung bitte Grund für Reklamation bzw. Nachlieferung dokumentieren."
     }
   ],
   "type": "default",

@@ -87,6 +87,8 @@
       "type": "datetime",
       "id": "Field_Start_aufbaubeginn",
       "key": "aufbaubeginn",
+      "description": "Darf nicht in der Vergangenheit und nicht nach dem Messebeginn liegen",
+      "disallowPassedDates": true,
       "validate": {
         "required": true
       }
@@ -97,8 +99,18 @@
       "type": "datetime",
       "id": "Field_Start_messebeginn",
       "key": "messebeginn",
+      "description": "Darf nicht in der Vergangenheit und nicht vor dem Aufbaubeginn liegen",
+      "disallowPassedDates": true,
       "validate": {
         "required": true
+      }
+    },
+    {
+      "text": "**Fehler:** Der bestätigte Aufbaubeginn darf nicht nach dem Messebeginn liegen. Bitte korrigieren Sie die Datumsangaben.",
+      "type": "text",
+      "id": "Field_Start_DateOrderWarning",
+      "conditional": {
+        "hide": "=not(aufbaubeginn != null and aufbaubeginn != \"\" and messebeginn != null and messebeginn != \"\" and aufbaubeginn > messebeginn)"
       }
     },
     {
@@ -213,11 +225,12 @@
       "type": "textfield",
       "id": "Field_Start_telefon",
       "key": "telefon",
-      "description": "Max. 20 Zeichen, nur Ziffern, Leerzeichen und '+'",
+      "description": "7–20 Zeichen, nur Ziffern, Leerzeichen und optional führendes '+' (z. B. +49 170 1234567)",
       "validate": {
         "required": true,
+        "minLength": 7,
         "maxLength": 20,
-        "pattern": "^[0-9 +]+$"
+        "pattern": "^\\+?[0-9][0-9 ]{5,18}[0-9]$"
       }
     },
     {
@@ -225,10 +238,11 @@
       "type": "textfield",
       "id": "Field_Start_email",
       "key": "email",
+      "description": "Gültige E-Mail-Adresse mit Domain-Endung (z. B. kontakt@firma.de)",
       "validate": {
         "required": true,
         "maxLength": 100,
-        "validationType": "email"
+        "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$"
       }
     }
   ],
